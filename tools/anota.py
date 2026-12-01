@@ -68,6 +68,38 @@ VARIABLES = {
     0xD000: "Kelesis (objeto 0)", 0xD001: "Y de Kelesis", 0xD002: "X de Kelesis", 0xD030: "la espada (objeto 1)",
 }
 
+# Secuencias que se repiten igual por todo el cartucho y siempre hacen lo mismo: [(regex, comentario o None)].
+# Se comentan donde aparecen seguidas (sin etiquetas en medio) si la linea no tiene comentario.
+MODISMOS = [
+    [(r"ex \(sp\),hl", "espera para el VDP"), (r"ex \(sp\),hl", None)],
+    [(r"in a,\(c\)", "el patron de la VRAM"), (r"add a,080h", "0x80-0x83 son pared..."), (r"cp 004h", "...pared?")],
+    [(r"ld a,\(00006h\)", "el puerto de lectura del VDP (0x98)"), (r"ld c,a", "en C")],
+    [(r"ld a,\(00007h\)", "el puerto de escritura del VDP (0x98)"), (r"ld c,a", "en C")],
+    [(r"ld a,\(hl\)", "HL = la palabra de (HL)"), (r"inc hl", None), (r"ld h,\(hl\)", None), (r"ld l,a", None)],
+    [(r"ld e,\(hl\)", "DE = la palabra de (HL)"), (r"inc hl", None), (r"ld d,\(hl\)", None)],
+    [(r"ld e,a", "DE = A"), (r"ld d,000h", None)],
+    [(r"ld l,a", "HL = A"), (r"ld h,000h", None)],
+    [(r"rrca", "los 4 bits altos abajo (/ 16)"), (r"rrca", None), (r"rrca", None), (r"rrca", None)],
+    [(r"rlca", "los 4 bits bajos arriba (* 16)"), (r"rlca", None), (r"rlca", None), (r"rlca", None)],
+    [(r"add a,a", "* 16"), (r"add a,a", None), (r"add a,a", None), (r"add a,a", None)],
+    [(r"add a,a", "* 4"), (r"add a,a", None)],
+    [(r"srl ([a-l])", "/ 8"), (r"srl ", None), (r"srl ", None)],
+    [(r"add hl,hl", "* 4"), (r"add hl,hl", None)],
+    [(r"push ix", "HL = IX"), (r"pop hl", None)],
+    [(r"push ix", "DE = IX"), (r"pop de", None)],
+    [(r"push hl", "IY = HL"), (r"pop iy", None)],
+    [(r"ld \(hl\),a", "al sprite"), (r"inc hl", None)],
+    [(r"ld \(hl\),c", "al sprite: la Y"), (r"inc hl", None)],
+    [(r"ld \(hl\),b", "al sprite: la X"), (r"inc hl", None)],
+    [(r"ld \(hl\),00([0-9a-f])h", "al sprite: el color"), (r"inc hl", None)],
+    [(r"ld a,\(de\)", "el patron"), (r"inc de", None)],
+    [(r"or a", "sin acarreo"), (r"sbc hl,de", "HL - DE")],
+    [(r"ld a,h", "HL = 0?"), (r"or l", None)],
+    [(r"ld a,d", "DE = 0?"), (r"or e", None)],
+    [(r"ld a,b", "BC = 0?"), (r"or c", None)],
+    [(r"scf", "acarreo: si"), (r"ret", None)],
+]
+
 RE_IX = re.compile(r"\((i[xy])\+0?([0-9a-f]+)h\)")
 RE_LDA = re.compile(r"^ld a,0?([0-9a-f]{1,2})h$")
 RE_DIR = re.compile(r"\b0?([0-9a-f]{4})h\b")
@@ -93,8 +125,48 @@ def nombres():
     return out
 
 
+def vectores(d):
+    """{vector: destino} de los jp de b7:4010-40B7."""
+    m = B.banco(d, 7)
+    return {0x4010 + 3 * i: m[0x11 + 3 * i] | m[0x12 + 3 * i] << 8 for i in range(56)}
+
+
+def modismos(b, hechos, out):
+    lin = [x for x in ver.lineas(b)]
+    i = 0
+    while i < len(lin):
+        for pat in MODISMOS:
+            if i + len(pat) > len(lin):
+                continue
+            ok = True
+            grupos = {}
+            for k, (rx, _) in enumerate(pat):
+                ad, ins, _c = lin[i + k]
+                if ad is None:
+                    ok = False
+                    break
+                rx2 = rx
+                for g, v in grupos.items():
+                    rx2 = rx2.replace("\\" + str(g), re.escape(v))
+                m = re.fullmatch(rx2, ins)
+                if not m:
+                    ok = False
+                    break
+                if m.groups():
+                    grupos[1] = m.group(1)
+            if ok:
+                for k, (_, com) in enumerate(pat):
+                    ad = lin[i + k][0]
+                    if com and ad not in hechos and ad not in out:
+                        out[ad] = com
+                i += len(pat) - 1
+                break
+        i += 1
+
+
 def propuestas(b, nom, d):
     por_nombre = {(bb, n): a for (bb, a), (n, _) in nom.items()}
+    vec = vectores(d)
     ruta, lineas = notas(b)
     hechos = set()
     for ln in lineas:
@@ -132,6 +204,8 @@ def propuestas(b, nom, d):
             elif dst in (0x4758, 0x404C) and lda:
                 txt = "sonido 0x%02X" % int(lda.group(1), 16)
             else:
+                if dst in vec:
+                    dst = vec[dst]
                 bd = 7 if dst < 0x8000 else b
                 nm = nom.get((bd, dst))
                 if nm:
@@ -151,6 +225,7 @@ def propuestas(b, nom, d):
         if txt:
             out[ad] = txt
         prev = (ad, ins)
+    modismos(b, hechos, out)
     return ruta, lineas, out
 
 

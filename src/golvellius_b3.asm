@@ -23,11 +23,11 @@ L_8010:
 	ld hl,081b2h		;8010
 	ld de,00000h		;8013
 	ld bc,00800h		;8016
-	call 04013h		;8019
+	call 04013h		;8019   ; a_vram: copia BC bytes de HL a la VRAM DE
 	ld hl,089b2h		;801c
 	ld de,02000h		;801f
 	ld bc,00800h		;8022
-	call 04013h		;8025
+	call 04013h		;8025   ; a_vram: copia BC bytes de HL a la VRAM DE
 	ld hl,00000h		;8028
 	ld de,00800h		;802b
 	ld bc,01000h		;802e
@@ -49,7 +49,7 @@ L_804C:
 	inc hl			;8054
 	inc de			;8055
 	dec bc			;8056
-	ld a,b			;8057
+	ld a,b			;8057   ; BC = 0?
 	or c			;8058
 	jr nz,L_804C		;8059
 	ret			;805b
@@ -71,120 +71,120 @@ L_8098:
 	ld hl,0b4e2h		;8098
 	ld a,(0e06bh)		;809b   ; 0xE06B jefe de la sala (b7:4834)
 	add a,a			;809e
-	ld e,a			;809f
+	ld e,a			;809f   ; DE = A
 	ld d,000h		;80a0
 	add hl,de			;80a2
-	ld a,(hl)			;80a3
+	ld a,(hl)			;80a3   ; HL = la palabra de (HL)
 	inc hl			;80a4
 	ld h,(hl)			;80a5
 	ld l,a			;80a6
 	push hl			;80a7
 	ld de,00100h		;80a8
 	ld bc,00080h		;80ab
-	call 04013h		;80ae
+	call 04013h		;80ae   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;80b1
 	push hl			;80b2
 	ld de,00900h		;80b3
 	ld bc,00080h		;80b6
-	call 04013h		;80b9
+	call 04013h		;80b9   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;80bc
 	push hl			;80bd
 	ld de,01100h		;80be
 	ld bc,00080h		;80c1
-	call 04013h		;80c4
+	call 04013h		;80c4   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;80c7
 	ld de,00580h		;80c8
 	add hl,de			;80cb
 	push hl			;80cc
 	ld de,02100h		;80cd
 	ld bc,00080h		;80d0
-	call 04013h		;80d3
+	call 04013h		;80d3   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;80d6
 	push hl			;80d7
 	ld de,02900h		;80d8
 	ld bc,00080h		;80db
-	call 04013h		;80de
+	call 04013h		;80de   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;80e1
 	push hl			;80e2
 	ld de,03100h		;80e3
 	ld bc,00080h		;80e6
-	call 04013h		;80e9
+	call 04013h		;80e9   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;80ec
 	ld de,0fb00h		;80ed
 	add hl,de			;80f0
 	push hl			;80f1
 	ld de,001d0h		;80f2
 	ld bc,00030h		;80f5
-	call 04013h		;80f8
+	call 04013h		;80f8   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;80fb
 	push hl			;80fc
 	ld de,009d0h		;80fd
 	ld bc,00030h		;8100
-	call 04013h		;8103
+	call 04013h		;8103   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;8106
 	push hl			;8107
 	ld de,011d0h		;8108
 	ld bc,00030h		;810b
-	call 04013h		;810e
+	call 04013h		;810e   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;8111
 	ld de,00580h		;8112
 	add hl,de			;8115
 	push hl			;8116
 	ld de,021d0h		;8117
 	ld bc,00030h		;811a
-	call 04013h		;811d
+	call 04013h		;811d   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;8120
 	push hl			;8121
 	ld de,029d0h		;8122
 	ld bc,00030h		;8125
-	call 04013h		;8128
+	call 04013h		;8128   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;812b
 	ld de,031d0h		;812c
 	ld bc,00030h		;812f
-	jp 04013h		;8132
+	jp 04013h		;8132   ; a_vram: copia BC bytes de HL a la VRAM DE
 L_8135:
-	call 04010h		;8135
+	call 04010h		;8135   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,03800h		;8138
 	ld a,020h		;813b
 	ld bc,00300h		;813d
 	call 00056h		;8140   ; BIOS FILVRM - Fills VRAM with value
-	call 04019h		;8143
-	call 04010h		;8146
+	call 04019h		;8143   ; vdp_con_irq: R1 = 0xE2
+	call 04010h		;8146   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,081b2h		;8149
 	ld de,00000h		;814c
 	ld bc,00400h		;814f
-	call 04013h		;8152
-	call 04019h		;8155
-	call 04010h		;8158
+	call 04013h		;8152   ; a_vram: copia BC bytes de HL a la VRAM DE
+	call 04019h		;8155   ; vdp_con_irq: R1 = 0xE2
+	call 04010h		;8158   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,081b2h		;815b
 	ld de,00800h		;815e
 	ld bc,00400h		;8161
-	call 04013h		;8164
-	call 04019h		;8167
-	call 04010h		;816a
+	call 04013h		;8164   ; a_vram: copia BC bytes de HL a la VRAM DE
+	call 04019h		;8167   ; vdp_con_irq: R1 = 0xE2
+	call 04010h		;816a   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,081b2h		;816d
 	ld de,01000h		;8170
 	ld bc,00400h		;8173
-	call 04013h		;8176
-	call 04019h		;8179
-	call 04010h		;817c
+	call 04013h		;8176   ; a_vram: copia BC bytes de HL a la VRAM DE
+	call 04019h		;8179   ; vdp_con_irq: R1 = 0xE2
+	call 04010h		;817c   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,089b2h		;817f
 	ld de,02000h		;8182
 	ld bc,00400h		;8185
-	call 04013h		;8188
-	call 04019h		;818b
-	call 04010h		;818e
+	call 04013h		;8188   ; a_vram: copia BC bytes de HL a la VRAM DE
+	call 04019h		;818b   ; vdp_con_irq: R1 = 0xE2
+	call 04010h		;818e   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,089b2h		;8191
 	ld de,02800h		;8194
 	ld bc,00400h		;8197
-	call 04013h		;819a
-	call 04019h		;819d
-	call 04010h		;81a0
+	call 04013h		;819a   ; a_vram: copia BC bytes de HL a la VRAM DE
+	call 04019h		;819d   ; vdp_con_irq: R1 = 0xE2
+	call 04010h		;81a0   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,089b2h		;81a3
 	ld de,03000h		;81a6
 	ld bc,00400h		;81a9
-	call 04013h		;81ac
-	jp 04019h		;81af
+	call 04013h		;81ac   ; a_vram: copia BC bytes de HL a la VRAM DE
+	jp 04019h		;81af   ; vdp_con_irq: R1 = 0xE2
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x81b2..0xc000  (15950 bytes)

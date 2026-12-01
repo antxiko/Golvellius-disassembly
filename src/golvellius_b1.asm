@@ -261,7 +261,7 @@ L_81C7:
 L_81CE:
 	ld c,a			;81ce
 	ld b,000h		;81cf
-	push ix		;81d1
+	push ix		;81d1   ; HL = IX
 	pop hl			;81d3
 	add hl,bc			;81d4
 	ret			;81d5
@@ -477,7 +477,7 @@ L_8348:
 	and a			;8349
 	jr nz,L_8353		;834a
 	inc hl			;834c
-	ld a,(hl)			;834d
+	ld a,(hl)			;834d   ; HL = la palabra de (HL)
 	inc hl			;834e
 	ld h,(hl)			;834f
 	ld l,a			;8350
@@ -602,7 +602,7 @@ L_83FE:
 L_8406:
 	ld l,(ix+016h)		;8406   ; +0x16 aceleracion Y
 	ld h,(ix+017h)		;8409   ; +0x17 aceleracion X
-	ld a,h			;840c
+	ld a,h			;840c   ; HL = 0?
 	or l			;840d
 	ret z			;840e
 	ld a,h			;840f
@@ -806,11 +806,11 @@ L_8538:
 L_8548:
 	ld c,a			;8548
 	add a,a			;8549
-	ld e,a			;854a
+	ld e,a			;854a   ; DE = A
 	ld d,000h		;854b
 	ld hl,08854h		;854d
 	add hl,de			;8550
-	ld e,(hl)			;8551
+	ld e,(hl)			;8551   ; DE = la palabra de (HL)
 	inc hl			;8552
 	ld d,(hl)			;8553
 	ex de,hl			;8554
@@ -827,14 +827,14 @@ L_855C:
 	inc hl			;855d
 	push hl			;855e
 	ld d,a			;855f
-	add a,a			;8560
+	add a,a			;8560   ; * 4
 	add a,a			;8561
 	add a,a			;8562
 	add a,d			;8563
 	add a,a			;8564
 	add a,d			;8565
 	add a,a			;8566
-	ld e,a			;8567
+	ld e,a			;8567   ; DE = A
 	ld d,000h		;8568
 	ld hl,0e350h		;856a
 	add hl,de			;856d
@@ -874,7 +874,7 @@ L_85A3:
 	ld h,000h		;85a4
 	ld l,a			;85a6
 	add hl,bc			;85a7
-	ld a,(hl)			;85a8
+	ld a,(hl)			;85a8   ; HL = la palabra de (HL)
 	inc hl			;85a9
 	ld h,(hl)			;85aa
 	ld l,a			;85ab
@@ -1692,7 +1692,7 @@ L_AFB1:
 	ld b,010h		;afe3
 L_AFE5:
 	xor (hl)			;afe5
-	ld (hl),a			;afe6
+	ld (hl),a			;afe6   ; al sprite
 	inc hl			;afe7
 	djnz L_AFE5		;afe8
 	xor a			;afea
@@ -1726,12 +1726,12 @@ L_B013:
 	ld a,(hl)			;b013
 	add a,b			;b014
 	and 01fh		;b015
-	ld (hl),a			;b017
+	ld (hl),a			;b017   ; al sprite
 	inc hl			;b018
 	djnz L_B013		;b019
-	call 04010h		;b01b
-	ld a,(00007h)		;b01e
-	ld c,a			;b021
+	call 04010h		;b01b   ; vdp_sin_irq: R1 = 0xC2
+	ld a,(00007h)		;b01e   ; el puerto de escritura del VDP (0x98)
+	ld c,a			;b021   ; en C
 	ld hl,0e023h		;b022
 	exx			;b025
 	ld hl,039c7h		;b026
@@ -1755,7 +1755,7 @@ L_B034:
 	exx			;b043
 	add hl,de			;b044
 	djnz L_B02E		;b045
-	call 04019h		;b047
+	call 04019h		;b047   ; vdp_con_irq: R1 = 0xE2
 	ret			;b04a
 
 ; ----------------------------------------------------------------------
@@ -1795,16 +1795,16 @@ L_B096:
 L_B09C:
 	ld a,022h		;b09c
 	call 04046h		;b09e   ; b1 funcion 0x02
-	call 04055h		;b0a1
+	call 04055h		;b0a1   ; pantalla_off: R1 = 0x80
 	ld a,060h		;b0a4
 	call 04046h		;b0a6   ; b3 funcion 0x00
-	call 0408bh		;b0a9
-	call 04010h		;b0ac
+	call 0408bh		;b0a9   ; pinta_marco: el marco del marcador
+	call 04010h		;b0ac   ; vdp_sin_irq: R1 = 0xC2
 	ld a,0c2h		;b0af
 	call 04046h		;b0b1   ; b6 funcion 0x02
-	call 04019h		;b0b4
+	call 04019h		;b0b4   ; vdp_con_irq: R1 = 0xE2
 	ld hl,0b23dh		;b0b7
-	call 04022h		;b0ba
+	call 04022h		;b0ba   ; pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
 	ld a,010h		;b0bd
 	call 0404ch		;b0bf   ; sonido 0x10
 	ld hl,00000h		;b0c2
@@ -1825,17 +1825,17 @@ L_B0D5:
 L_B0E8:
 	push bc			;b0e8
 L_B0E9:
-	call 04028h		;b0e9
-	call 04010h		;b0ec
+	call 04028h		;b0e9   ; espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+	call 04010h		;b0ec   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,(0e07bh)		;b0ef
 	ld de,00020h		;b0f2
 	add hl,de			;b0f5
 	ld a,01ah		;b0f6
 	call 0004dh		;b0f8   ; BIOS WRTVRM - Writes data in VRAM
 	call L_B2F5		;b0fb
-	ld l,a			;b0fe
+	ld l,a			;b0fe   ; HL = A
 	ld h,000h		;b0ff
-	add hl,hl			;b101
+	add hl,hl			;b101   ; * 4
 	add hl,hl			;b102
 	add hl,hl			;b103
 	ld de,02800h		;b104
@@ -1845,7 +1845,7 @@ L_B0E9:
 	add a,020h		;b10e
 	ld (0e07ah),a		;b110
 	call 00056h		;b113   ; BIOS FILVRM - Fills VRAM with value
-	call 04019h		;b116
+	call 04019h		;b116   ; vdp_con_irq: R1 = 0xE2
 	call L_B4C2		;b119
 	or a			;b11c
 	jp nz,L_B1E6		;b11d
@@ -1862,10 +1862,10 @@ L_B0E9:
 	ld hl,(0e07bh)		;b137
 	ld de,00020h		;b13a
 	add hl,de			;b13d
-	call 04010h		;b13e
+	call 04010h		;b13e   ; vdp_sin_irq: R1 = 0xC2
 	ld a,02fh		;b141
 	call 0004dh		;b143   ; BIOS WRTVRM - Writes data in VRAM
-	call 04019h		;b146
+	call 04019h		;b146   ; vdp_con_irq: R1 = 0xE2
 	pop af			;b149
 	cp 02ch		;b14a
 	jp z,L_B1C5		;b14c
@@ -1885,10 +1885,10 @@ L_B15C:
 	ld hl,(0e07bh)		;b16a
 	ld de,00020h		;b16d
 	add hl,de			;b170
-	call 04010h		;b171
+	call 04010h		;b171   ; vdp_sin_irq: R1 = 0xC2
 	ld a,02fh		;b174
 	call 0004dh		;b176   ; BIOS WRTVRM - Writes data in VRAM
-	call 04019h		;b179
+	call 04019h		;b179   ; vdp_con_irq: R1 = 0xE2
 	call L_B2F5		;b17c
 	cp 02ch		;b17f
 	jr z,L_B1C5		;b181
@@ -1898,15 +1898,15 @@ L_B15C:
 	jp z,L_B336		;b189
 L_B18C:
 	push af			;b18c
-	call 04010h		;b18d
+	call 04010h		;b18d   ; vdp_sin_irq: R1 = 0xC2
 	pop af			;b190
 	push af			;b191
 	ld hl,(0e07bh)		;b192
 	call 0004dh		;b195   ; BIOS WRTVRM - Writes data in VRAM
-	call 04019h		;b198
+	call 04019h		;b198   ; vdp_con_irq: R1 = 0xE2
 	pop af			;b19b
 	ld hl,(0e07dh)		;b19c
-	ld (hl),a			;b19f
+	ld (hl),a			;b19f   ; al sprite
 	inc hl			;b1a0
 	ld (0e07dh),hl		;b1a1
 	jr L_B1AD		;b1a4
@@ -2052,9 +2052,9 @@ L_B2F5:
 L_B309:
 	push de			;b309
 	call L_B2F5		;b30a
-	ld l,a			;b30d
+	ld l,a			;b30d   ; HL = A
 	ld h,000h		;b30e
-	add hl,hl			;b310
+	add hl,hl			;b310   ; * 4
 	add hl,hl			;b311
 	add hl,hl			;b312
 	ld de,02800h		;b313
@@ -2070,11 +2070,11 @@ L_B324:
 	ld a,0a0h		;b324
 	ex af,af'			;b326
 L_B327:
-	call 04010h		;b327
+	call 04010h		;b327   ; vdp_sin_irq: R1 = 0xC2
 	ld bc,00008h		;b32a
 	ex af,af'			;b32d
 	call 00056h		;b32e   ; BIOS FILVRM - Fills VRAM with value
-	call 04019h		;b331
+	call 04019h		;b331   ; vdp_con_irq: R1 = 0xE2
 	pop de			;b334
 	ret			;b335
 L_B336:
@@ -2091,7 +2091,7 @@ L_B34A:
 	call L_B083		;b34b
 	cp 0ffh		;b34e
 	jp z,L_B49F		;b350
-	ld (hl),a			;b353
+	ld (hl),a			;b353   ; al sprite
 	inc hl			;b354
 	djnz L_B34A		;b355
 	ld b,014h		;b357
@@ -2100,7 +2100,7 @@ L_B35C:
 	ld a,(hl)			;b35c
 	sub b			;b35d
 	and 01fh		;b35e
-	ld (hl),a			;b360
+	ld (hl),a			;b360   ; al sprite
 	inc hl			;b361
 	djnz L_B35C		;b362
 	xor a			;b364
@@ -2221,7 +2221,7 @@ L_B3CA:
 	ld (0e062h),a		;b418
 	ld b,002h		;b41b
 	call L_B51E		;b41d
-	ld e,a			;b420
+	ld e,a			;b420   ; DE = A
 	ld d,000h		;b421
 	push hl			;b423
 	ld hl,0b49ch		;b424
@@ -2256,8 +2256,8 @@ L_B3CA:
 	ld a,001h		;b46d
 	ld (0e075h),a		;b46f   ; 0xE075 el disparo se ha soltado (b7:451A)
 L_B472:
-	call 04028h		;b472
-	call 04025h		;b475
+	call 04028h		;b472   ; espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+	call 04025h		;b475   ; lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
 	ld a,(0e000h)		;b478   ; 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
 	bit 4,a		;b47b
 	jr z,L_B485		;b47d
@@ -2268,12 +2268,12 @@ L_B485:
 	ld a,(0e075h)		;b485   ; 0xE075 el disparo se ha soltado (b7:451A)
 	or a			;b488
 	jr nz,L_B472		;b489
-	call 04010h		;b48b
-	call 04052h		;b48e
-	call 04019h		;b491
+	call 04010h		;b48b   ; vdp_sin_irq: R1 = 0xC2
+	call 04052h		;b48e   ; limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
+	call 04019h		;b491   ; vdp_con_irq: R1 = 0xE2
 	ld a,001h		;b494
 	ld (0e03ch),a		;b496
-	jp 0406ah		;b499
+	jp 0406ah		;b499   ; pon_vdp: pantalla apagada, sonido 0 y los 8 registros del VDP de b7
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xb49c..0xb49f  (3 bytes)
@@ -2287,22 +2287,22 @@ DATA_B49C:
 
 L_B49F:
 	ld hl,0b2deh		;b49f
-	call 04022h		;b4a2
+	call 04022h		;b4a2   ; pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
 	ld b,080h		;b4a5
 L_B4A7:
 	push bc			;b4a7
-	call 04028h		;b4a8
+	call 04028h		;b4a8   ; espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 	pop bc			;b4ab
 	djnz L_B4A7		;b4ac
-	call 04010h		;b4ae
+	call 04010h		;b4ae   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,03a03h		;b4b1
 	ld bc,00012h		;b4b4
 	ld a,020h		;b4b7
 	call 00056h		;b4b9   ; BIOS FILVRM - Fills VRAM with value
-	call 04019h		;b4bc
+	call 04019h		;b4bc   ; vdp_con_irq: R1 = 0xE2
 	jp L_B0D5		;b4bf
 L_B4C2:
-	call 04025h		;b4c2
+	call 04025h		;b4c2   ; lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
 	ld a,(0e001h)		;b4c5   ; 0xE001 direccion 1-9 (4 quieto; b7:43B8)
 	ld hl,0e076h		;b4c8
 	cp (hl)			;b4cb
@@ -2421,7 +2421,7 @@ L_B55C:
 	ld hl,0e0a9h		;b55c
 	ld (hl),000h		;b55f
 L_B561:
-	scf			;b561
+	scf			;b561   ; acarreo: si
 	ret			;b562
 L_B563:
 	dec b			;b563
@@ -2429,11 +2429,11 @@ L_B563:
 	pop bc			;b565
 	ld a,b			;b566
 	dec a			;b567
-	add a,a			;b568
+	add a,a			;b568   ; * 4
 	add a,a			;b569
 	add a,a			;b56a
 	add a,d			;b56b
-	ld e,a			;b56c
+	ld e,a			;b56c   ; DE = A
 	ld d,000h		;b56d
 	ld hl,0b581h		;b56f
 	add hl,de			;b572

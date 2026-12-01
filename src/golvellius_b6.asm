@@ -22,15 +22,15 @@ DATA_8000:
 L_8008:
 	call L_8018		;8008
 L_800B:
-	call 04028h		;800b
+	call 04028h		;800b   ; espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 	call L_814E		;800e
 	jr L_800B		;8011
 L_8013:
-	call 04019h		;8013
+	call 04019h		;8013   ; vdp_con_irq: R1 = 0xE2
 L_8016:
 	jr L_8016		;8016
 L_8018:
-	call 04043h		;8018
+	call 04043h		;8018   ; oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
 	ld a,014h		;801b
 	call 0404ch		;801d   ; sonido 0x14
 	ld hl,0820dh		;8020
@@ -41,7 +41,7 @@ L_8018:
 	ld (0e071h),a		;802e
 	xor a			;8031
 	ld (0e074h),a		;8032
-	call 04055h		;8035
+	call 04055h		;8035   ; pantalla_off: R1 = 0x80
 	call L_81BB		;8038
 	ld hl,03800h		;803b
 	call 00053h		;803e   ; BIOS SETWRT - Enables VDP to write
@@ -53,7 +53,7 @@ L_804A:
 	ld b,010h		;804a
 L_804C:
 	ld a,e			;804c
-	ex (sp),hl			;804d
+	ex (sp),hl			;804d   ; espera para el VDP
 	ex (sp),hl			;804e
 	out (c),a		;804f
 	inc e			;8051
@@ -62,7 +62,7 @@ L_804C:
 	ld b,010h		;8056
 	ld a,080h		;8058
 L_805A:
-	ex (sp),hl			;805a
+	ex (sp),hl			;805a   ; espera para el VDP
 	ex (sp),hl			;805b
 	out (c),a		;805c
 	djnz L_805A		;805e
@@ -74,7 +74,7 @@ L_805A:
 	ld hl,09d4eh		;806c
 	ld de,02000h		;806f
 	call L_8078		;8072
-	jp 04019h		;8075
+	jp 04019h		;8075   ; vdp_con_irq: R1 = 0xE2
 L_8078:
 	exx			;8078
 	ld c,003h		;8079
@@ -85,7 +85,7 @@ L_807D:
 	push hl			;807e
 	push de			;807f
 	ld bc,00080h		;8080
-	call 04013h		;8083
+	call 04013h		;8083   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;8086
 	ld bc,00080h		;8087
 	add hl,bc			;808a
@@ -109,8 +109,8 @@ L_80A0:
 	exx			;80a3
 	ld b,018h		;80a4
 	exx			;80a6
-	ld a,(00007h)		;80a7
-	ld c,a			;80aa
+	ld a,(00007h)		;80a7   ; el puerto de escritura del VDP (0x98)
+	ld c,a			;80aa   ; en C
 	ld de,00020h		;80ab
 	exx			;80ae
 L_80AF:
@@ -119,7 +119,7 @@ L_80AF:
 	ld a,020h		;80b3
 	ld b,010h		;80b5
 L_80B7:
-	ex (sp),hl			;80b7
+	ex (sp),hl			;80b7   ; espera para el VDP
 	ex (sp),hl			;80b8
 	out (c),a		;80b9
 	djnz L_80B7		;80bb
@@ -132,8 +132,8 @@ L_80C2:
 	exx			;80c5
 	ld b,018h		;80c6
 	exx			;80c8
-	ld a,(00007h)		;80c9
-	ld c,a			;80cc
+	ld a,(00007h)		;80c9   ; el puerto de escritura del VDP (0x98)
+	ld c,a			;80cc   ; en C
 	ld de,00020h		;80cd
 	exx			;80d0
 L_80D1:
@@ -142,7 +142,7 @@ L_80D1:
 	ld a,080h		;80d5
 	ld b,010h		;80d7
 L_80D9:
-	ex (sp),hl			;80d9
+	ex (sp),hl			;80d9   ; espera para el VDP
 	ex (sp),hl			;80da
 	out (c),a		;80db
 	djnz L_80D9		;80dd
@@ -154,35 +154,35 @@ L_80E4:
 	ld a,062h		;80e4
 	jp 04046h		;80e6   ; b3 funcion 0x02
 L_80E9:
-	call 04010h		;80e9
+	call 04010h		;80e9   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,03800h		;80ec
 	ld bc,00300h		;80ef
 	ld a,020h		;80f2
 	call 00056h		;80f4   ; BIOS FILVRM - Fills VRAM with value
-	call 04019h		;80f7
-	call 04010h		;80fa
+	call 04019h		;80f7   ; vdp_con_irq: R1 = 0xE2
+	call 04010h		;80fa   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,085ceh		;80fd
 	ld de,00400h		;8100
 	call L_8078		;8103
-	call 04019h		;8106
-	call 04028h		;8109
-	call 04010h		;810c
+	call 04019h		;8106   ; vdp_con_irq: R1 = 0xE2
+	call 04028h		;8109   ; espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+	call 04010h		;810c   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,09dceh		;810f
 	ld de,02400h		;8112
 	call L_8078		;8115
-	call 04019h		;8118
-	call 04028h		;811b
-	call 04010h		;811e
+	call 04019h		;8118   ; vdp_con_irq: R1 = 0xE2
+	call 04028h		;811b   ; espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+	call 04010h		;811e   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,03800h		;8121
 	ld de,01880h		;8124
 L_8127:
 	call 00053h		;8127   ; BIOS SETWRT - Enables VDP to write
-	ld a,(00007h)		;812a
-	ld c,a			;812d
+	ld a,(00007h)		;812a   ; el puerto de escritura del VDP (0x98)
+	ld c,a			;812d   ; en C
 	ld b,010h		;812e
 L_8130:
 	ld a,e			;8130
-	ex (sp),hl			;8131
+	ex (sp),hl			;8131   ; espera para el VDP
 	ex (sp),hl			;8132
 	out (c),a		;8133
 	inc e			;8135
@@ -192,7 +192,7 @@ L_8130:
 	ld bc,00020h		;813b
 	add hl,bc			;813e
 	jr nz,L_8127		;813f
-	jp 04019h		;8141
+	jp 04019h		;8141   ; vdp_con_irq: R1 = 0xE2
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x8144..0x814e  (10 bytes)
@@ -212,17 +212,17 @@ L_814E:
 	or a			;8156
 	jr z,$+35		;8157
 	push hl			;8159
-	call 04010h		;815a
+	call 04010h		;815a   ; vdp_sin_irq: R1 = 0xC2
 	ld hl,08172h		;815d
 	push hl			;8160
 	ld hl,08144h		;8161
 	ld a,(0e074h)		;8164
 	dec a			;8167
 	add a,a			;8168
-	ld e,a			;8169
+	ld e,a			;8169   ; DE = A
 	ld d,000h		;816a
 	add hl,de			;816c
-	ld a,(hl)			;816d
+	ld a,(hl)			;816d   ; HL = la palabra de (HL)
 	inc hl			;816e
 	ld h,(hl)			;816f
 	ld l,a			;8170
@@ -251,12 +251,12 @@ L_817A:
 	ld (0e072h),hl		;818c
 	dec hl			;818f
 	ex af,af'			;8190
-	call 04010h		;8191
+	call 04010h		;8191   ; vdp_sin_irq: R1 = 0xC2
 	ex af,af'			;8194
 	call 0004dh		;8195   ; BIOS WRTVRM - Writes data in VRAM
-	jp 04019h		;8198
+	jp 04019h		;8198   ; vdp_con_irq: R1 = 0xE2
 L_819B:
-	ld e,(hl)			;819b
+	ld e,(hl)			;819b   ; DE = la palabra de (HL)
 	inc hl			;819c
 	ld d,(hl)			;819d
 	inc hl			;819e
@@ -271,7 +271,7 @@ L_81AB:
 	ld a,e			;81ab
 	inc a			;81ac
 	ld (0e074h),a		;81ad
-	ld e,(hl)			;81b0
+	ld e,(hl)			;81b0   ; DE = la palabra de (HL)
 	inc hl			;81b1
 	ld d,(hl)			;81b2
 	inc hl			;81b3
@@ -297,9 +297,9 @@ L_81DC:
 L_81E4:
 	ld hl,0bcc2h		;81e4
 	ld bc,00320h		;81e7
-	jp 04013h		;81ea
+	jp 04013h		;81ea   ; a_vram: copia BC bytes de HL a la VRAM DE
 L_81ED:
-	call 04010h		;81ed
+	call 04010h		;81ed   ; vdp_sin_irq: R1 = 0xC2
 	ld de,00400h		;81f0
 	call L_81E4		;81f3
 	ld de,00c00h		;81f6
@@ -308,7 +308,7 @@ L_81ED:
 	call L_81DC		;81ff
 	ld hl,02c00h		;8202
 	call L_81DC		;8205
-	jp 04019h		;8208
+	jp 04019h		;8208   ; vdp_con_irq: R1 = 0xE2
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x820b..0xc000  (15861 bytes)

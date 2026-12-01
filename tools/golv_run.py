@@ -98,6 +98,24 @@ def juega(g, guion):
     g.teclas[8] = 0xFF
 
 
+def tecla_de(g, ch):
+    """(fila, bit) del teclado para la letra ch, por la tabla del propio juego (b1:B581, 9 filas de 8: la fila t de
+    la tabla es la fila 8 - t de SNSMAT y la posicion p el bit 7 - p; b1:B549-B57F)."""
+    t = g.rom[1 * 0x4000 + 0x3581:1 * 0x4000 + 0x3581 + 72]
+    i = t.index(ord(ch))
+    return 8 - i // 8, 7 - i % 8
+
+
+def teclea(g, texto, pulsada=4, suelta=4):
+    """Escribe el texto con el teclado: cada letra pulsada `pulsada` cuadros y suelta `suelta`."""
+    for ch in texto:
+        fila, bit = tecla_de(g, ch)
+        g.teclas[fila] = 0xFF & ~(1 << bit)
+        g.cuadros(pulsada)
+        g.teclas.pop(fila, None)
+        g.cuadros(suelta)
+
+
 def cobertura(n, salida=None, guion=None):
     import time
     t0 = time.time()

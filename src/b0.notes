@@ -61,3 +61,5 @@ C 0x8076 DE = VRAM 0x3B00, la tabla de atributos (R5 = 0x76)
 C 0x8079 BC = 4 bytes, un sprite
 C 0x807C copia a la VRAM
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x803f en C
+C 0x804b DE = 0?

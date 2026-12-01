@@ -1,3 +1,40 @@
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x800b espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x8013 vdp_con_irq: R1 = 0xE2
+C 0x8018 oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
 C 0x801d sonido 0x14
+C 0x8035 pantalla_off: R1 = 0x80
+C 0x804d espera para el VDP
+C 0x805a espera para el VDP
+C 0x8075 vdp_con_irq: R1 = 0xE2
+C 0x8083 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x80a7 el puerto de escritura del VDP (0x98)
+C 0x80aa en C
+C 0x80b7 espera para el VDP
+C 0x80c9 el puerto de escritura del VDP (0x98)
+C 0x80cc en C
+C 0x80d9 espera para el VDP
 C 0x80e6 b3 funcion 0x02
+C 0x80e9 vdp_sin_irq: R1 = 0xC2
+C 0x80f7 vdp_con_irq: R1 = 0xE2
+C 0x80fa vdp_sin_irq: R1 = 0xC2
+C 0x8106 vdp_con_irq: R1 = 0xE2
+C 0x8109 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x810c vdp_sin_irq: R1 = 0xC2
+C 0x8118 vdp_con_irq: R1 = 0xE2
+C 0x811b espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x811e vdp_sin_irq: R1 = 0xC2
+C 0x812a el puerto de escritura del VDP (0x98)
+C 0x812d en C
+C 0x8131 espera para el VDP
+C 0x8141 vdp_con_irq: R1 = 0xE2
+C 0x815a vdp_sin_irq: R1 = 0xC2
+C 0x8169 DE = A
+C 0x816d HL = la palabra de (HL)
+C 0x8191 vdp_sin_irq: R1 = 0xC2
+C 0x8198 vdp_con_irq: R1 = 0xE2
+C 0x819b DE = la palabra de (HL)
+C 0x81b0 DE = la palabra de (HL)
+C 0x81ea a_vram: copia BC bytes de HL a la VRAM DE
+C 0x81ed vdp_sin_irq: R1 = 0xC2
+C 0x8208 vdp_con_irq: R1 = 0xE2

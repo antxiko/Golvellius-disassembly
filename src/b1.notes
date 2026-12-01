@@ -33,6 +33,7 @@ C 0x81b3 +0x16 aceleracion Y
 C 0x81b7 +0x00 tipo
 C 0x81c0 +0x04 color del sprite
 C 0x81c3 +0x04 color del sprite
+C 0x81d1 HL = IX
 C 0x81e9 +0x00 tipo
 C 0x81ed +0x01 Y
 C 0x8201 +0x01 Y
@@ -83,6 +84,7 @@ C 0x8339 +0x20 vida
 C 0x833c +0x09 pasos de aceleracion por cuadro
 C 0x8342 +0x23 dinero que deja
 C 0x8345 +0x22 cuadros aturdido
+C 0x834d HL = la palabra de (HL)
 C 0x8354 +0x23 dinero que deja
 C 0x8357 +0x22 cuadros aturdido
 C 0x8363 +0x00 tipo
@@ -101,6 +103,7 @@ C 0x83ed +0x21 dano que hace
 C 0x83f4 +0x21 dano que hace
 C 0x8406 +0x16 aceleracion Y
 C 0x8409 +0x17 aceleracion X
+C 0x840c HL = 0?
 C 0x8425 +0x16 aceleracion Y
 C 0x8428 +0x17 aceleracion X
 C 0x842c +0x15 destino X
@@ -119,10 +122,15 @@ C 0x84cd +0x0F cuadros por paso de animacion
 C 0x84d7 +0x06 fraccion de la X
 C 0x8504 +0x0F cuadros por paso de animacion
 C 0x8528 +0x00 tipo
+C 0x854a DE = A
+C 0x8551 DE = la palabra de (HL)
+C 0x8560 * 4
+C 0x8567 DE = A
 C 0x8589 +0x09 pasos de aceleracion por cuadro
 C 0x858c +0x0A velocidad Y (alta)
 C 0x8596 +0x0D velocidad X (baja)
 C 0x8599 +0x0B velocidad Y (baja)
+C 0x85a8 HL = la palabra de (HL)
 C 0x86b5 +0x09 pasos de aceleracion por cuadro
 C 0x86b9 +0x09 pasos de aceleracion por cuadro
 C 0x86bd +0x19 sprites que gasta
@@ -138,21 +146,51 @@ C 0xaf77 0xE05F cristales (b7:5075)
 C 0xaf87 0xE050 dinero (b7:503E)
 C 0xaf8f 0xE01E jefes vencidos (b7:593D)
 C 0xaf97 0xE0A4 objetos 0x0C que se tienen (b7:4EB4)
+C 0xafe6 al sprite
+C 0xb017 al sprite
+C 0xb01b vdp_sin_irq: R1 = 0xC2
+C 0xb01e el puerto de escritura del VDP (0x98)
+C 0xb021 en C
+C 0xb047 vdp_con_irq: R1 = 0xE2
 C 0xb09e b1 funcion 0x02
+C 0xb0a1 pantalla_off: R1 = 0x80
 C 0xb0a6 b3 funcion 0x00
+C 0xb0a9 pinta_marco: el marco del marcador
+C 0xb0ac vdp_sin_irq: R1 = 0xC2
 C 0xb0b1 b6 funcion 0x02
+C 0xb0b4 vdp_con_irq: R1 = 0xE2
+C 0xb0ba pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
 C 0xb0bf sonido 0x10
 C 0xb0c5 0xE017 columna de la pantalla en el mundo (b7:4CBC)
+C 0xb0e9 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0xb0ec vdp_sin_irq: R1 = 0xC2
+C 0xb0fe HL = A
+C 0xb101 * 4
+C 0xb116 vdp_con_irq: R1 = 0xE2
 C 0xb120 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
 C 0xb128 0xE075 el disparo se ha soltado (b7:451A)
 C 0xb134 sonido 0x21
+C 0xb13e vdp_sin_irq: R1 = 0xC2
+C 0xb146 vdp_con_irq: R1 = 0xE2
 C 0xb15c 0xE075 el disparo se ha soltado (b7:451A)
 C 0xb167 sonido 0x21
+C 0xb171 vdp_sin_irq: R1 = 0xC2
+C 0xb179 vdp_con_irq: R1 = 0xE2
+C 0xb18d vdp_sin_irq: R1 = 0xC2
+C 0xb198 vdp_con_irq: R1 = 0xE2
+C 0xb19f al sprite
 C 0xb1e6 0xE017 columna de la pantalla en el mundo (b7:4CBC)
 C 0xb236 0xE017 columna de la pantalla en el mundo (b7:4CBC)
 C 0xb2f5 0xE017 columna de la pantalla en el mundo (b7:4CBC)
+C 0xb30d HL = A
+C 0xb310 * 4
+C 0xb327 vdp_sin_irq: R1 = 0xC2
+C 0xb331 vdp_con_irq: R1 = 0xE2
+C 0xb353 al sprite
+C 0xb360 al sprite
 C 0xb400 0xE063 bolsas de dinero: bits (b7:501B)
 C 0xb410 0xE061 vida: los bits de los aumentos (b7:4F42)
+C 0xb420 DE = A
 C 0xb42a 0xE020 espada: fuerza - 1 (b7:58D5)
 C 0xb432 0xE01F escudo (b7:5868)
 C 0xb43a 0xE021 objeto 0xE021 (b7:4E85)
@@ -162,7 +200,21 @@ C 0xb45a 0xE050 dinero (b7:503E)
 C 0xb462 0xE01E jefes vencidos (b7:593D)
 C 0xb46a 0xE0A4 objetos 0x0C que se tienen (b7:4EB4)
 C 0xb46f 0xE075 el disparo se ha soltado (b7:451A)
+C 0xb472 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0xb475 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
 C 0xb478 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
 C 0xb480 0xE075 el disparo se ha soltado (b7:451A)
 C 0xb485 0xE075 el disparo se ha soltado (b7:451A)
+C 0xb48b vdp_sin_irq: R1 = 0xC2
+C 0xb48e limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
+C 0xb491 vdp_con_irq: R1 = 0xE2
+C 0xb499 pon_vdp: pantalla apagada, sonido 0 y los 8 registros del VDP de b7
+C 0xb4a2 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
+C 0xb4a8 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0xb4ae vdp_sin_irq: R1 = 0xC2
+C 0xb4bc vdp_con_irq: R1 = 0xE2
+C 0xb4c2 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
 C 0xb4c5 0xE001 direccion 1-9 (4 quieto; b7:43B8)
+C 0xb561 acarreo: si
+C 0xb568 * 4
+C 0xb56c DE = A

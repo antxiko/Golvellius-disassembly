@@ -1,2 +1,39 @@
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x8019 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x8025 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x8057 BC = 0?
 C 0x809b 0xE06B jefe de la sala (b7:4834)
+C 0x809f DE = A
+C 0x80a3 HL = la palabra de (HL)
+C 0x80ae a_vram: copia BC bytes de HL a la VRAM DE
+C 0x80b9 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x80c4 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x80d3 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x80de a_vram: copia BC bytes de HL a la VRAM DE
+C 0x80e9 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x80f8 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x8103 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x810e a_vram: copia BC bytes de HL a la VRAM DE
+C 0x811d a_vram: copia BC bytes de HL a la VRAM DE
+C 0x8128 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x8132 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x8135 vdp_sin_irq: R1 = 0xC2
+C 0x8143 vdp_con_irq: R1 = 0xE2
+C 0x8146 vdp_sin_irq: R1 = 0xC2
+C 0x8152 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x8155 vdp_con_irq: R1 = 0xE2
+C 0x8158 vdp_sin_irq: R1 = 0xC2
+C 0x8164 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x8167 vdp_con_irq: R1 = 0xE2
+C 0x816a vdp_sin_irq: R1 = 0xC2
+C 0x8176 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x8179 vdp_con_irq: R1 = 0xE2
+C 0x817c vdp_sin_irq: R1 = 0xC2
+C 0x8188 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x818b vdp_con_irq: R1 = 0xE2
+C 0x818e vdp_sin_irq: R1 = 0xC2
+C 0x819a a_vram: copia BC bytes de HL a la VRAM DE
+C 0x819d vdp_con_irq: R1 = 0xE2
+C 0x81a0 vdp_sin_irq: R1 = 0xC2
+C 0x81ac a_vram: copia BC bytes de HL a la VRAM DE
+C 0x81af vdp_con_irq: R1 = 0xE2

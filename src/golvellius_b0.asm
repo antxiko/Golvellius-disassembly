@@ -55,7 +55,7 @@ pinta_titulo:		; pantalla apagada; nombres 0..0x2FF en orden; patrones, colores,
 	ld hl,03800h		;8036   ; la tabla de nombres (0x3800): 0x300 bytes 0, 1, 2... cada tercio con sus 256 patrones en orden
 	call 00053h		;8039   ; BIOS SETWRT - Enables VDP to write
 	ld a,(00007h)		;803c   ; C = el puerto de datos del VDP (0x98, de la BIOS en 0x0007)
-	ld c,a			;803f
+	ld c,a			;803f   ; en C
 	ld de,00300h		;8040   ; DE = 0x300 nombres (los 3 tercios)
 	ld b,000h		;8043   ; B = el nombre, de 0 a 0xFF y vuelta a 0 en cada tercio
 L_8045:
@@ -64,7 +64,7 @@ L_8045:
 	out (c),b		;8047   ; el nombre a la VRAM
 	inc b			;8049   ; el siguiente
 	dec de			;804a   ; uno menos por escribir
-	ld a,d			;804b
+	ld a,d			;804b   ; DE = 0?
 	or e			;804c
 	jr nz,L_8045		;804d   ; hasta los 0x300
 	ld hl,08086h		;804f   ; 0x1800 bytes de patrones a la VRAM 0x0000 (0x4013 -> b7:442B, copia HL -> VRAM DE, BC bytes)

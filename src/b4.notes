@@ -1,95 +1,790 @@
+B 0x8000 ===== el banco 4: la tabla de funciones (29), Kelesis, la sala de cada pantalla, los textos y los sucesos =====
+D 0x8000 0x803A funciones  las 29 funciones del banco 4 (el trampolin las llama con A = 0x80 + n)
+F 0x8000 w8
+L 0x803A dir_casilla  HL = 0x3800 + (A / 12) * 0x40 + (A % 12) * 2: la VRAM de la casilla A de la pantalla (12x12 de 2x2)
+C 0x8040 A / 12 filas de casillas...
+C 0x8046 ...0x40 bytes cada una
+C 0x8049 la columna * 2
+L 0x804F bucle_texto  (sin uso aparente: vuelve a si mismo) vector 0x4028, b4:80E3, b4:9BBB y la sala (b4:818E)
+L 0x805D datos_pantalla  (funcion 0x0E) los 7 bytes de la pantalla 0xE043 (tabla b4:8C68, 6 por pantalla) a 0xE094-0xE09A; los dos enemigos de 0xE098/0xE099 a 0xE044/0xE045 (tipo) y su cuenta (b4:8142)
+C 0x805D la pantalla...
+C 0x8063 ...por 6
+C 0x8068 la tabla de las pantallas
+C 0x806C a 0xE094: sala, ?, suceso, texto, enemigo 1, enemigo 2, ?
+C 0x8074 el enemigo 1 (0xE098)...
+C 0x807F ...su tipo en b4:8142...
+C 0x8085 ...a 0xE044
+C 0x8087 ...y lo de b4:8168 a 0xE098
+C 0x8090 el enemigo 2 (0xE099): tipo a 0xE045 y lo de b4:8168 a 0xE099
+D 0x8142 0x8168 tipo_enemigo  el tipo de objeto de cada clase de enemigo de las pantallas (0xE098/0xE099 -> 0xE044/0xE045)
+D 0x8168 0x818E cuenta_enemigo  el segundo valor de cada clase (a 0xE098/0xE099)
+L 0x80A0 espejo_sprites  B sprites de 16x16 de DE a HL dados la vuelta de izquierda a derecha (las mitades cambiadas y cada byte al reves)
+C 0x80A5 la mitad derecha del original...
+C 0x80AC ...a la izquierda del espejo, cada byte al reves
+C 0x80B0 la izquierda del original a la derecha
+C 0x80BC el sprite siguiente (32 bytes)
+L 0x80C8 bytes_al_reves  B bytes de DE' a HL' con los bits al reves
+C 0x80CC los 8 bits, uno a uno, de A a C al reves
+L 0x80D8 espejos  (funcion 0x17) los 12 sprites de b4:ADA7 dados la vuelta en 0xD600
+L 0x80E3 letra  el texto que se escribe solo: cada 8 cuadros (0xE071) una letra de (0xE06F) en la VRAM (0xE072) con el sonido 0x2E; 0xFF salta de linea, 0 acaba (0xE074 = 1)
+C 0x80E3 0xE074 distinto de 0: no hay texto
+C 0x80E8 cada 8 cuadros
+C 0x80EF el sonido de la letra
+C 0x80F4 la letra siguiente
+C 0x80F9 0: se acabo
+C 0x80FC 0xFF: linea nueva
+C 0x8103 la posicion en la VRAM, y la siguiente
+C 0x810C sin interrupcion (0x4010), la letra, y con interrupcion (0x4019)
+C 0x8116 linea nueva: 0x20 mas desde el principio de la de antes (0xE09B)
+C 0x8127 0xE074 = 1: acabado
+L 0x812C empieza_texto  HL = el texto: 0xE074 = 0, la primera letra a los 0x20 cuadros, en la VRAM 0x3906
+L 0x818E sala  la rutina de la clase de sala 0xE094 (tabla b4:819D)
+D 0x8197 0x819D enemigo_ixx  (b4:906F) seis valores por 0xE094
+D 0x819D 0x81A9 salas  las 6 clases de sala: b4:81FA, 8278, 8240, 82B2, 81A9 (nada), 82B3
+F 0x819D w6
+L 0x81AA en_la_puerta  acarreo si IX esta en la caja de la puerta de arriba (Y alrededor de 0x70, X de 0x60)
+L 0x81D2 en_el_centro  acarreo si IX esta en la caja de (0x60, 0x58)
+B 0x91EF ===== las ENTRADAS ESCONDIDAS: cada pantalla (b4:8C68) tiene una condicion (0xE096, tabla b4:9293); al cumplirse aparece la entrada en su casilla (0xE095) =====
+L 0x91EF entradas  (funcion 0, cada cuadro de la zona) sin entrada aun (0xE048 = 0): la condicion de la pantalla; con entrada: si Kelesis esta encima (0xE04A, 0xE04B) entra segun la clase de sala (b4:9148)
+C 0x91F5 la condicion de esta pantalla (tabla b4:9293)
+C 0x91FE la entrada ya esta: Kelesis encima?
+C 0x920E una sola vez (0xE04C)
+C 0x9217 0x405B, 0x4091 y b4:ACAD
+C 0x9220 no vuelve a b4 funcion 0: se entra
+C 0x9226 por la clase de sala (0xE094): 0-4 casa (b4:9064), 5 tienda (b4:907D), 6 cueva (b4:90C6), 7 PRUEBA DE SONIDO (b4:9B11)
+L 0x922F no_encima  0xE04C = 0
+L 0x9234 aparece  la condicion se ha cumplido: 0xE048 = 1 y la entrada en la casilla 0xE095 del mapa de 0xEE00
+D 0x9148 0x9158 entrar  por la clase de sala: 0-4 casa (b4:9064), 5 tienda (b4:907D), 6 cueva (b4:90C6), 7 prueba de sonido (b4:9B11)
+F 0x9148 w8
+D 0x9293 0x9325 condiciones  las 73 condiciones de las entradas escondidas (0xE096 de cada pantalla)
+F 0x9293 w8
+L 0x9326 mata_3  aparece al vencer 3 enemigos en esta pantalla (0xE049)
+C 0x9328 0xE049 = los vencidos en esta pantalla (b7:4B43 lo pone a 0 al cambiar)
+L 0x9330 mata_6  al vencer 6
+L 0x9334 mata_1  al vencer 1
+L 0x9338 mata_10  al vencer 10
+L 0x933C mata_15  al vencer 15
+L 0x9340 mata_34  al vencer 34
+L 0x9344 jefe3_y_3  con el jefe 3 vencido (0xE01E bit 3), al vencer 3
+L 0x934C sin_jefe3_6  sin el jefe 3 vencido, al vencer 6
+L 0x9354 espada_10  al dar 10 espadazos cargados (0xE04D, b4:9F2E)
+L 0x9358 espada_15  al dar 15
+L 0x935C espada_20  al dar 20
+L 0x9360 espada_30_quieto  con exactamente 30 espadazos, 500 cuadros quieto sin espada (b4:95D3)
+L 0x9369 espada_3  al dar 3
+L 0x9373 jefe0  con el jefe 0 vencido
+L 0x937C sin_jefe0  sin el jefe 0 vencido
+L 0x9385 jefe1  con el jefe 1
+L 0x938E sin_jefe1  sin el jefe 1
+L 0x9397 jefe2  con el jefe 2
+L 0x93A0 sin_jefe2  sin el jefe 2
+L 0x93A9 jefe3  con el jefe 3
+L 0x93B2 jefe3_sin_4  con el 3 y sin el 4
+L 0x93BE jefe4  con el jefe 4
+L 0x93C7 jefe4_sin_5  con el 4 y sin el 5
+L 0x93D3 jefe5  con el jefe 5
+L 0x93DC jefe5_sin_6  con el 5 y sin el 6
+L 0x93E8 jefe6  con el jefe 6
+L 0x93F1 vida_50  con la vida maxima de 0x50 o mas
+L 0x93FA dinero_101  (sin uso en la tabla de pantallas) con 101 de dinero o mas (1010 en pantalla)
+L 0x9407 vida_menos_80  con la vida maxima por debajo de 0x80
+L 0x9410 vida_f0  con la vida maxima al tope (0xF0)
+L 0x9419 arriba_y_abajo  SECRETO: con las teclas ARRIBA y ABAJO pulsadas a la vez (fila 8 = 0x9F)
+C 0x9419 la fila 8 del teclado
+C 0x941E bits 5 (arriba) y 6 (abajo) a 0, los demas a 1
+L 0x9424 pobre  con menos de 50 de dinero
+L 0x9431 tope_500  con el tope de dinero de 500 o mas
+L 0x943E tope_10000  con el tope de dinero al maximo (10000)
+L 0x944B objeto_0  con el objeto del bit 0 de 0xE01D
+L 0x9454 return  SECRETO: con la tecla RETURN (fila 7 = 0x7F)
+C 0x9459 solo el bit 7 de la fila 7: RETURN
+L 0x945F todo  con todo: 0xE01D = 7, escudo 3, 0xE021 = 2 y espada 6
+L 0x947A espacio  SECRETO: con la barra espaciadora (fila 8 = 0xFE)
+L 0x9485 siete_golpes  dar con la espada en los 7 sitios de b4:94BE (cada uno suena, 0x29); con los 7, aparece
+C 0x9485 0xD01E bit 0: la espada fuera
+C 0x948E 0xE09E: los sitios ya dados (bits)
+C 0x9494 Y, X del sitio
+C 0x9499 este ya estaba
+C 0x949D la espada en el sitio?
+C 0x94A5 sonido 0x29
+C 0x94AD dado
+C 0x94B8 los 7 bits: aparece
+D 0x94BE 0x94CC sitios_94BE  los 7 sitios (Y, X) de b4:9485
+F 0x94BE w7
+L 0x94CC espada_en  Z si la espada (0xD01E bit 0, 0xD031, 0xD032) esta en la casilla de 16x16 H (Y), L (X)
+L 0x94E7 golpe_40a0  dar con la espada en (0x40, 0xA0)
+L 0x94EA golpe_hl  dar con la espada en H, L
+L 0x94F1 golpe_1060  en (0x10, 0x60)
+L 0x94F6 golpe_3080  en (0x30, 0x80)
+L 0x94FB golpe_2090  en (0x20, 0x90)
+L 0x9500 golpe_70a0  en (0x70, 0xA0)
+L 0x9505 golpe_6020  en (0x60, 0x20)
+L 0x950A golpe_5040  en (0x50, 0x40)
+L 0x950F golpe_7040  en (0x70, 0x40)
+L 0x9514 golpe_5070  en (0x50, 0x70)
+L 0x9519 golpe_3050  en (0x30, 0x50)
+L 0x951E rota_57  con la casilla 0x57 rota (vale 1 en 0xEE00)
+L 0x9521 rota  A = 1: aparece
+L 0x9527 rota_4d  con la casilla 0x4D rota
+L 0x952C rota_2a  con la casilla 0x2A rota
+L 0x9531 rota_4d_b  con la casilla 0x4D rota
+L 0x9536 rota_2b  con la casilla 0x2B rota
+L 0x953B rompe_1  al romper una casilla (0xE09D)
+L 0x9543 sin_romper_6  sin romper nada y venciendo 6
+L 0x9551 rompe_5  al romper 5 casillas
+L 0x955A final  LA ULTIMA: los 7 cristales (0xE05F = 0x7F), 31 casillas rotas y la espada en (0x50, 0x60)
+L 0x956C espera_1000  SECRETO: esperar 1000 cuadros en la pantalla (0xE09E cuenta)
+L 0x957D golpes_10  dar 10 veces con la espada en (0x50, 0x40) (sonido 0x29 cada una)
+C 0x9582 la espada ahi?
+C 0x9587 no: se puede volver a dar
+C 0x958C una por espadazo (0xE09F)
+C 0x959C 0xE09E: cuantas
+L 0x95A6 golpes_3_6030  3 veces en (0x60, 0x30)
+L 0x95AD golpes_3_a020  3 veces en (0xA0, 0x20)
+L 0x95B4 quieto_500  SECRETO: 500 cuadros sin tocar el mando (0xE001 = 4); moverse lo vuelve a 0
+L 0x95BB a_cero  0xE09E = 0
+L 0x95D3 quieto_sin_espada  500 cuadros quieto y sin la espada fuera
+L 0x95DC en_4880  ponerse en Y 0x48, X 0x80 exactos
+L 0x95EB nunca  nada (no aparece)
+L 0x95EC sin_jefe0_objeto1  sin el jefe 0 vencido y con el objeto del bit 1 de 0xE01D
+L 0x95FB suerte  SECRETO: solo si el numero al azar de la pantalla (0xE0A5, b7:4B39) es 0: 1 de cada 65536 entradas
+L 0x9604 stop  SECRETO: pulsando STOP en la pantalla (0xE0A7, b5:BEF6)
+L 0x960C secuencia_10  SECRETO: las 10 direcciones de b4:963C, soltando entre una y otra
+C 0x960C suelto: 0xE09F = 4
+C 0x9617 la misma de antes: nada
+C 0x961C la que toca en la secuencia?
+C 0x9629 no: vuelta a empezar
+C 0x962E bien: una mas
+C 0x9636 las 10
+D 0x963C 0x9646 secuencia_963C  derecha, derecha, izquierda, izquierda, arriba, abajo, izquierda, abajo, abajo, abajo (0xE001: 7 der, 1 izq, 5 arriba, 3 abajo)
+L 0x9646 secuencia_sonido  SECRETO: izquierda, derecha, izquierda, derecha, izquierda, derecha (b4:9676) en la pantalla 0x8E: la entrada de la PRUEBA DE SONIDO
+C 0x9646 suelto: 0xE09F = 4
+C 0x9651 la misma de antes: nada
+C 0x9656 la que toca en la secuencia?
+C 0x9663 no: vuelta a empezar
+C 0x9668 bien: una mas
+C 0x9670 las 6
+D 0x9676 0x967C secuencia_9676  izquierda, derecha, izquierda, derecha, izquierda, derecha
+L 0x9B11 prueba_sonido  SOUND TEST: ESC sale; con las flechas (b1 funcion 8) el numero 0x01-0x41 (0xE0A8) y el disparo lo toca
+C 0x9B25 "SOUND TEST", "ESC FOR EXIT", "SOUND  1" (b4:9B92)
+C 0x9B2E fila 7 bit 2: ESC, sale
+C 0x9B38 b1 funcion 8: la tecla de direccion (1 izquierda, 7 derecha)
+C 0x9B45 derecha: el siguiente (despues del 0x41, el 1)
+C 0x9B51 izquierda: el anterior (antes del 1, el 0x41)
+C 0x9B5D el numero en pantalla (0x40AC)
+C 0x9B6B silencio
+C 0x9B70 disparo?
+C 0x9B85 el sonido elegido
+C 0x9B8D al salir: b4 funcion 0x18
+D 0x9B92 0x9BBB txt_sound_test  "SOUND TEST", "ESC FOR EXIT", "SOUND  1" para pinta_texto
+L 0x9A5B titulo_teclas  SECRETO DEL TITULO: lo que se escribe con el teclado va a 0xE080 (8 letras); con "." se busca entre las 10 palabras de b4:9AC1 y la k-esima pone el patron k*4 al sprite 0 (la cara de Kelesis cambia)
+C 0x9A5B b1 funcion 0x0A: la tecla pulsada (acarreo: ninguna nueva)
+C 0x9A61 "." acaba la palabra
+C 0x9A66 ya hay 8: no caben mas
+C 0x9A6F la letra a 0xE080 + n
+C 0x9A7B las 10 palabras
+C 0x9A87 letra a letra
+C 0x9A91 la siguiente palabra
+C 0x9A99 0xE080 a espacios y vuelta a empezar
+C 0x9AAB la palabra k: el patron (k * 4)...
+C 0x9AB5 ...en el sprite 0 (VRAM 0x3B02): la cara
+D 0x9AC1 0x9B11 palabras  KELESIS, JEMINI, MOO, WAO, LUNARIAN, HOMME, MIYAMOTO, JANUS, YORIKI, PAC (8 letras con espacios)
+F 0x9AC1 8
+L 0x81FA sala_randar  RANDAR: con vida por debajo del maximo y en la puerta, una vez: cobra 15 (150 en pantalla) y llena la vida de 1 en 1 (sonido 0x25 cada 4 cuadros)
+C 0x8201 la vida ya llena: nada
+C 0x8203 en la puerta?
+C 0x8207 una sola vez por visita (0xE054)
+C 0x8210 dinero - 15: si no llega, nada
+C 0x821C el dinero en pantalla (0x4034)
+C 0x8222 hasta el maximo...
+C 0x8227 ...uno mas
+C 0x8229 la barra POWER (0x402E)
+C 0x8231 4 cuadros con el texto andando
+L 0x8240 sala_dina  DINA: en la puerta, cada 0x28 cuadros, 8 de vida por 3 de dinero (sonido 0x23), si quedan 8 o mas
+C 0x8244 cada 0x28 cuadros (0xE0A3)
+C 0x824B con menos de 8 de vida, nada
+C 0x8251 8 menos
+C 0x825B dinero + 3, hasta el tope
+L 0x8278 sala_enny  ENNY: en la puerta, cada 0x28 cuadros, 8 de vida por 4 de dinero (sonido 0x22), hasta el maximo
+C 0x827F con la vida llena, nada
+C 0x828C dinero - 4: si no llega, nada
+C 0x829D vida + 8, como mucho el maximo
+L 0x82B2 sala_nada  nada
+L 0x82B3 tienda_compra  la tienda: si hay dinero para el precio (0xE065) y Kelesis esta en el mostrador, una vez: el objeto 0xE097 (tabla b4:967C), sonido 0x2B, borra el objeto del mostrador y cobra
+C 0x82B8 el precio
+C 0x82BF no llega: nada
+C 0x82C2 en el mostrador (0x60, 0x58)?
+C 0x82CB lo que se compra (tabla b4:967C); acarreo: no se puede
+C 0x82D5 sonido 0x2B
+C 0x82DA el marcador entero: objetos, vida, dinero...
+C 0x82E9 el objeto del mostrador (0x39AB) a espacios, 2x2
+C 0x8303 cobra
+L 0x8314 en_la_casa  (funcion 1) el dibujo de la casa de la clase 0xE094 (b4:83A5), la persona y su texto (b4:83AF); 3: b1 funcion 6; 4: el texto 0xE097 y sus regalos
+C 0x8314 b6 funcion 3: la fuente de kana
+C 0x8319 el dibujo de la clase de sala (b4:83A5)
+C 0x8328 pinta_texto
+C 0x832B el texto de la persona
+C 0x8334 4: la casa con texto
+C 0x833B 3: b1 funcion 6
+C 0x8348 4 con el texto 0x1B: 100 de dinero a quien tenga menos
+C 0x834F texto 0x38: el dinero al tope
+C 0x8353 texto 0x3F: una pista al azar
+C 0x8358 al azar (R & 0x3F, que no sea 0x3F)
+C 0x8363 el texto (b4:8567)
+C 0x836E si hay 100 o mas, el texto se corta (0xE074 = 0xFF)...
+C 0x837B ...si no, dinero + 100
+C 0x838E ya lleno: se corta; si no, al tope
+D 0x83A5 0x83AF dibujo_casa  los dibujos de las 5 casas (para pinta_texto)
+F 0x83A5 w5
+D 0x83AF 0x83B9 persona  la persona de cada clase: RANDAR (b4:83E7), ENNY (8446), DINA (84A8), WINKLE (852C), el texto 0xE097 (8567)
+F 0x83AF w5
+L 0x83E7 texto_randar  "Soy RANDAR. Si me das 150 FIND te lleno el POWER."
+L 0x8446 texto_enny  "Soy ENNY. Te subo el POWER, pero me quedo un poco de FIND."
+L 0x84A8 texto_dina  "Soy DINA. Si me das POWER te subo el FIND."
+L 0x852C texto_winkle  "Soy WINKLE. Esta es tu contrasena. Apuntala bien."
+L 0x8567 texto_n  el texto 0xE097 de la tabla b4:8579 (las pistas)
+D 0x8579 0x85F7 pistas  los punteros a los 63 textos de las casas (0xE097)
+F 0x8579 w8
+L 0x9064 entra_casa  silencio, la musica de la clase de sala (b4:8197) y a la casa (b4 funcion 1 por 0x401C)
+L 0x907D entra_tienda  silencio y a la tienda (b4 funcion 2 por 0x401C)
+L 0x9088 tienda  (funcion 2) lo que se vende (0xE097, tabla b4:9889); si no hay, la casa sin nada; si hay, su icono y su precio (b4:8FC8)
+C 0x9091 no hay nada que vender
+C 0x909E la entrada de b4:8FC8: icono y precio (3 bytes)
+C 0x90AD el icono en el mostrador (0x39AB, por 0x4064)
+C 0x90B5 el precio, a 0xE065...
+C 0x90BD ...y en pantalla (0x39D0, por 0x4067)
+L 0x90C6 entra_cueva  la cueva 0xE097: 0xE05A = la cueva y 0xE06B = su jefe (b4:913D); si 0xE06E bit 0, por 0x405E; si no, "CAVE LEVEL n" (b4:9158) con el nombre del jefe (b4:9162), sonido 0x24 y 0x80 cuadros; cuevas 4-8 de lado (b5 funcion 0x0A), las demas por arriba (b5 funcion 0)
+C 0x90D7 no vuelve a b4 funcion 0
+C 0x90EC "CAVE LEVEL" en 0x3946
+C 0x90F8 el numero (1 + jefe)
+C 0x9103 el nombre del jefe (b4:9162)
+C 0x9128 grupos 4-8: la cueva de lado (b5 funcion 0x0A)
+C 0x9138 las demas: b5 funcion 0
+D 0x913D 0x9148 jefe_de_cueva  el jefe de cada una de las 11 cuevas (0xE05A -> 0xE06B): 0, 2, 4, 6, 8 (ninguno), 1, 3, 5, 7, 9, 9 (las 9-10 no tienen sala de jefe: b7:4812)
+D 0x9158 0x9162 txt_stage  "CAVE LEVEL" para la VRAM
+D 0x9162 0x91EF nombres_jefe  los nombres de los 8 jefes para pinta_texto: DESVA, CYPA, TALBUR, FOTHBUS, WALSO, JESPA, HAIDEE, GOLVELLIUS
+L 0x9BBB kelesis_casa  Kelesis dentro de una casa: anda por la habitacion (por la tabla b4:9BEF segun la direccion), 4 sprites por cuadro; al bajar del todo (Y >= 0xA0) sale (b4:9CF1)
+C 0x9BC6 sin las botas (0xE01D bit 1) va despacio (2 pasos)
+C 0x9BD1 0x4025
+C 0x9BD4 las direcciones impares (arriba, abajo, izquierda, derecha) mueven
+C 0x9BDC el lado (0-3) a +0x1B
+C 0x9BE6 la rutina del lado (b4:9BEF)
+D 0x9BEF 0x9BF7 lado_casa  izquierda (b4:9BF7), abajo (9C2E), arriba (9C23), derecha (9C02)
+F 0x9BEF w4
+L 0x9BF7 casa_izq  a la izquierda hasta X 0x11
+C 0x9BFE la velocidad de la direccion 8
+L 0x9C02 casa_der  a la derecha hasta X 0xA0
+C 0x9C0B la velocidad (0x402B)
+C 0x9C0E X += la velocidad
+L 0x9C23 casa_arriba  arriba hasta Y 0x60
+L 0x9C2E casa_abajo  abajo; en Y 0xA0 sale de la casa
+C 0x9C38 la velocidad
+C 0x9C3B Y += la velocidad
+C 0x9C4E la animacion: un paso cada +0x0F cuadros
+L 0x9C67 kelesis_sprites  los 4 sprites de Kelesis (lado +0x1B, paso +0x10; tabla b4:9D29): Y, Y+8, Y+12, Y+18 con colores 3, 9, 5, 7
+C 0x9C67 lado * 16 + paso * 2
+C 0x9C76 los 4 patrones de b4:9D29
+C 0x9C7B al final de la lista de sprites
+C 0x9C84 el primero: Y, X, patron, color 3
+C 0x9C8E el segundo: Y + 8, color 9
+C 0x9C9C el tercero: Y + 12, color 5
+C 0x9CAA el cuarto: Y + 18, color 7
+C 0x9CB8 la lista se vuelca ya (0xE00B = sus bytes)
+L 0x9CCB kelesis_casa_pon  en la puerta (Y 0x90, X 0x5C), mirando arriba, animacion de 4 pasos cada 6 cuadros
+L 0x9CF0 sale_casa_pila  quita la vuelta de la pila
+L 0x9CF1 sale_casa  silencio, sin sprites ni objetos, el fondo del mapa (b3 funcion 0), Kelesis donde estaba la entrada (0xE04A, 0xE04B), tipo 1, y la pantalla del mapa (0x403D, b2 funcion 0, 0x403A)
+D 0x9D29 0x9D69 sprites_kelesis  los patrones de los 4 sprites de Kelesis por lado y paso
+F 0x9D29 4
+L 0x9D69 kelesis  (funcion 5, tipo 1) Kelesis en el mapa: la espada, el mando (tabla b4:9FD7 por la direccion 0-9) y los bordes de la pantalla
+C 0x9D70 la espada (b4:A1EC)
+C 0x9D73 +0x1B bit 1: el paso de animacion
+C 0x9D80 con la espada cargada, a b4:9F5D
+C 0x9D87 la rutina de la direccion (b4:9FD7)
+L 0x9D97 dir_0  diagonal: 0xE014 = 3 y el lado 1
+L 0x9D99 dir_pon_14  0xE014 = A
+L 0x9D9C lado_1  0xE015 = 1
+L 0x9DA0 dir_2  0xE014 = 5 y el lado 1
+L 0x9DA4 lado_3  0xE015 = 3
+L 0x9DA8 lado_5  0xE015 = 5
+L 0x9DAC dir_6  0xE014 = 5 y el lado 7
+L 0x9DB0 dir_8  0xE014 = 3 y el lado 7
+L 0x9DB2 dir_pon_14b  0xE014 = A
+L 0x9DB5 lado_7  0xE015 = 7
+L 0x9DB7 mueve_lado  0xE015 = A; la rutina del lado (b4:9FE9): 1 izquierda, 3 abajo, 5 arriba, 7 derecha
+L 0x9DC7 izquierda  en la rejilla de 8: si en la casilla de al lado hay pared (b4:A002) no se mueve; en X 0 cambia a la pantalla de la izquierda (0xE017 - 1, direccion 4)
+C 0x9DC7 Y en la rejilla de 8?
+C 0x9DD8 en el borde (X 0): otra pantalla
+C 0x9DDC la casilla de la izquierda (DE = -1)
+C 0x9DE4 un pixel
+L 0x9DF3 a_la_izquierda  la pantalla de la izquierda
+L 0x9E07 derecha  igual a la derecha; en X 0xB0 la pantalla de la derecha (0xE017 + 1, direccion 3)
+L 0x9E34 a_la_derecha  la pantalla de la derecha
+L 0x9E48 abajo  igual abajo; en Y 0xB8 la de abajo (0xE018 + 1, direccion 2)
+L 0x9E77 a_abajo  la pantalla de abajo
+L 0x9E8A arriba  igual arriba; en Y 8 la de arriba (0xE018 - 1, direccion 1)
+L 0x9EB6 a_arriba  la pantalla de arriba
+L 0x9EC7 cambia  Kelesis se mueve solo (+8 = 3), 0x18 pasos y el cambio de pantalla (0x4088); luego parado
+L 0x9EE2 fuera_rejilla  fuera de la rejilla: sigue en el lado de antes (0xE014) hasta encajar
+L 0x9EF1 anima_kelesis  cambia de lado: +0x1D, y la animacion cada 8 cuadros (b4:9FF1)
+C 0x9F17 el disparo: cuenta los cuadros que se mantiene (0xE01C)
+C 0x9F23 0x20 cuadros: la espada cargada (+0x1E bit 0)...
+C 0x9F2E ...y un espadazo mas en la pantalla (0xE04D, hasta 0xFF)
+C 0x9F39 suelto: 0xE01C = 0x1F (el siguiente sale enseguida)
+C 0x9F45 la espada se acaba
+C 0x9F4F la espada sale donde esta Kelesis (objeto 1: +0x31, +0x32)
+C 0x9F5D espada cargada: dura 0x10 cuadros mientras se mantiene el disparo
+C 0x9F6D el lado / 2: la velocidad (0x4082)
+C 0x9F78 mueve (0x407C) y sus choques (0x4079)
+C 0x9F7E con +0x1A (recien herido) los patrones de b4:A28D (parpadea); si no, b4:A28F
+L 0x9F8C sprites_2  dos sprites: Y - 11 color 4 y Y - 8 color 8, con los patrones de (BC)
+L 0x9FB4 kelesis_pon  quieto, patron 0, color 3, sin espada, +0x30 = 2 (la espada es el tipo 2)
+D 0x9FD7 0x9FF1 direcciones_kelesis  la rutina de cada direccion 0-9 (0xE001)
+F 0x9FD7 w5
+D 0x9FE9 0x9FF1 lados_kelesis  la rutina de cada lado: izquierda (b4:9DC7), abajo (9E48), arriba (9E8A), derecha (9E07)
+L 0x9FF1 animacion_kelesis  la animacion del lado (+0x1B) y el paso (+0x1C) por 0x4085
+L 0xA001 nada  ret
+L 0xA002 hay_pared  la casilla de Kelesis + (D filas, E columnas) en el mapa de 0xEE00: acarreo si se puede pasar (menos de 0x10, o de 0x15 con el objeto del bit 2 de 0xE01D) en las dos casillas que pisa
+C 0xA002 fila = (Y - 8) / 16 + D
+C 0xA010 columna = X / 16 + E
+C 0xA020 la casilla (0x407F)
+C 0xA025 el limite: 0x10, o 0x15 con el objeto 2 de 0xE01D
+C 0xA034 la otra casilla que pisa (si no esta en la rejilla de 16)
+L 0xA04A espada  (funcion 6, tipo 2) la espada: solo mientras Kelesis la tiene fuera (0xD01E bit 0); al salir, b4:A0A5; con el objeto 0 de 0xE01D rompe las casillas 0x16 (b4:A12C)
+C 0xA04A Kelesis sin la espada fuera: se guarda
+C 0xA060 la espada normal, la primera vez en esta pasada...
+C 0xA06D ...y con el objeto 0 (0xE01D bit 0)...
+C 0xA074 ...la casilla que toca la punta...
+C 0xA096 ...si es 0x16 (roca) se golpea
+L 0xA0A5 espada_sale  sonido 0x27, color 15, y la posicion y la caja segun el lado (0xE015, tabla b4:A124)
+D 0xA124 0xA12C lado_espada  izquierda (b4:A0D0), abajo (A102), arriba (A113), derecha (A0E9)
+F 0xA124 w4
+L 0xA0D0 espada_izq  X - 16, Y + 13, patron 0x0C, caja 0x10
+L 0xA0E9 espada_der  X + 16, Y + 13, patron 0x0C, caja 0x10
+L 0xA102 espada_abajo  Y + 21, patron 0x10, caja 0x14
+L 0xA113 espada_arriba  Y - 14, patron 0x10, caja 0x14
+L 0xA12C golpe_roca  sonido 0x2A; la roca (casilla 0x16) tiene 3 golpes en los bits 6-7: cambia su dibujo (patrones 0xB2 + golpe * 4) y al tercero queda rota (casilla 1, patrones 0x80) y cuenta en 0xE09D
+C 0xA137 los golpes que lleva (bits 6-7)
+C 0xA13E el tercero: rota
+C 0xA142 un golpe mas en la casilla
+C 0xA14B su sitio en la VRAM (0x4076)
+C 0xA151 los 4 patrones de la roca golpeada
+L 0xA173 roca_rota  la casilla pasa a 1 (libre), una mas en 0xE09D, y la VRAM a 0x80 (vacio)
+L 0xA19F caja_espada  la caja de la espada: la forma A (tabla b4:A1C0) mas Y, X
+D 0xA1C0 0xA1EC cajas_espada  las formas de choque de la espada (Y desde, alto, X desde, ancho)
+F 0xA1C0 4
+D 0xA28D 0xA291 patrones_parpadeo  los patrones de los dos sprites de abajo de Kelesis: herido (b4:A28D) y normal (b4:A28F)
+L 0xA1EC herida  el dano recibido (+0x18): sin 0xE06D; con 0xE0AB a 0 se reduce a la mitad (+1), y otra mitad por cada nivel de armadura (0xE021); si la vida no llega: un objeto 0x0C (0xE0A4) revive con 1/4 de la maxima (sonido 0x22), y sin el, Kelesis muere (0xE06C = 1)
+C 0xA1F3 0xE06D distinto de 0: no se resta nada (nadie lo escribe por su nombre)
+C 0xA1F9 0xE0AB a 0: el dano a la mitad
+C 0xA202 la armadura (0xE021): 1 la mitad, 2 la cuarta parte
+C 0xA212 la vida - el dano
+C 0xA21B el dano ya contado; la barra POWER
+C 0xA224 no llega: el objeto 0x0C?
+C 0xA22A no hay: muere
+C 0xA231 uno menos, y la vida a 1/4 de la maxima
+C 0xA24C sin dano: los cuadros sin poder ser herido
+C 0xA255 en la sala del jefe (0x28) o con el objeto 1, a partir de 0x18 cuadros puede moverse (color 12)
+C 0xA278 si no, parado: el mando a nada
+L 0xA291 kelesis_sala  (funcion 7, tipo 0x1C) Kelesis en la sala cerrada: se choca con los patrones del fondo (VRAM < 0x84), carga la espada; al bajar del todo sale (b4:A4DE)
+C 0xA298 abajo del todo: sale
+C 0xA2A3 +0x1E bit 7: la espada cargada
+C 0xA2B8 0x20 cuadros con el disparo: la espada cargada
+C 0xA2CF quieto: solo anima
+C 0xA2D7 la velocidad de la direccion (b4:A4A3)
+C 0xA2E2 en Y: la nueva Y, si no se sale (0x40-0xBF)...
+C 0xA30F ...y si los patrones de la VRAM de debajo son de suelo (0x80-0x83)
+C 0xA33F en X: igual
+C 0xA3A1 la animacion
+C 0xA3BA los 4 sprites: con la espada cargada b4:A4BC o b4:A4C0; si no, el paso (b4:A4AC)
+C 0xA3DB Y - 16, Y - 8, Y - 4, Y + 2; colores +4, 9, 5, 7
+C 0xA422 su caja (forma 0x18)
+L 0xA428 espada_cargada  sonido 0x27 y +0x1E = 0xC3
+L 0xA437 suelta_espada  mientras se mantiene el disparo (hasta 0x10 cuadros) sigue; luego +0x1E = 0xE3
+L 0xA455 cuenta_espada  +0x1E baja; al llegar a 0 en los bits bajos, 0x80 o 0
+L 0xA477 kelesis_sala_pon  Kelesis en Y 0xA0, X 0x58, color 3
+D 0xA4A3 0xA4AC velocidad_sala  la direccion de la velocidad por 0xE001 (0-8)
+D 0xA4AC 0xA4C4 sprites_sala  los patrones de Kelesis en la sala por paso, y los de la espada cargada
+L 0xA4C4 dir_vram  HL = la VRAM de la tabla de nombres de la posicion H (Y), L (X)
+L 0xA4DE sale_sala  quita las vueltas; con los 8 jefes vencidos (0xE01E = 0xFF) EL FINAL (b6 funcion 0); si no, b4:A4ED
+B 0x96E4 ===== lo que se compra o se recibe (tabla b4:967C por 0xE097): acarreo = no se puede (falta el anterior o ya esta) =====
+L 0x96E4 no_puede  acarreo: no se puede
+L 0x96E6 da_espada_1  la espada 1: 0xE020 = 2
+L 0x96EC da_espada_2  la espada 2 (hace falta la 1): 0xE020 = 6
+L 0x96F8 da_armadura_1  la armadura 1: 0xE021 = 1
+L 0x96FE da_armadura_2  la armadura 2 (hace falta la 1): 0xE021 = 2
+L 0x970A da_escudo_1  el escudo 1: 0xE01F = 1
+L 0x9710 da_escudo_2  el escudo 2 (hace falta el 1): 0xE01F = 3
+L 0x971C da_objeto_2  el objeto del bit 2 de 0xE01D
+L 0x9725 da_objeto_1  el objeto del bit 1 de 0xE01D
+L 0x972E da_objeto_0  el objeto del bit 0 de 0xE01D
+L 0x9737 da_cristal_0  el cristal 0 (0xE05F bit 0)
+L 0x9740 da_cristal_1  el cristal 1 (0xE05F bit 1)
+L 0x9749 da_cristal_2  el cristal 2 (0xE05F bit 2)
+L 0x9752 da_cristal_3  el cristal 3 (0xE05F bit 3)
+L 0x975B da_cristal_4  el cristal 4 (0xE05F bit 4)
+L 0x9764 da_cristal_5  el cristal 5 (0xE05F bit 5)
+L 0x976D da_cristal_6  el cristal 6 (0xE05F bit 6)
+L 0x9776 da_vida_0  un aumento de vida (0xE061 bit 0)
+L 0x977F da_vida_1  un aumento de vida (0xE061 bit 1)
+L 0x9788 da_vida_2  un aumento de vida (0xE061 bit 2)
+L 0x9791 da_vida_3  un aumento de vida (0xE061 bit 3)
+L 0x979A da_vida_4  un aumento de vida (0xE061 bit 4)
+L 0x97A3 da_vida_5  un aumento de vida (0xE061 bit 5)
+L 0x97AC da_vida_6  un aumento de vida (0xE061 bit 6)
+L 0x97B5 da_vida_7  un aumento de vida (0xE061 bit 7)
+L 0x97BE da_vida_8  un aumento de vida (0xE062 bit 0)
+L 0x97C7 da_vida_9  un aumento de vida (0xE062 bit 1)
+L 0x97D0 da_vida_10  un aumento de vida (0xE062 bit 2)
+L 0x97D9 da_vida_11  un aumento de vida (0xE062 bit 3)
+L 0x97E2 da_vida_12  un aumento de vida (0xE062 bit 4)
+L 0x97EB da_vida_13  un aumento de vida (0xE062 bit 5)
+L 0x97F4 da_bolsa_0  una bolsa de dinero (0xE063 bit 0)
+L 0x97FD da_bolsa_1  una bolsa de dinero (0xE063 bit 1)
+L 0x9806 da_bolsa_2  una bolsa de dinero (0xE063 bit 2)
+L 0x980F da_bolsa_3  una bolsa de dinero (0xE063 bit 3)
+L 0x9818 da_bolsa_4  una bolsa de dinero (0xE063 bit 4)
+L 0x9821 da_bolsa_5  una bolsa de dinero (0xE063 bit 5)
+L 0x982A da_bolsa_6  una bolsa de dinero (0xE063 bit 6)
+L 0x9833 da_bolsa_7  una bolsa de dinero (0xE063 bit 7)
+L 0x983C da_bolsa_8  una bolsa de dinero (0xE064 bit 0)
+L 0x9845 da_bolsa_9  una bolsa de dinero (0xE064 bit 1)
+L 0x984E da_bolsa_10  una bolsa de dinero (0xE064 bit 2)
+L 0x9857 da_bolsa_11  una bolsa de dinero (0xE064 bit 3)
+L 0x9860 da_bolsa_12  una bolsa de dinero (0xE064 bit 4)
+L 0x9869 da_bolsa_13  una bolsa de dinero (0xE064 bit 5)
+L 0x9872 da_bolsa_14  una bolsa de dinero (0xE064 bit 6)
+L 0x987B da_objeto_0c  un objeto 0x0C mas (0xE0A4, como mucho 3)
+D 0x967C 0x96E4 compras  la rutina de cada cosa que se compra o se recibe (0xE097): espadas, armaduras, escudos, los 3 objetos, los 7 cristales, 14 aumentos de vida, 15 bolsas y el objeto 0x0C
+F 0x967C w8
+D 0x9889 0x98F1 se_vende  la comprobacion de cada cosa antes de ponerla en el mostrador (0xE097): acarreo si ya se tiene
+F 0x9889 w8
+B 0x96E4 ===== lo que se compra o se recibe (tabla b4:967C por 0xE097): acarreo = no se puede (falta el anterior o ya esta) =====
+L 0xA4ED vuelve_al_mapa  (funcion 0x1C) de una sala cerrada al mapa: sin sprites ni objetos, silencio, el fondo (b3 funcion 0), Kelesis en la entrada (0xE04A, 0xE04B) como tipo 1 y la pantalla del mapa
+C 0xA4ED pantalla apagada, sin objetos, sin sprites
+C 0xA505 silencio y el fondo del mapa
+C 0xA50F Kelesis donde estaba la entrada
+C 0xA523 la pantalla (0x403D), b2 funcion 0 y a la zona (0x403A)
+L 0xA52E al_suelo  (funcion 0x0D) si debajo de Kelesis no hay suelo (patrones 0x80-0x83 de la VRAM), baja a la fila de 8 siguiente
+C 0xA538 la VRAM de su posicion
+C 0xA545 los patrones de debajo: suelo (0x80-0x83)?
+C 0xA566 no: a la fila siguiente
+L 0xA573 rayo_espada  (funcion 8) el rayo de la espada cargada (0xD01E bit 7 sin el 6): un sprite (patron 0x38, color 15) 0x20 por encima de Kelesis, con su caja
+L 0xA5AA kelesis_jefe  (funcion 9, tipo 0x1E) Kelesis en la sala del jefe: la entrada del jefe (0xE0A0 2: quieto 0xE0AA cuadros; 3: sonido 0x1E; 4: sube solo), la herida, la espada, se mueve por la sala (0x10-0xA0, 0-0xC0); por abajo sale (sin jefe)
+C 0xA5C0 0xE0A0 < 2: se juega
+C 0xA5C9 2: quieto mientras 0xE0AA cuenta...
+C 0xA5D4 ...y luego 3, con el sonido 0x1E (0xE0AA = 0xE0)
+C 0xA5E5 3: espera otra vez...
+C 0xA5EF ...y luego 4
+C 0xA5F6 4: sube solo (direccion 5)
+C 0xA604 jugando: la herida
+C 0xA607 espada cargada?
+C 0xA60E el lado al que mira: por la direccion y el de antes (b4:A72E / b4:A776)
+C 0xA657 la velocidad de la direccion (b4:A725)
+C 0xA665 Y nueva: por abajo del todo, sale si 0xE0A0 lo deja
+C 0xA693 X nueva entre 0x10 y 0xA0
+C 0xA6B9 el lado para la espada (b4:A77F)
+C 0xA6D2 la animacion cada 8 cuadros
+C 0xA6E3 la direccion de antes, choques y la espada (b4:9F17)
+L 0xA6EF kelesis_jefe_pon  Kelesis abajo en el centro (Y 0xB0, X 0x58), la espada como tipo 0x1F
+D 0xA725 0xA783 tablas_jefe  la velocidad por direccion (b4:A725), el lado por direccion y lado anterior (b4:A72E, A776) y la direccion de la espada por lado (b4:A77F)
+L 0xA783 espada_b  (funcion 0x0A) la espada (b4:A04A)
+L 0xA786 kelesis_lado  (funcion 0x0B) Kelesis en la cueva de lado: la pantalla le empuja (velocidad X -1 o -2), la herida, la espada y el mando por la tabla b4:A7FC
+C 0xA78D 0xE052 = 0
+C 0xA791 herido: se queda parado...
+C 0xA79E ...y se lo lleva el desplazamiento (X -1 o -2)
+C 0xA7C3 espada cargada?
+C 0xA7CA el disparo: la espada cargada a los 0x20 cuadros
+C 0xA7F3 la rutina de la direccion (b4:A7FC)
+B 0xA80E ===== la cueva de lado: plataformas (las paredes son los patrones 0x80-0x83 de la VRAM), salto y gravedad =====
+L 0xA80E lado_frena_izq  hacia la izquierda: la velocidad X baja en +0x17 hasta -2
+L 0xA839 lado_der  hacia la derecha: sube en +0x17 hasta 2
+L 0xA85A lado_quieto_b  +0x24 = 1
+L 0xA85E lado_frena  sin direccion: la velocidad X vuelve a 0 de +0x17 en +0x17
+L 0xA881 lado_igual  la misma velocidad
+L 0xA887 lado_mueve_x  X nueva: si choca con pared (b4:AC72) se ajusta a la rejilla de 8; pasar de X 0x60 hace que la pantalla avance (0xE052 = 1); por la derecha del todo sale (solo en la cueva 4)
+C 0xA893 hacia la derecha: la pared de delante (Y - 16, X + 15)
+C 0xA8AF a partir de X 0x60 Kelesis se queda y avanza la pantalla
+C 0xA8BF hacia la izquierda: la pared de detras
+C 0xA8D9 X 0xC0 o mas: fuera
+L 0xA8EE lado_suelo  en el suelo (+0x1F = 0): si debajo no hay pared empieza a caer; si no, la direccion (b4:A942)
+C 0xA8FE los patrones de debajo de los pies
+C 0xA928 nada debajo: cae (+0x1F = 1)
+D 0xA942 0xA954 dir_lado  la rutina de cada direccion en la cueva de lado: salto (b4:A954) con arriba
+F 0xA942 w9
+L 0xA954 salto  si encima no hay pared: sonido 0x26, velocidad Y -0x390 y en el aire (+0x1F = 1)
+C 0xA957 los patrones de encima de la cabeza (Y - 24)
+C 0xA995 el salto
+L 0xA9AD en_el_aire  la gravedad: la velocidad Y sube en +0x16 hasta 4
+L 0xA9D4 cae  Y nueva: bajando, si toca suelo se queda encima; subiendo, si toca techo empieza a caer
+C 0xA9E3 bajando: los pies
+C 0xAA19 toca suelo: en la rejilla de 16 y en tierra
+C 0xAA2D subiendo: la cabeza
+C 0xAA64 toca techo: velocidad Y 0
+C 0xAA79 libre: la Y nueva
+L 0xAA83 sprites_lado  los 4 sprites de Kelesis en la cueva de lado (espada cargada: b4:ABD0/ABD4; si no, el paso por la velocidad: b4:ABC0)
+L 0xAAC9 sprites_lado_b  con +0x24: b4:ABDC, ABE0 o ABD8
+L 0xAAE4 espada_cargada_lado  sonido 0x27 y +0x1E = 0xC7
+L 0xAAF3 suelta_espada_lado  mientras se mantiene el disparo hasta 0x10 cuadros; luego +0x1E = 0xE7
+L 0xAB11 cuenta_espada_lado  +0x1E baja; al acabar, 0x80 o 0
+L 0xAB33 sprites_4  4 sprites (Y - 10, Y - 2, Y + 5, Y + 9; colores 3, 9, 5, 7) con los patrones de DE y la caja 0x20
+L 0xAB7B kelesis_lado_pon  Kelesis arriba a la izquierda (Y 0x20, X 0x38), en el aire, aceleracion 0x20
+D 0xABC0 0xAC1B sprites_kelesis_lado  los patrones de Kelesis en la cueva de lado
+F 0xABC0 4
+L 0xAC1B espada_lado  (funcion 0x0C) la espada en la cueva de lado: un sprite (patron 0x3C o 0x5C, color 15) a la altura de Kelesis, con su caja
+L 0xAC5A sprite_espada_lado  el sprite de la espada en A (Y), B (X), C (patron)
+L 0xAC72 pared  acarreo si en la VRAM de la posicion HL hay pared (patrones 0x80-0x83) en 4 filas
+C 0xAC91 en la rejilla: una fila menos que mirar
+L 0xACA3 sin_pared  sin pared: sin acarreo
+L 0xACA8 con_pared  pared: acarreo
+L 0xACAD baja_escalera  Kelesis entra por la entrada escondida: baja 0x18 pixeles con el sonido 0x30, tapado por 8 sprites transparentes (la entrada se lo traga)
+C 0xACB1 baja medio pixel por cuadro
+C 0xACBD 0xE055 = la altura de la entrada
+C 0xACC5 silencio y sonido 0x30
+C 0xACE1 sin parpadeo
+C 0xACE5 8 sprites de color 0 en la entrada: tapan lo que ya ha bajado
+C 0xAD12 hasta bajar 0x18
+L 0xAD22 sube_fuera  (funcion 0x0F) Kelesis sube solo hasta salir por arriba (Y 0)
+L 0xAD4A anda_derecha  (funcion 0x10) Kelesis anda solo hacia la derecha hasta X 0xB0
+D 0xAD8F 0xAD9F tablas_sprites_b4  los punteros a juegos de sprites de b4 funciones 0x11 y 0x12 (los usa b7:4A09/4A27)
+L 0xB7A7 borra_ram  (funcion 0x1B) TODA la RAM del juego (0xD000-0xEFFF) a cero; las listas de sprites en 0xE500/0xE600 y las pantallas en 0xE700/0xEA00
+L 0xB7D2 empieza  (funcion 0x1A) la partida: la pantalla de salida es la 0x8E (fila 11, columna 10: la de la PRUEBA DE SONIDO); a cero lo de la pantalla; si es nueva (0xE03C = 0) sin objetos, sin dinero, con 0x20 de vida maxima
+C 0xB7D2 0x40B2: la tabla de las 144 pantallas
+C 0xB7D5 la pantalla de salida: columna 10, fila 11 (0x8E)
+C 0xB7DB 0x40B5: abre la pantalla
+C 0xB7DE las dos pantallas de RAM cambiadas
+C 0xB7EC a cero: muerto, entrada, vencidos, espadazos, rotas, cuentas...
+C 0xB814 0xE078 = 1 (el menu en CONTINUE)
+C 0xB818 0xE094-0xE099 a cero
+C 0xB82A 0xE03C: continua (no se borra nada mas)
+C 0xB830 nueva: sin objetos, ni jefes, ni cristales...
+C 0xB84F ...ni dinero, ni bolsas, ni aumentos de vida
+C 0xB85B 0x20 de vida maxima
+L 0xB860 vida_llena  la vida = la maxima
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x804a DE = A
+C 0x804f espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x8052 letra: el texto que se escribe solo
+C 0x8055 kelesis_casa: Kelesis dentro de una casa
+C 0x8058 sala: la rutina de la clase de sala 0xE094
+C 0x8060 HL = A
+C 0x807c DE = A
+C 0x808d al sprite
+C 0x80b9 bytes_al_reves: B bytes de DE' a HL' con los bits al reves
+C 0x80d1 al sprite: la Y
+C 0x80e0 espejo_sprites: B sprites de 16x16 de DE a HL dados la vuelta de izquierda a derecha
 C 0x80f1 sonido 0x2E
+C 0x8113 vdp_con_irq: R1 = 0xE2
+C 0x8194 despacha: salta a la palabra A de la tabla HL
 C 0x81aa +0x01 Y
 C 0x81be +0x02 X
 C 0x81d2 +0x01 Y
 C 0x81e6 +0x02 X
 C 0x81fa 0xE022 vida maxima (b7:4F5B)
 C 0x81fe 0xE03D vida (b7:4F65)
-C 0x8210 0xE050 dinero (b7:503E)
 C 0x8219 0xE050 dinero (b7:503E)
 C 0x821f 0xE03D vida (b7:4F65)
-C 0x8222 0xE022 vida maxima (b7:4F5B)
 C 0x822e sonido 0x25
-C 0x824b 0xE03D vida (b7:4F65)
+C 0x8234 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x8237 letra: el texto que se escribe solo
+C 0x8240 en_la_puerta: acarreo si IX esta en la caja de la puerta de arriba
 C 0x8253 0xE03D vida (b7:4F65)
 C 0x8258 sonido 0x23
-C 0x825b 0xE050 dinero (b7:503E)
 C 0x8262 0xE04E tope de dinero (b7:5034)
+C 0x8265 sin acarreo
+C 0x8266 HL - DE
 C 0x826a 0xE04E tope de dinero (b7:5034)
 C 0x826e 0xE050 dinero (b7:503E)
+C 0x8272 pinta_power: la barra POWER
+C 0x8275 pinta_find: el dinero
 C 0x8278 0xE022 vida maxima (b7:4F5B)
 C 0x827c 0xE03D vida (b7:4F65)
-C 0x828c 0xE050 dinero (b7:503E)
+C 0x8281 en_la_puerta: acarreo si IX esta en la caja de la puerta de arriba
 C 0x8295 0xE050 dinero (b7:503E)
 C 0x829a sonido 0x22
-C 0x829d 0xE03D vida (b7:4F65)
 C 0x82a0 0xE022 vida maxima (b7:4F5B)
 C 0x82a9 0xE03D vida (b7:4F65)
+C 0x82ac pinta_power: la barra POWER
+C 0x82af pinta_find: el dinero
 C 0x82bc 0xE050 dinero (b7:503E)
+C 0x82d1 despacha: salta a la palabra A de la tabla HL
 C 0x82d7 sonido 0x2B
-C 0x8303 0xE050 dinero (b7:503E)
+C 0x82dd vida_maxima: 0xE022 =
+C 0x82e0 find_max: 0xE04E = el maximo de dinero por los bits de 0xE063-0xE064
+C 0x82e3 pinta_cristales: "CRYSTAL" y un patron 0xF8 por cada bit de 0xE05F
+C 0x82e6 vdp_sin_irq: R1 = 0xC2
+C 0x8300 vdp_con_irq: R1 = 0xE2
+C 0x830a sin acarreo
+C 0x830b HL - DE
 C 0x830d 0xE050 dinero (b7:503E)
+C 0x8310 pinta_find: el dinero
 C 0x8316 b6 funcion 0x03
+C 0x831d DE = A
+C 0x8324 HL = la palabra de (HL)
+C 0x8331 despacha: salta a la palabra A de la tabla HL
+C 0x833d bucle_texto
 C 0x8342 b1 funcion 0x06
-C 0x836e 0xE050 dinero (b7:503E)
+C 0x8345 bucle_texto
+C 0x8355 bucle_texto
+C 0x836b bucle_texto
+C 0x8376 sin acarreo
+C 0x8377 HL - DE
 C 0x837d 0xE050 dinero (b7:503E)
-C 0x838e 0xE050 dinero (b7:503E)
+C 0x8380 pinta_find: el dinero
+C 0x8383 bucle_texto
+C 0x838b bucle_texto
 C 0x8391 0xE04E tope de dinero (b7:5034)
+C 0x8395 sin acarreo
+C 0x8396 HL - DE
 C 0x839b 0xE050 dinero (b7:503E)
+C 0x839f pinta_find: el dinero
+C 0x83a2 bucle_texto
+C 0x83ea empieza_texto: HL = el texto
+C 0x8449 empieza_texto: HL = el texto
+C 0x84ab empieza_texto: HL = el texto
+C 0x852f empieza_texto: HL = el texto
+C 0x856b DE = A
+C 0x8572 HL = la palabra de (HL)
+C 0x8576 empieza_texto: HL = el texto
 C 0x9066 b1 funcion 0x02
+C 0x906c DE = A
+C 0x9074 sonido: pide el sonido A
+C 0x907a a_cueva
 C 0x907f b1 funcion 0x02
+C 0x9085 a_cueva
+C 0x908e despacha: salta a la palabra A de la tabla HL
+C 0x9098 vdp_con_irq: R1 = 0xE2
+C 0x909b bucle_texto
+C 0x90a4 DE = A
+C 0x90b6 DE = la palabra de (HL)
+C 0x90c0 pinta_cifras: HL en decimal en la VRAM DE, 5 cifras y un 0 detras
+C 0x90c3 bucle_texto
 C 0x90c9 0xE05A grupo de graficos (b7:499F)
+C 0x90cc DE = A
 C 0x90d4 0xE06B jefe de la sala (b7:4834)
-C 0x90f8 0xE06B jefe de la sala (b7:4834)
-C 0x9103 0xE06B jefe de la sala (b7:4834)
+C 0x90dd a_la_sala_del_jefe: si 0xE05A < 9
+C 0x90e0 vdp_sin_irq: R1 = 0xC2
+C 0x90e3 limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
+C 0x90e6 oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
+C 0x90e9 vdp_sin_irq: R1 = 0xC2
+C 0x90f5 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x910a DE = A
+C 0x910e HL = la palabra de (HL)
+C 0x9112 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
 C 0x9117 b1 funcion 0x02
 C 0x911c sonido 0x24
-C 0x9128 0xE05A grupo de graficos (b7:499F)
+C 0x9122 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0x9135 b5 funcion 0x0A
 C 0x913a b5 funcion 0x00
+C 0x91fb despacha: salta a la palabra A de la tabla HL
 C 0x9201 0xD002 X de Kelesis
 C 0x9208 0xD001 Y de Kelesis
+C 0x921a borra_objetos_2: los objetos 2-27
+C 0x921d baja_escalera: Kelesis entra por la entrada escondida
+C 0x922c despacha: salta a la palabra A de la tabla HL
+C 0x923c DE = A
+C 0x9249 dir_casilla: HL = 0x3800 +
+C 0x924c vdp_sin_irq: R1 = 0xC2
+C 0x9252 el puerto de escritura del VDP (0x98)
+C 0x9255 en C
+C 0x925a espera para el VDP
+C 0x9269 espera para el VDP
+C 0x926d vdp_con_irq: R1 = 0xE2
 C 0x9272 sonido 0x2F
-C 0x9328 0xE049 enemigos vencidos (b7:5C25)
+C 0x9284 * 16
+C 0x928b * 16
+C 0x932d aparece: la condicion se ha cumplido
 C 0x9344 0xE01E jefes vencidos (b7:593D)
 C 0x934c 0xE01E jefes vencidos (b7:593D)
+C 0x9366 quieto_sin_espada: 500 cuadros quieto y sin la espada fuera
+C 0x9370 aparece: la condicion se ha cumplido
 C 0x9373 0xE01E jefes vencidos (b7:593D)
+C 0x9379 aparece: la condicion se ha cumplido
 C 0x937c 0xE01E jefes vencidos (b7:593D)
+C 0x9382 aparece: la condicion se ha cumplido
 C 0x9385 0xE01E jefes vencidos (b7:593D)
+C 0x938b aparece: la condicion se ha cumplido
 C 0x938e 0xE01E jefes vencidos (b7:593D)
+C 0x9394 aparece: la condicion se ha cumplido
 C 0x9397 0xE01E jefes vencidos (b7:593D)
+C 0x939d aparece: la condicion se ha cumplido
 C 0x93a0 0xE01E jefes vencidos (b7:593D)
+C 0x93a6 aparece: la condicion se ha cumplido
 C 0x93a9 0xE01E jefes vencidos (b7:593D)
+C 0x93af aparece: la condicion se ha cumplido
 C 0x93b2 0xE01E jefes vencidos (b7:593D)
+C 0x93bb aparece: la condicion se ha cumplido
 C 0x93be 0xE01E jefes vencidos (b7:593D)
+C 0x93c4 aparece: la condicion se ha cumplido
 C 0x93c7 0xE01E jefes vencidos (b7:593D)
+C 0x93d0 aparece: la condicion se ha cumplido
 C 0x93d3 0xE01E jefes vencidos (b7:593D)
+C 0x93d9 aparece: la condicion se ha cumplido
 C 0x93dc 0xE01E jefes vencidos (b7:593D)
+C 0x93e5 aparece: la condicion se ha cumplido
 C 0x93e8 0xE01E jefes vencidos (b7:593D)
+C 0x93ee aparece: la condicion se ha cumplido
 C 0x93f1 0xE022 vida maxima (b7:4F5B)
+C 0x93f7 aparece: la condicion se ha cumplido
 C 0x93fa 0xE050 dinero (b7:503E)
+C 0x9400 sin acarreo
+C 0x9401 HL - DE
+C 0x9404 aparece: la condicion se ha cumplido
 C 0x9407 0xE022 vida maxima (b7:4F5B)
+C 0x940d aparece: la condicion se ha cumplido
 C 0x9410 0xE022 vida maxima (b7:4F5B)
+C 0x9416 aparece: la condicion se ha cumplido
+C 0x9421 aparece: la condicion se ha cumplido
 C 0x9424 0xE050 dinero (b7:503E)
+C 0x942a sin acarreo
+C 0x942b HL - DE
+C 0x942e aparece: la condicion se ha cumplido
 C 0x9431 0xE04E tope de dinero (b7:5034)
+C 0x9437 sin acarreo
+C 0x9438 HL - DE
+C 0x943b aparece: la condicion se ha cumplido
 C 0x943e 0xE04E tope de dinero (b7:5034)
+C 0x9444 sin acarreo
+C 0x9445 HL - DE
+C 0x9448 aparece: la condicion se ha cumplido
 C 0x944b 0xE01D objetos (bits; b7:4E90)
+C 0x9451 aparece: la condicion se ha cumplido
+C 0x945c aparece: la condicion se ha cumplido
 C 0x945f 0xE01D objetos (bits; b7:4E90)
 C 0x9465 0xE01F escudo (b7:5868)
 C 0x946b 0xE021 objeto 0xE021 (b7:4E85)
 C 0x9471 0xE020 espada: fuerza - 1 (b7:58D5)
+C 0x9477 aparece: la condicion se ha cumplido
+C 0x9482 aparece: la condicion se ha cumplido
 C 0x94a7 sonido 0x29
+C 0x94bb aparece: la condicion se ha cumplido
+C 0x94ea espada_en: Z si la espada
+C 0x94ee aparece: la condicion se ha cumplido
+C 0x9524 aparece: la condicion se ha cumplido
+C 0x9540 aparece: la condicion se ha cumplido
 C 0x9548 0xE049 enemigos vencidos (b7:5C25)
+C 0x954e aparece: la condicion se ha cumplido
+C 0x9557 aparece: la condicion se ha cumplido
 C 0x955a 0xE05F cristales (b7:5075)
+C 0x9569 golpe_hl: dar con la espada en H, L
+C 0x9576 sin acarreo
+C 0x9577 HL - DE
+C 0x957a aparece: la condicion se ha cumplido
 C 0x9598 sonido 0x29
+C 0x95a3 aparece: la condicion se ha cumplido
 C 0x95b4 0xE001 direccion 1-9 (4 quieto; b7:43B8)
+C 0x95d0 aparece: la condicion se ha cumplido
 C 0x95dc 0xD001 Y de Kelesis
 C 0x95e2 0xD002 X de Kelesis
+C 0x95e8 aparece: la condicion se ha cumplido
 C 0x95ec 0xE01E jefes vencidos (b7:593D)
 C 0x95f2 0xE01D objetos (bits; b7:4E90)
-C 0x960c 0xE001 direccion 1-9 (4 quieto; b7:43B8)
-C 0x9646 0xE001 direccion 1-9 (4 quieto; b7:43B8)
+C 0x95f8 aparece: la condicion se ha cumplido
+C 0x95fe HL = 0?
+C 0x9601 aparece: la condicion se ha cumplido
+C 0x9609 aparece: la condicion se ha cumplido
+C 0x9639 aparece: la condicion se ha cumplido
+C 0x9673 aparece: la condicion se ha cumplido
+C 0x96e4 acarreo: si
 C 0x96e8 0xE020 espada: fuerza - 1 (b7:58D5)
 C 0x96ec 0xE020 espada: fuerza - 1 (b7:58D5)
 C 0x96f4 0xE020 espada: fuerza - 1 (b7:58D5)
@@ -152,6 +847,7 @@ C 0x982f 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x9833 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x9838 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x987b 0xE0A4 objetos 0x0C que se tienen (b7:4EB4)
+C 0x9880 no_puede: acarreo
 C 0x9885 0xE0A4 objetos 0x0C que se tienen (b7:4EB4)
 C 0x98f3 0xE020 espada: fuerza - 1 (b7:58D5)
 C 0x98fa 0xE020 espada: fuerza - 1 (b7:58D5)
@@ -161,6 +857,7 @@ C 0x9913 0xE01F escudo (b7:5868)
 C 0x991a 0xE01F escudo (b7:5868)
 C 0x9923 0xE01D objetos (bits; b7:4E90)
 C 0x992b 0xE01D objetos (bits; b7:4E90)
+C 0x9931 acarreo: si
 C 0x9933 0xE01D objetos (bits; b7:4E90)
 C 0x993b 0xE05F cristales (b7:5075)
 C 0x9943 0xE05F cristales (b7:5075)
@@ -177,6 +874,7 @@ C 0x9993 0xE061 vida: los bits de los aumentos (b7:4F42)
 C 0x999b 0xE061 vida: los bits de los aumentos (b7:4F42)
 C 0x99a3 0xE061 vida: los bits de los aumentos (b7:4F42)
 C 0x99ab 0xE061 vida: los bits de los aumentos (b7:4F42)
+C 0x99b1 acarreo: si
 C 0x99e3 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x99eb 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x99f3 0xE063 bolsas de dinero: bits (b7:501B)
@@ -185,22 +883,36 @@ C 0x9a03 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x9a0b 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x9a13 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x9a1b 0xE063 bolsas de dinero: bits (b7:501B)
+C 0x9a31 acarreo: si
 C 0x9a5d b1 funcion 0x0A
+C 0x9a6c DE = A
+C 0x9aaf * 4
+C 0x9ab2 vdp_sin_irq: R1 = 0xC2
+C 0x9abc vdp_con_irq: R1 = 0xE2
+C 0x9b11 vdp_sin_irq: R1 = 0xC2
+C 0x9b14 limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
+C 0x9b17 borra_objetos: los 32 objetos de 0xD000 a cero
+C 0x9b1a oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
 C 0x9b22 0xE075 el disparo se ha soltado (b7:451A)
+C 0x9b28 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
+C 0x9b2b espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0x9b3a b1 funcion 0x08
+C 0x9b61 vdp_sin_irq: R1 = 0xC2
+C 0x9b65 pon_2_cifras: A
+C 0x9b68 vdp_con_irq: R1 = 0xE2
 C 0x9b6d b1 funcion 0x02
-C 0x9b70 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
 C 0x9b78 0xE075 el disparo se ha soltado (b7:451A)
 C 0x9b7d 0xE075 el disparo se ha soltado (b7:451A)
-C 0x9b8f b4 funcion 0x18
+C 0x9b88 sonido: pide el sonido A
+C 0x9b8f b4 funcion 0x18: sale_casa
 C 0x9bbb 0xD000 Kelesis (objeto 0)
 C 0x9bbf +0x07 estado (bit 7: ya preparado)
-C 0x9bc6 0xE01D objetos (bits; b7:4E90)
+C 0x9bc3 kelesis_casa_pon: en la puerta
 C 0x9bcd +0x09 pasos de aceleracion por cuadro
-C 0x9bd4 0xE001 direccion 1-9 (4 quieto; b7:43B8)
+C 0x9bd9 kelesis_sprites: los 4 sprites de Kelesis
+C 0x9bea HL = la palabra de (HL)
 C 0x9bf7 +0x02 X
 C 0x9c02 +0x02 X
-C 0x9c0e +0x06 fraccion de la X
 C 0x9c11 +0x02 X
 C 0x9c14 +0x0D velocidad X (baja)
 C 0x9c17 +0x0C velocidad X (alta)
@@ -208,25 +920,41 @@ C 0x9c1b +0x06 fraccion de la X
 C 0x9c1e +0x02 X
 C 0x9c23 +0x01 Y
 C 0x9c2e +0x01 Y
-C 0x9c3b +0x05 fraccion de la Y
+C 0x9c33 sale_casa_pila: quita la vuelta de la pila
 C 0x9c3e +0x01 Y
 C 0x9c41 +0x0B velocidad Y (baja)
 C 0x9c44 +0x0A velocidad Y (alta)
 C 0x9c48 +0x05 fraccion de la Y
 C 0x9c4b +0x01 Y
-C 0x9c4e +0x0E cuenta de la animacion
 C 0x9c53 +0x0F cuadros por paso de animacion
 C 0x9c56 +0x0E cuenta de la animacion
 C 0x9c59 +0x10 paso de la animacion
 C 0x9c5e +0x11 fin de la animacion
 C 0x9c64 +0x10 paso de la animacion
+C 0x9c6a * 16
 C 0x9c6e +0x10 paso de la animacion
-C 0x9c7b 0xE009 lista de sprites que se llena (b7:5384)
+C 0x9c73 DE = A
 C 0x9c7e +0x01 Y
 C 0x9c81 +0x02 X
+C 0x9c86 al sprite: la X
+C 0x9c89 al sprite
+C 0x9c8b al sprite: el color
+C 0x9c91 al sprite
+C 0x9c93 al sprite: la X
+C 0x9c97 al sprite
+C 0x9c99 al sprite: el color
+C 0x9c9f al sprite
+C 0x9ca1 al sprite: la X
+C 0x9ca5 al sprite
+C 0x9ca7 al sprite: el color
+C 0x9cad al sprite
+C 0x9caf al sprite: la X
+C 0x9cb3 al sprite
+C 0x9cb5 al sprite: el color
 C 0x9cbb 0xE00C pagina de la lista de sprites a volcar (b7:527E)
 C 0x9cc1 0xE009 lista de sprites que se llena (b7:5384)
 C 0x9cc5 0xE00B bytes de sprites a volcar (b7:527E)
+C 0x9cc8 vdp_con_irq: R1 = 0xE2
 C 0x9ccb +0x01 Y
 C 0x9ccf +0x02 X
 C 0x9cd7 +0x0E cuenta de la animacion
@@ -236,88 +964,142 @@ C 0x9ce3 +0x11 fin de la animacion
 C 0x9ce7 +0x09 pasos de aceleracion por cuadro
 C 0x9ceb +0x07 estado (bit 7: ya preparado)
 C 0x9cf3 b1 funcion 0x02
+C 0x9cf6 oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
+C 0x9cf9 borra_objetos: los 32 objetos de 0xD000 a cero
+C 0x9cfc limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
+C 0x9cff vdp_sin_irq: R1 = 0xC2
 C 0x9d04 b3 funcion 0x00
+C 0x9d07 vdp_con_irq: R1 = 0xE2
 C 0x9d0d 0xD000 Kelesis (objeto 0)
 C 0x9d12 +0x02 X
 C 0x9d17 +0x01 Y
 C 0x9d1a +0x00 tipo
+C 0x9d1e pinta_pantalla: las 24x24 casillas de la RAM de
 C 0x9d23 b2 funcion 0x00
+C 0x9d26 en_la_zona: la zona
 C 0x9d69 +0x07 estado (bit 7: ya preparado)
-C 0x9d87 0xE001 direccion 1-9 (4 quieto; b7:43B8)
-C 0x9dc7 +0x01 Y
+C 0x9d6d kelesis_pon: quieto, patron 0, color 3, sin espada, +0x30 = 2
+C 0x9d7d animacion_kelesis: la animacion del lado
+C 0x9d8b HL = A
+C 0x9d92 HL = la palabra de (HL)
+C 0x9dbb DE = A
+C 0x9dc2 HL = la palabra de (HL)
+C 0x9dcc fuera_rejilla: fuera de la rejilla
 C 0x9dcf +0x02 X
-C 0x9de4 +0x02 X
+C 0x9ddf hay_pared: la casilla de Kelesis +
 C 0x9de9 +0x02 X
+C 0x9df0 anima_kelesis: cambia de lado
 C 0x9df3 +0x0C velocidad X (alta)
 C 0x9dfd 0xE012 direccion del cambio de pantalla (b7:4B85)
 C 0x9e00 0xE017 columna de la pantalla en el mundo (b7:4CBC)
+C 0x9e04 cambia: Kelesis se mueve solo
 C 0x9e07 +0x01 Y
+C 0x9e0c fuera_rejilla: fuera de la rejilla
 C 0x9e0f +0x02 X
+C 0x9e20 hay_pared: la casilla de Kelesis +
 C 0x9e25 +0x02 X
 C 0x9e2a +0x02 X
+C 0x9e31 anima_kelesis: cambia de lado
 C 0x9e34 +0x0C velocidad X (alta)
 C 0x9e3e 0xE012 direccion del cambio de pantalla (b7:4B85)
 C 0x9e41 0xE017 columna de la pantalla en el mundo (b7:4CBC)
+C 0x9e45 cambia: Kelesis se mueve solo
 C 0x9e48 +0x02 X
+C 0x9e4d fuera_rejilla: fuera de la rejilla
 C 0x9e50 +0x01 Y
+C 0x9e62 hay_pared: la casilla de Kelesis +
 C 0x9e68 +0x01 Y
 C 0x9e6d +0x01 Y
+C 0x9e74 anima_kelesis: cambia de lado
 C 0x9e77 +0x0A velocidad Y (alta)
 C 0x9e81 0xE012 direccion del cambio de pantalla (b7:4B85)
 C 0x9e84 0xE018 fila de la pantalla en el mundo (b7:4CBC)
 C 0x9e8a +0x02 X
 C 0x9e91 +0x01 Y
+C 0x9ea2 hay_pared: la casilla de Kelesis +
 C 0x9ea8 +0x01 Y
 C 0x9ead +0x01 Y
 C 0x9eb6 +0x0A velocidad Y (alta)
 C 0x9ec0 0xE012 direccion del cambio de pantalla (b7:4B85)
 C 0x9ec3 0xE018 fila de la pantalla en el mundo (b7:4CBC)
 C 0x9ec7 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x9ecb animacion_kelesis: la animacion del lado
 C 0x9ed0 0xE013 pasos del cambio de pantalla (b7:4B89)
+C 0x9ed3 cambia_pantalla: el paso de una pantalla a la de al lado
 C 0x9ed7 +0x0A velocidad Y (alta)
 C 0x9eda +0x0C velocidad X (alta)
 C 0x9edd +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
-C 0x9f17 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
-C 0x9f4f +0x01 Y
+C 0x9eec mueve_lado: 0xE015 = A
+C 0x9f0e animacion_kelesis: la animacion del lado
+C 0x9f14 caja_espada: la caja de la espada
 C 0x9f55 +0x02 X
 C 0x9f66 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
-C 0x9f7e +0x1A cuadros sin poder ser herido / tipo que sale
+C 0x9f72 DE = A
+C 0x9f75 sprites_b4_12: b4 funcion 0x12
+C 0x9f7b sprite: un sprite del objeto
 C 0x9f8c 0xE009 lista de sprites que se llena (b7:5384)
 C 0x9f8f +0x01 Y
+C 0x9f95 al sprite
 C 0x9f97 +0x02 X
+C 0x9f9c al sprite: el color
+C 0x9fa1 al sprite
+C 0x9fa6 al sprite
+C 0x9faa al sprite: el color
+C 0x9fae al sprite
 C 0x9fb0 0xE009 lista de sprites que se llena (b7:5384)
 C 0x9fb5 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
 C 0x9fb8 +0x03 patron del sprite
 C 0x9fbb +0x04 color del sprite
 C 0x9fcf +0x07 estado (bit 7: ya preparado)
-C 0xa002 +0x01 Y
-C 0xa010 +0x02 X
-C 0xa025 0xE01D objetos (bits; b7:4E90)
+C 0x9fd3 animacion_kelesis: la animacion del lado
+C 0x9ffb DE = A
+C 0x9ffe sprites_b4_11: igual con b4 funcion 0x11 y b4 funcion 4
+C 0xa007 los 4 bits bajos arriba (* 16)
+C 0xa013 los 4 bits bajos arriba (* 16)
+C 0xa044 dir_ee00: HL = 0xEE00 + B*12 + C
 C 0xa054 +0x07 estado (bit 7: ya preparado)
-C 0xa060 +0x00 tipo
-C 0xa06d 0xE01D objetos (bits; b7:4E90)
-C 0xa074 +0x02 X
+C 0xa05d espada_sale: sonido 0x27, color 15, y la posicion y la caja segun el lado
+C 0xa07d los 4 bits altos abajo (/ 16)
 C 0xa084 +0x01 Y
+C 0xa089 los 4 bits altos abajo (/ 16)
+C 0xa092 dir_ee00: HL = 0xEE00 + B*12 + C
+C 0xa09c golpe_roca: sonido 0x2A
+C 0xa09f mueve: segun los bits de +8
+C 0xa0a2 sprite: un sprite del objeto
 C 0xa0a5 +0x07 estado (bit 7: ya preparado)
 C 0xa0ab sonido 0x27
 C 0xa0b3 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
 C 0xa0bc +0x04 color del sprite
+C 0xa0c4 HL = A
+C 0xa0cb HL = la palabra de (HL)
 C 0xa0d0 +0x02 X
 C 0xa0d5 +0x02 X
 C 0xa0d8 +0x01 Y
 C 0xa0dd +0x01 Y
 C 0xa0e0 +0x03 patron del sprite
+C 0xa0e6 caja_espada: la caja de la espada
 C 0xa0e9 +0x02 X
 C 0xa0ee +0x02 X
 C 0xa0f1 +0x01 Y
 C 0xa0f6 +0x01 Y
 C 0xa0f9 +0x03 patron del sprite
+C 0xa0ff caja_espada: la caja de la espada
 C 0xa102 +0x01 Y
 C 0xa107 +0x01 Y
 C 0xa10a +0x03 patron del sprite
+C 0xa110 caja_espada: la caja de la espada
 C 0xa113 +0x01 Y
 C 0xa118 +0x01 Y
 C 0xa11b +0x03 patron del sprite
+C 0xa121 caja_espada: la caja de la espada
+C 0xa12f sonido: pide el sonido A
+C 0xa14e vdp_sin_irq: R1 = 0xC2
+C 0xa153 * 4
+C 0xa170 vdp_con_irq: R1 = 0xE2
+C 0xa17e dir_nombre_2: HL = 0x3800 + B*0x40 + C*2
+C 0xa181 vdp_sin_irq: R1 = 0xC2
+C 0xa19c vdp_con_irq: R1 = 0xE2
+C 0xa19f DE = A
 C 0xa1a7 +0x01 Y
 C 0xa1aa +0x2A caja: Y desde
 C 0xa1af +0x2B caja: Y hasta
@@ -325,58 +1107,109 @@ C 0xa1b4 +0x02 X
 C 0xa1b7 +0x2C caja: X desde
 C 0xa1bc +0x2D caja: X hasta
 C 0xa1ec +0x18 dano recibido
-C 0xa202 0xE021 objeto 0xE021 (b7:4E85)
-C 0xa212 0xE03D vida (b7:4F65)
 C 0xa218 0xE03D vida (b7:4F65)
 C 0xa21c +0x18 dano recibido
-C 0xa224 0xE0A4 objetos 0x0C que se tienen (b7:4EB4)
+C 0xa21f pinta_power: la barra POWER
 C 0xa22c 0xE06C Kelesis ha muerto (b7:41D2)
 C 0xa232 0xE0A4 objetos 0x0C que se tienen (b7:4EB4)
 C 0xa235 0xE022 vida maxima (b7:4F5B)
 C 0xa23c 0xE03D vida (b7:4F65)
 C 0xa241 sonido 0x22
-C 0xa24c +0x1A cuadros sin poder ser herido / tipo que sale
+C 0xa244 pinta_power: la barra POWER
+C 0xa247 pinta_objetos: el recuadro ITEM
 C 0xa252 +0x1A cuadros sin poder ser herido / tipo que sale
-C 0xa255 0xD000 Kelesis (objeto 0)
 C 0xa25c 0xE01D objetos (bits; b7:4E90)
 C 0xa263 +0x1A cuadros sin poder ser herido / tipo que sale
 C 0xa26a +0x04 color del sprite
+C 0xa26e lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
 C 0xa271 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
 C 0xa27a 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
 C 0xa27f 0xE001 direccion 1-9 (4 quieto; b7:43B8)
+C 0xa282 acarreo: si
 C 0xa284 +0x04 color del sprite
+C 0xa288 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
 C 0xa291 +0x07 estado (bit 7: ya preparado)
-C 0xa298 +0x01 Y
+C 0xa295 kelesis_sala_pon: Kelesis en Y 0xA0, X 0x58, color 3
+C 0xa29d sale_sala: quita las vueltas
+C 0xa2a0 herida: el dano recibido
+C 0xa2a7 suelta_espada: mientras se mantiene el disparo
 C 0xa2aa 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
-C 0xa2cf 0xE001 direccion 1-9 (4 quieto; b7:43B8)
-C 0xa2e2 +0x0B velocidad Y (baja)
+C 0xa2b5 espada_cargada: sonido 0x27 y +0x1E = 0xC3
+C 0xa2c7 espada_cargada: sonido 0x27 y +0x1E = 0xC3
+C 0xa2df velocidad: E = direccion
 C 0xa2e5 +0x0A velocidad Y (alta)
+C 0xa2e8 DE = 0?
 C 0xa2ec +0x05 fraccion de la Y
 C 0xa2ef +0x01 Y
+C 0xa2f6 sale_sala: quita las vueltas
 C 0xa2ff +0x02 X
+C 0xa302 vdp_sin_irq: R1 = 0xC2
+C 0xa312 el puerto de lectura del VDP (0x98)
+C 0xa315 en C
+C 0xa319 el patron de la VRAM
+C 0xa31b 0x80-0x83 son pared...
+C 0xa31d ...pared?
+C 0xa321 el patron de la VRAM
+C 0xa323 0x80-0x83 son pared...
+C 0xa325 ...pared?
 C 0xa329 +0x02 X
+C 0xa330 el patron de la VRAM
+C 0xa332 0x80-0x83 son pared...
+C 0xa334 ...pared?
 C 0xa339 +0x01 Y
 C 0xa33c +0x05 fraccion de la Y
-C 0xa33f +0x0D velocidad X (baja)
 C 0xa342 +0x0C velocidad X (alta)
+C 0xa345 DE = 0?
 C 0xa349 +0x06 fraccion de la X
 C 0xa34c +0x02 X
 C 0xa353 +0x01 Y
+C 0xa356 vdp_sin_irq: R1 = 0xC2
+C 0xa363 dir_vram: HL = la VRAM de la tabla de nombres de la posicion H
+C 0xa366 el puerto de lectura del VDP (0x98)
+C 0xa369 en C
+C 0xa36d el patron de la VRAM
+C 0xa36f 0x80-0x83 son pared...
+C 0xa371 ...pared?
+C 0xa37c el patron de la VRAM
+C 0xa37e 0x80-0x83 son pared...
+C 0xa380 ...pared?
 C 0xa384 +0x01 Y
+C 0xa38f el patron de la VRAM
+C 0xa391 0x80-0x83 son pared...
+C 0xa393 ...pared?
 C 0xa398 +0x02 X
 C 0xa39b +0x06 fraccion de la X
-C 0xa3a1 +0x0E cuenta de la animacion
+C 0xa39e vdp_con_irq: R1 = 0xE2
 C 0xa3a6 +0x0F cuadros por paso de animacion
 C 0xa3a9 +0x0E cuenta de la animacion
 C 0xa3ac +0x10 paso de la animacion
 C 0xa3b1 +0x11 fin de la animacion
 C 0xa3b7 +0x10 paso de la animacion
 C 0xa3cf +0x10 paso de la animacion
-C 0xa3db 0xE009 lista de sprites que se llena (b7:5384)
+C 0xa3d3 DE = A
 C 0xa3de +0x01 Y
 C 0xa3e1 +0x02 X
+C 0xa3e7 al sprite
+C 0xa3e9 al sprite: la Y
+C 0xa3eb el patron
+C 0xa3ed al sprite
 C 0xa3f0 +0x04 color del sprite
+C 0xa3f9 al sprite
+C 0xa3fb al sprite: la Y
+C 0xa3fd el patron
+C 0xa3ff al sprite
+C 0xa401 al sprite: el color
+C 0xa407 al sprite
+C 0xa409 al sprite: la Y
+C 0xa40b el patron
+C 0xa40d al sprite
+C 0xa40f al sprite: el color
+C 0xa415 al sprite
+C 0xa417 al sprite: la Y
+C 0xa41a al sprite
+C 0xa41c al sprite: el color
 C 0xa41f 0xE009 lista de sprites que se llena (b7:5384)
+C 0xa424 caja_espada: la caja de la espada
 C 0xa42a sonido 0x27
 C 0xa440 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
 C 0xa478 +0x03 patron del sprite
@@ -391,7 +1224,10 @@ C 0xa496 +0x0F cuadros por paso de animacion
 C 0xa49a +0x09 pasos de aceleracion por cuadro
 C 0xa49e +0x07 estado (bit 7: ya preparado)
 C 0xa4e0 0xE01E jefes vencidos (b7:593D)
+C 0xa4e5 vuelve_al_mapa
 C 0xa4ea b6 funcion 0x00
+C 0xa4f0 limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
+C 0xa4fb borra_objetos: los 32 objetos de 0xD000 a cero
 C 0xa4ff 0xE00B bytes de sprites a volcar (b7:527E)
 C 0xa507 b1 funcion 0x02
 C 0xa50c b3 funcion 0x00
@@ -400,40 +1236,64 @@ C 0xa517 +0x02 X
 C 0xa51c +0x01 Y
 C 0xa51f +0x00 tipo
 C 0xa528 b2 funcion 0x00
+C 0xa52b en_la_zona: la zona
 C 0xa52e 0xD000 Kelesis (objeto 0)
 C 0xa532 +0x02 X
 C 0xa535 +0x01 Y
+C 0xa53b vdp_sin_irq: R1 = 0xC2
+C 0xa53e el puerto de lectura del VDP (0x98)
+C 0xa541 en C
+C 0xa547 0x80-0x83 son pared...
+C 0xa549 ...pared?
+C 0xa54d el patron de la VRAM
+C 0xa54f 0x80-0x83 son pared...
+C 0xa551 ...pared?
 C 0xa555 +0x02 X
-C 0xa566 +0x01 Y
+C 0xa55a vdp_con_irq: R1 = 0xE2
+C 0xa55d el patron de la VRAM
+C 0xa55f 0x80-0x83 son pared...
+C 0xa561 ...pared?
+C 0xa563 vdp_con_irq: R1 = 0xE2
 C 0xa56d +0x01 Y
+C 0xa570 vdp_con_irq: R1 = 0xE2
 C 0xa57e +0x07 estado (bit 7: ya preparado)
 C 0xa583 +0x07 estado (bit 7: ya preparado)
 C 0xa587 0xD001 Y de Kelesis
 C 0xa58a +0x02 X
 C 0xa590 +0x01 Y
 C 0xa594 0xE009 lista de sprites que se llena (b7:5384)
+C 0xa597 al sprite
+C 0xa599 al sprite: la X
+C 0xa59e al sprite: el color
 C 0xa5a1 0xE009 lista de sprites que se llena (b7:5384)
+C 0xa5a6 caja_espada: la caja de la espada
 C 0xa5aa +0x07 estado (bit 7: ya preparado)
+C 0xa5ae kelesis_jefe_pon: Kelesis abajo en el centro
+C 0xa5bb animacion_kelesis: la animacion del lado
 C 0xa5cb 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
 C 0xa5db sonido 0x1E
 C 0xa5f8 0xE001 direccion 1-9 (4 quieto; b7:43B8)
 C 0xa5ff 0xE001 direccion 1-9 (4 quieto; b7:43B8)
-C 0xa60e 0xE001 direccion 1-9 (4 quieto; b7:43B8)
-C 0xa657 0xE001 direccion 1-9 (4 quieto; b7:43B8)
-C 0xa665 +0x05 fraccion de la Y
+C 0xa62b DE = A
+C 0xa634 * 4
+C 0xa65a DE = A
+C 0xa662 velocidad: E = direccion
 C 0xa668 +0x01 Y
 C 0xa66b +0x0B velocidad Y (baja)
 C 0xa66e +0x0A velocidad Y (alta)
+C 0xa67d sale_sala: quita las vueltas
 C 0xa68d +0x05 fraccion de la Y
 C 0xa690 +0x01 Y
-C 0xa693 +0x06 fraccion de la X
 C 0xa696 +0x02 X
 C 0xa699 +0x0D velocidad X (baja)
 C 0xa69c +0x0C velocidad X (alta)
 C 0xa6b3 +0x06 fraccion de la X
 C 0xa6b6 +0x02 X
+C 0xa6c0 DE = A
 C 0xa6cb 0xE001 direccion 1-9 (4 quieto; b7:43B8)
-C 0xa6e3 0xE001 direccion 1-9 (4 quieto; b7:43B8)
+C 0xa6da animacion_kelesis: la animacion del lado
+C 0xa6e0 caja_espada: la caja de la espada
+C 0xa6e9 sprite: un sprite del objeto
 C 0xa6ef +0x01 Y
 C 0xa6f3 +0x02 X
 C 0xa6f7 +0x03 patron del sprite
@@ -441,21 +1301,29 @@ C 0xa6fb +0x04 color del sprite
 C 0xa6ff +0x09 pasos de aceleracion por cuadro
 C 0xa704 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
 C 0xa717 0xD030 la espada (objeto 1)
+C 0xa71a animacion_kelesis: la animacion del lado
 C 0xa71d +0x07 estado (bit 7: ya preparado)
+C 0xa721 caja_espada: la caja de la espada
+C 0xa783 espada
 C 0xa786 +0x07 estado (bit 7: ya preparado)
+C 0xa78a kelesis_lado_pon: Kelesis arriba a la izquierda
+C 0xa796 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
 C 0xa79b 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
-C 0xa79e 0xE001 direccion 1-9 (4 quieto; b7:43B8)
 C 0xa7ae 0xE001 direccion 1-9 (4 quieto; b7:43B8)
 C 0xa7b1 +0x0D velocidad X (baja)
 C 0xa7b5 +0x0C velocidad X (alta)
 C 0xa7bb +0x0D velocidad X (baja)
 C 0xa7bf +0x0C velocidad X (alta)
-C 0xa7ca 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
-C 0xa7f3 0xE001 direccion 1-9 (4 quieto; b7:43B8)
+C 0xa7c7 suelta_espada_lado: mientras se mantiene el disparo hasta 0x10 cuadros
+C 0xa7d5 espada_cargada_lado: sonido 0x27 y +0x1E = 0xC7
+C 0xa7e7 espada_cargada_lado: sonido 0x27 y +0x1E = 0xC7
+C 0xa7f9 despacha: salta a la palabra A de la tabla HL
 C 0xa80e +0x0D velocidad X (baja)
 C 0xa815 +0x0C velocidad X (alta)
 C 0xa81c +0x0C velocidad X (alta)
 C 0xa81f +0x17 aceleracion X
+C 0xa824 sin acarreo
+C 0xa825 HL - DE
 C 0xa830 +0x0D velocidad X (baja)
 C 0xa833 +0x0C velocidad X (alta)
 C 0xa839 +0x0C velocidad X (alta)
@@ -465,7 +1333,11 @@ C 0xa851 +0x0D velocidad X (baja)
 C 0xa854 +0x0C velocidad X (alta)
 C 0xa85e +0x0D velocidad X (baja)
 C 0xa861 +0x0C velocidad X (alta)
+C 0xa864 HL = 0?
+C 0xa866 lado_suelo: en el suelo
 C 0xa869 +0x17 aceleracion X
+C 0xa872 sin acarreo
+C 0xa873 HL - DE
 C 0xa878 +0x0D velocidad X (baja)
 C 0xa87b +0x0C velocidad X (alta)
 C 0xa881 +0x0D velocidad X (baja)
@@ -473,23 +1345,59 @@ C 0xa884 +0x0C velocidad X (alta)
 C 0xa887 +0x06 fraccion de la X
 C 0xa88a +0x02 X
 C 0xa890 +0x01 Y
-C 0xa893 +0x0C velocidad X (alta)
+C 0xa8a0 pared: acarreo si en la VRAM de la posicion HL hay pared
+C 0xa8c2 pared: acarreo si en la VRAM de la posicion HL hay pared
 C 0xa8c9 +0x0C velocidad X (alta)
 C 0xa8cc +0x0D velocidad X (baja)
 C 0xa8de +0x06 fraccion de la X
 C 0xa8e1 +0x02 X
 C 0xa8e6 0xE05A grupo de graficos (b7:499F)
+C 0xa8eb sale_sala: quita las vueltas
+C 0xa8f2 en_el_aire: la gravedad
 C 0xa8f5 +0x02 X
-C 0xa8fe +0x01 Y
+C 0xa904 dir_vram: HL = la VRAM de la tabla de nombres de la posicion H
+C 0xa907 vdp_sin_irq: R1 = 0xC2
+C 0xa90d el puerto de lectura del VDP (0x98)
+C 0xa910 en C
+C 0xa911 espera para el VDP
+C 0xa913 el patron de la VRAM
+C 0xa915 0x80-0x83 son pared...
+C 0xa917 ...pared?
+C 0xa91b espera para el VDP
+C 0xa91d el patron de la VRAM
+C 0xa91f 0x80-0x83 son pared...
+C 0xa921 ...pared?
+C 0xa925 vdp_con_irq: R1 = 0xE2
 C 0xa92d +0x0A velocidad Y (alta)
 C 0xa930 +0x0B velocidad Y (baja)
+C 0xa933 sprites_lado: los 4 sprites de Kelesis en la cueva de lado
+C 0xa936 vdp_con_irq: R1 = 0xE2
 C 0xa939 0xE001 direccion 1-9 (4 quieto; b7:43B8)
+C 0xa93f despacha: salta a la palabra A de la tabla HL
 C 0xa954 +0x02 X
-C 0xa957 +0x01 Y
+C 0xa95d dir_vram: HL = la VRAM de la tabla de nombres de la posicion H
+C 0xa960 vdp_sin_irq: R1 = 0xC2
+C 0xa966 el puerto de lectura del VDP (0x98)
+C 0xa969 en C
+C 0xa96a espera para el VDP
+C 0xa96c el patron de la VRAM
+C 0xa96e 0x80-0x83 son pared...
+C 0xa970 ...pared?
+C 0xa974 espera para el VDP
+C 0xa976 el patron de la VRAM
+C 0xa978 0x80-0x83 son pared...
+C 0xa97a ...pared?
 C 0xa97e +0x02 X
+C 0xa985 espera para el VDP
+C 0xa987 el patron de la VRAM
+C 0xa989 0x80-0x83 son pared...
+C 0xa98b ...pared?
+C 0xa98f vdp_con_irq: R1 = 0xE2
+C 0xa992 sprites_lado: los 4 sprites de Kelesis en la cueva de lado
 C 0xa99a sonido 0x26
 C 0xa9a0 +0x0B velocidad Y (baja)
 C 0xa9a3 +0x0A velocidad Y (alta)
+C 0xa9aa sprites_lado: los 4 sprites de Kelesis en la cueva de lado
 C 0xa9ad +0x0A velocidad Y (alta)
 C 0xa9b5 +0x0B velocidad Y (baja)
 C 0xa9b8 +0x16 aceleracion Y
@@ -500,10 +1408,42 @@ C 0xa9d1 +0x0A velocidad Y (alta)
 C 0xa9d4 +0x05 fraccion de la Y
 C 0xa9d7 +0x01 Y
 C 0xa9dc +0x02 X
+C 0xa9e7 dir_vram: HL = la VRAM de la tabla de nombres de la posicion H
+C 0xa9ea vdp_sin_irq: R1 = 0xC2
+C 0xa9f0 el puerto de lectura del VDP (0x98)
+C 0xa9f3 en C
+C 0xa9f4 espera para el VDP
+C 0xa9f6 el patron de la VRAM
+C 0xa9f8 0x80-0x83 son pared...
+C 0xa9fa ...pared?
+C 0xa9fe espera para el VDP
+C 0xaa00 el patron de la VRAM
+C 0xaa02 0x80-0x83 son pared...
+C 0xaa04 ...pared?
 C 0xaa08 +0x02 X
+C 0xaa0f espera para el VDP
+C 0xaa11 el patron de la VRAM
+C 0xaa13 0x80-0x83 son pared...
+C 0xaa15 ...pared?
 C 0xaa24 +0x01 Y
 C 0xaa27 +0x05 fraccion de la Y
+C 0xaa32 dir_vram: HL = la VRAM de la tabla de nombres de la posicion H
+C 0xaa35 vdp_sin_irq: R1 = 0xC2
+C 0xaa3b el puerto de lectura del VDP (0x98)
+C 0xaa3e en C
+C 0xaa3f espera para el VDP
+C 0xaa41 el patron de la VRAM
+C 0xaa43 0x80-0x83 son pared...
+C 0xaa45 ...pared?
+C 0xaa49 espera para el VDP
+C 0xaa4b el patron de la VRAM
+C 0xaa4d 0x80-0x83 son pared...
+C 0xaa4f ...pared?
 C 0xaa53 +0x02 X
+C 0xaa5a espera para el VDP
+C 0xaa5c el patron de la VRAM
+C 0xaa5e 0x80-0x83 son pared...
+C 0xaa60 ...pared?
 C 0xaa6d +0x01 Y
 C 0xaa71 +0x0A velocidad Y (alta)
 C 0xaa74 +0x0B velocidad Y (baja)
@@ -515,12 +1455,37 @@ C 0xaaad +0x0D velocidad X (baja)
 C 0xaab0 +0x0C velocidad X (alta)
 C 0xaab4 +0x11 fin de la animacion
 C 0xaab7 +0x10 paso de la animacion
+C 0xaabe DE = A
 C 0xaae6 sonido 0x27
 C 0xaafc 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
+C 0xab07 lado_frena: sin direccion
+C 0xab1d lado_frena: sin direccion
+C 0xab29 lado_frena: sin direccion
+C 0xab30 lado_frena: sin direccion
 C 0xab33 0xE009 lista de sprites que se llena (b7:5384)
 C 0xab36 +0x01 Y
 C 0xab39 +0x02 X
+C 0xab3f al sprite
+C 0xab41 al sprite: la Y
+C 0xab43 el patron
+C 0xab45 al sprite
+C 0xab47 al sprite: el color
+C 0xab4d al sprite
+C 0xab4f al sprite: la Y
+C 0xab51 el patron
+C 0xab53 al sprite
+C 0xab55 al sprite: el color
+C 0xab5b al sprite
+C 0xab5d al sprite: la Y
+C 0xab5f el patron
+C 0xab61 al sprite
+C 0xab63 al sprite: el color
+C 0xab69 al sprite
+C 0xab6b al sprite: la Y
+C 0xab6e al sprite
+C 0xab70 al sprite: el color
 C 0xab73 0xE009 lista de sprites que se llena (b7:5384)
+C 0xab78 caja_espada: la caja de la espada
 C 0xab7c +0x03 patron del sprite
 C 0xab7f +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
 C 0xab82 +0x01 Y
@@ -541,27 +1506,56 @@ C 0xabbb +0x07 estado (bit 7: ya preparado)
 C 0xac26 +0x07 estado (bit 7: ya preparado)
 C 0xac2b +0x07 estado (bit 7: ya preparado)
 C 0xac2f 0xD001 Y de Kelesis
+C 0xac41 sprite_espada_lado: el sprite de la espada en A
+C 0xac46 caja_espada: la caja de la espada
+C 0xac52 sprite_espada_lado: el sprite de la espada en A
+C 0xac57 caja_espada: la caja de la espada
 C 0xac5a 0xE009 lista de sprites que se llena (b7:5384)
+C 0xac5d al sprite
+C 0xac5f al sprite: la X
+C 0xac61 al sprite: la Y
+C 0xac63 al sprite: el color
 C 0xac66 0xE009 lista de sprites que se llena (b7:5384)
 C 0xac69 +0x02 X
 C 0xac6e +0x01 Y
-C 0xac91 +0x01 Y
+C 0xac72 dir_vram: HL = la VRAM de la tabla de nombres de la posicion H
+C 0xac75 vdp_sin_irq: R1 = 0xC2
+C 0xac7d el puerto de lectura del VDP (0x98)
+C 0xac80 en C
+C 0xac84 espera para el VDP
+C 0xac86 el patron de la VRAM
+C 0xac88 0x80-0x83 son pared...
+C 0xac8a ...pared?
+C 0xac9b el patron de la VRAM
+C 0xac9d 0x80-0x83 son pared...
+C 0xac9f ...pared?
+C 0xaca3 vdp_con_irq: R1 = 0xE2
+C 0xaca8 vdp_con_irq: R1 = 0xE2
+C 0xacab acarreo: si
 C 0xacad 0xD000 Kelesis (objeto 0)
-C 0xacb1 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
 C 0xacb5 +0x0B velocidad Y (baja)
 C 0xacb9 +0x0A velocidad Y (alta)
-C 0xacbd +0x01 Y
 C 0xacc7 b1 funcion 0x02
 C 0xaccc sonido 0x30
+C 0xaccf espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0xacd2 0xD000 Kelesis (objeto 0)
+C 0xacde animacion_kelesis: la animacion del lado
 C 0xace2 0xE00D cuadro par/impar del parpadeo (b7:5288)
 C 0xacf0 0xE009 lista de sprites que se llena (b7:5384)
+C 0xacf5 al sprite: el color
+C 0xacfe al sprite: el color
 C 0xad03 0xE009 lista de sprites que se llena (b7:5384)
+C 0xad06 mueve: segun los bits de +8
+C 0xad09 sprite: un sprite del objeto
+C 0xad0f cambia_sprites: 0xE009-0xE00A <-> 0xE00B-0xE00C
 C 0xad16 0xD001 Y de Kelesis
 C 0xad22 0xD000 Kelesis (objeto 0)
 C 0xad26 +0x0B velocidad Y (baja)
 C 0xad2a +0x0A velocidad Y (alta)
 C 0xad2e +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0xad32 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0xad35 mueve: segun los bits de +8
+C 0xad40 cambia_sprites: 0xE009-0xE00A <-> 0xE00B-0xE00C
 C 0xad43 0xD001 Y de Kelesis
 C 0xad4a 0xD000 Kelesis (objeto 0)
 C 0xad4e +0x0D velocidad X (baja)
@@ -571,7 +1565,11 @@ C 0xad5a +0x10 paso de la animacion
 C 0xad5e +0x11 fin de la animacion
 C 0xad62 +0x0E cuenta de la animacion
 C 0xad66 +0x0F cuadros por paso de animacion
+C 0xad6a espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0xad6d mueve: segun los bits de +8
 C 0xad75 +0x10 paso de la animacion
+C 0xad79 DE = A
+C 0xad84 cambia_sprites: 0xE009-0xE00A <-> 0xE00B-0xE00C
 C 0xad87 0xD002 X de Kelesis
 C 0xb7a7 0xD000 Kelesis (objeto 0)
 C 0xb7aa 0xD001 Y de Kelesis
@@ -580,7 +1578,6 @@ C 0xb7bd 0xE00B bytes de sprites a volcar (b7:527E)
 C 0xb7c3 0xE00E pantalla de ahora en RAM (b7:4C8B)
 C 0xb7c9 0xE010 pantalla nueva en RAM (b7:4BA9)
 C 0xb7d8 0xE017 columna de la pantalla en el mundo (b7:4CBC)
-C 0xb7de 0xE010 pantalla nueva en RAM (b7:4BA9)
 C 0xb7e1 0xE00E pantalla de ahora en RAM (b7:4C8B)
 C 0xb7e5 0xE010 pantalla nueva en RAM (b7:4BA9)
 C 0xb7e9 0xE00E pantalla de ahora en RAM (b7:4C8B)

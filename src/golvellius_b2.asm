@@ -58,7 +58,7 @@ L_806C:
 	rla			;806c
 	rr c		;806d
 	djnz L_806C		;806f
-	ld (hl),c			;8071
+	ld (hl),c			;8071   ; al sprite: la Y
 	inc hl			;8072
 	inc de			;8073
 	exx			;8074
@@ -67,11 +67,11 @@ L_806C:
 L_8078:
 	push af			;8078
 	add a,a			;8079
-	ld e,a			;807a
+	ld e,a			;807a   ; DE = A
 	ld d,000h		;807b
 	ld hl,08022h		;807d
 	add hl,de			;8080
-	ld e,(hl)			;8081
+	ld e,(hl)			;8081   ; DE = la palabra de (HL)
 	inc hl			;8082
 	ld d,(hl)			;8083
 	ld hl,0d800h		;8084
@@ -90,17 +90,17 @@ L_809B:
 	pop de			;809b
 	push hl			;809c
 	ex de,hl			;809d
-	call 04010h		;809e
+	call 04010h		;809e   ; vdp_sin_irq: R1 = 0xC2
 	ld bc,00100h		;80a1
-	call 04013h		;80a4
+	call 04013h		;80a4   ; a_vram: copia BC bytes de HL a la VRAM DE
 	pop hl			;80a7
 	ld de,00100h		;80a8
 	add hl,de			;80ab
 	ld de,0d800h		;80ac
 	ex de,hl			;80af
 	ld bc,00100h		;80b0
-	call 04013h		;80b3
-	jp 04019h		;80b6
+	call 04013h		;80b3   ; a_vram: copia BC bytes de HL a la VRAM DE
+	jp 04019h		;80b6   ; vdp_con_irq: R1 = 0xE2
 L_80B9:
 	ld hl,0e098h		;80b9
 	ld a,(hl)			;80bc
