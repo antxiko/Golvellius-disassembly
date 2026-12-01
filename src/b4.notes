@@ -768,7 +768,7 @@ C 0x830a sin acarreo
 C 0x830b HL - DE
 C 0x830d 0xE050 dinero (b7:503E)
 C 0x8310 pinta_find: el dinero
-C 0x8316 b6 funcion 0x03
+C 0x8316 b6 funcion 0x03: fuente_2
 C 0x831d DE = A
 C 0x8324 HL = la palabra de (HL)
 C 0x8331 despacha: salta a la palabra A de la tabla HL
@@ -1113,14 +1113,14 @@ C 0x9cf6 oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
 C 0x9cf9 borra_objetos: los 32 objetos de 0xD000 a cero
 C 0x9cfc limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
 C 0x9cff vdp_sin_irq: R1 = 0xC2
-C 0x9d04 b3 funcion 0x00
+C 0x9d04 b3 funcion 0x00: fondo_mapa
 C 0x9d07 vdp_con_irq: R1 = 0xE2
 C 0x9d0d 0xD000 Kelesis (objeto 0)
 C 0x9d12 +0x02 X
 C 0x9d17 +0x01 Y
 C 0x9d1a +0x00 tipo
 C 0x9d1e pinta_pantalla: las 24x24 casillas de la RAM de
-C 0x9d23 b2 funcion 0x00
+C 0x9d23 b2 funcion 0x00: sprites_pantalla
 C 0x9d26 en_la_zona: la zona
 C 0x9d69 +0x07 estado (bit 7: ya preparado)
 C 0x9d6d kelesis_pon: quieto, patron 0, color 3, sin espada, +0x30 = 2
@@ -1363,17 +1363,17 @@ C 0xa49a +0x09 pasos de aceleracion por cuadro
 C 0xa49e +0x07 estado (bit 7: ya preparado)
 C 0xa4e0 0xE01E jefes vencidos (b7:593D)
 C 0xa4e5 vuelve_al_mapa
-C 0xa4ea b6 funcion 0x00
+C 0xa4ea b6 funcion 0x00: el_final
 C 0xa4f0 limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
 C 0xa4fb borra_objetos: los 32 objetos de 0xD000 a cero
 C 0xa4ff 0xE00B bytes de sprites a volcar (b7:527E)
 C 0xa507 b1 funcion 0x02: calla
-C 0xa50c b3 funcion 0x00
+C 0xa50c b3 funcion 0x00: fondo_mapa
 C 0xa512 0xD000 Kelesis (objeto 0)
 C 0xa517 +0x02 X
 C 0xa51c +0x01 Y
 C 0xa51f +0x00 tipo
-C 0xa528 b2 funcion 0x00
+C 0xa528 b2 funcion 0x00: sprites_pantalla
 C 0xa52b en_la_zona: la zona
 C 0xa52e 0xD000 Kelesis (objeto 0)
 C 0xa532 +0x02 X

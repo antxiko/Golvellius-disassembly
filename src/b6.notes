@@ -1,11 +1,111 @@
+B 0x8000 ===== el banco 6: EL FINAL, la fuente de kana y los patrones de las cuevas =====
+D 0x8000 0x8008 funciones  las 4 funciones del banco 6 (A = 0xC0 + n): 0 el final (b6:8008), 1 los patrones de las cuevas 0-8 (datos b6:B54E), 2 la fuente en los tres tercios (b6:81BB), 3 la fuente en dos tercios (b6:81ED)
+F 0x8000 w4
+L 0x8008 el_final  (funcion 0) EL FINAL: se llama al salir de la sala con los 8 jefes vencidos (b4:A4DE); escribe su texto letra a letra sobre el dibujo y se queda ahi para siempre (b6:8016)
+C 0x800B cada cuadro, una letra
+L 0x8013 fin  con interrupciones...
+L 0x8016 para_siempre  ...y aqui se queda: el juego ha acabado
+L 0x8018 final_pon  sin sprites, sonido 0x14 (la musica del final), el texto de b6:820D en la VRAM de (b6:820B) cada 0x20 cuadros; la fuente; la tabla de nombres con un dibujo de 16x24 casillas a la izquierda y el resto vacio (0x80); los patrones (b6:854E) y colores (b6:9D4E) del dibujo
+C 0x801B la musica del final (sonido 0x14)
+C 0x8020 el texto
+C 0x8026 donde empieza
+C 0x8035 pantalla apagada
+C 0x8038 la fuente de kana
+C 0x803B la tabla de nombres: 24 filas de 16 casillas del dibujo (0-0x7F seguidas) y 16 vacias
+C 0x8063 los patrones del dibujo
+C 0x806C y sus colores
+L 0x8078 copia_dibujo  3 tercios de 8 tiras de 0x80 bytes de HL (cada tira, 0x100 en la fuente) a la VRAM DE
+L 0x80A0 borra_derecha  la mitad derecha (columnas 16-31) de las 24 filas a espacios (0x20)
+L 0x80C2 vacia_derecha  la mitad derecha a 0x80
+L 0x80E4 fondo_b3  b3 funcion 2
+L 0x80E9 segundo_dibujo  el segundo dibujo del final: pantalla en blanco, patrones (b6:85CE) y colores (b6:9DCE) a la mitad derecha, y su tabla de nombres
+D 0x8144 0x814E pasos_final  los pasos del final por 0xE074 (b6:814E): b6:80C2, 80A0, 80E9, 80E4, 8013
+F 0x8144 w5
+L 0x814E letra_final  cada 6 cuadros (0xE071) una letra del texto; 0xFF: la direccion siguiente (0 = un paso del final, b6:8144)
+C 0x8153 0xE074 distinto de 0: el paso que toca
+C 0x817A la letra
+C 0x8181 0xFF: cambia de sitio
+C 0x8188 en la VRAM
+L 0x819B nueva_linea  la palabra que sigue: la VRAM de la linea siguiente; si es 0x00nn, el paso nn del final y 0xF0 cuadros de espera
+L 0x81BB fuente_3  (funcion 2) la fuente de kana (b6:BCC2) a los patrones 0x80-0xE3 de los tres tercios y su color (0x70) a los tres
+L 0x81DC color_fuente  0x320 bytes de color 0x70 (blanco sobre nada) en la VRAM HL
+L 0x81E4 fuente  la fuente de kana (b6:BCC2, 0x320 bytes) a la VRAM DE
+L 0x81ED fuente_2  (funcion 3) la fuente en los tercios 0 y 1 con su color
+D 0x820B 0x854E texto_final  la VRAM de la primera linea y el texto del final (kana; 0xFF y la VRAM de la linea siguiente; 0x00nn los pasos)
+D 0x854E 0xB54E dibujos_final  los dos dibujos del final: patrones (b6:854E, 85CE) y colores (b6:9D4E, 9DCE)
+D 0xB54E 0xBCC2 patrones_cueva  los patrones de las cuevas 0-8 (b7:499F): 4 bytes por cueva (patrones, colores) y sus datos
+D 0xBCC2 0xBFE2 fuente_kana  la fuente: 100 caracteres de 8x8 (0x80 espacio, 0x81-0xAF hiragana, 0xB0-0xDE katakana, 0xDF-0xE3 signos)
+F 0xBCC2 8
+D 0xBFE2 0xC000 relleno  relleno hasta el final del banco
+C 0x8044 DE = VRAM 0x1800: patrones de sprite (sprite 0x00)
+C 0x8066 DE = VRAM 0x0000: patrones, tercio 0 (patron 0x00)
+C 0x806F DE = VRAM 0x2000: colores, tercio 0 (patron 0x00)
+C 0x8080 ...0x80 bytes a la VRAM
+C 0x8087 BC = 0x80 bytes
+C 0x808C la fuente + 0x100
+C 0x8095 el tercio siguiente (0x800 = 0x400 de aqui + 0x400 de las tiras)
+C 0x80A0 HL = VRAM 0x3810: tabla de nombres (fila 0, columna 16)
+C 0x80AB DE = VRAM 0x0020: patrones, tercio 0 (patron 0x04)
+C 0x80C2 HL = VRAM 0x3810: tabla de nombres (fila 0, columna 16)
+C 0x80CD DE = VRAM 0x0020: patrones, tercio 0 (patron 0x04)
+C 0x80EC HL = VRAM 0x3800: tabla de nombres (fila 0, columna 0)
+C 0x80EF BC = 0x300 bytes
+C 0x8100 DE = VRAM 0x0400: patrones, tercio 0 (patron 0x80)
+C 0x8112 DE = VRAM 0x2400: colores, tercio 0 (patron 0x80)
+C 0x8121 HL = VRAM 0x3800: tabla de nombres (fila 0, columna 0)
+C 0x8124 DE = VRAM 0x1880: patrones de sprite (sprite 0x10)
+C 0x813B BC = 0x20 bytes
+C 0x81BB DE = VRAM 0x0400: patrones, tercio 0 (patron 0x80)
+C 0x81C1 DE = VRAM 0x0C00: patrones, tercio 1 (patron 0x80)
+C 0x81C7 DE = VRAM 0x1400: patrones, tercio 2 (patron 0x80)
+C 0x81CD HL = VRAM 0x2400: colores, tercio 0 (patron 0x80)
+C 0x81D3 HL = VRAM 0x3400: colores, tercio 2 (patron 0x80)
+C 0x81D9 HL = VRAM 0x2C00: colores, tercio 1 (patron 0x80)
+C 0x81DE BC = 0x320 bytes
+C 0x81E7 BC = 0x320 bytes
+C 0x81F0 DE = VRAM 0x0400: patrones, tercio 0 (patron 0x80)
+C 0x81F6 DE = VRAM 0x0C00: patrones, tercio 1 (patron 0x80)
+C 0x81FC HL = VRAM 0x2400: colores, tercio 0 (patron 0x80)
+C 0x8202 HL = VRAM 0x2C00: colores, tercio 1 (patron 0x80)
+C 0x807D cada tira...
+C 0x808A la VRAM + 0x80
+C 0x809C los 3 tercios
+C 0x814E cada 6 cuadros
+C 0x8156 sin paso pendiente: la letra
+C 0x815D vuelve a b6:8172
+C 0x8161 el paso 0xE074 - 1 de la tabla b6:8144
+C 0x8023 el texto en 0xE06F
+C 0x8029 la VRAM en 0xE072
+C 0x802C la primera letra a los 0x20 cuadros
+C 0x8031 sin paso pendiente
+C 0x8048 24 filas
+C 0x804C 16 casillas del dibujo: 0-0x7F seguidos
+C 0x8058 y 16 vacias (0x80)
+C 0x8130 los nombres 0x80-0xFF
+C 0x813A fila siguiente
+C 0x817C la letra siguiente
+C 0x8183 0xFF: linea nueva
+C 0x818B la VRAM siguiente
+C 0x81AB el paso del final (nn + 1)...
+C 0x81B4 ...despues de 0xF0 cuadros
+C 0x819C la palabra: la VRAM de la linea...
+C 0x81A0 ...0x00nn: un paso del final
+C 0x80A4 24 filas
+C 0x80C6 24 filas
+C 0x80B8 espera para el VDP
+C 0x80DA espera para el VDP
+C 0x80BD la fila siguiente
+C 0x80DF la fila siguiente
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
-C 0x800b espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x8008 final_pon: sin sprites, sonido 0x14
+C 0x800e letra_final: cada 6 cuadros
 C 0x8013 vdp_con_irq: R1 = 0xE2
 C 0x8018 oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
 C 0x801d sonido 0x14
-C 0x8035 pantalla_off: R1 = 0x80
 C 0x804d espera para el VDP
 C 0x805a espera para el VDP
+C 0x8069 copia_dibujo: 3 tercios de 8 tiras de 0x80 bytes de HL
+C 0x8072 copia_dibujo: 3 tercios de 8 tiras de 0x80 bytes de HL
 C 0x8075 vdp_con_irq: R1 = 0xE2
 C 0x8083 a_vram: copia BC bytes de HL a la VRAM DE
 C 0x80a7 el puerto de escritura del VDP (0x98)
@@ -14,13 +114,15 @@ C 0x80b7 espera para el VDP
 C 0x80c9 el puerto de escritura del VDP (0x98)
 C 0x80cc en C
 C 0x80d9 espera para el VDP
-C 0x80e6 b3 funcion 0x02
+C 0x80e6 b3 funcion 0x02: fondo_dos
 C 0x80e9 vdp_sin_irq: R1 = 0xC2
 C 0x80f7 vdp_con_irq: R1 = 0xE2
 C 0x80fa vdp_sin_irq: R1 = 0xC2
+C 0x8103 copia_dibujo: 3 tercios de 8 tiras de 0x80 bytes de HL
 C 0x8106 vdp_con_irq: R1 = 0xE2
 C 0x8109 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0x810c vdp_sin_irq: R1 = 0xC2
+C 0x8115 copia_dibujo: 3 tercios de 8 tiras de 0x80 bytes de HL
 C 0x8118 vdp_con_irq: R1 = 0xE2
 C 0x811b espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0x811e vdp_sin_irq: R1 = 0xC2
@@ -35,6 +137,15 @@ C 0x8191 vdp_sin_irq: R1 = 0xC2
 C 0x8198 vdp_con_irq: R1 = 0xE2
 C 0x819b DE = la palabra de (HL)
 C 0x81b0 DE = la palabra de (HL)
+C 0x81be fuente: la fuente de kana
+C 0x81c4 fuente: la fuente de kana
+C 0x81ca fuente: la fuente de kana
+C 0x81d0 color_fuente: 0x320 bytes de color 0x70
+C 0x81d6 color_fuente: 0x320 bytes de color 0x70
 C 0x81ea a_vram: copia BC bytes de HL a la VRAM DE
 C 0x81ed vdp_sin_irq: R1 = 0xC2
+C 0x81f3 fuente: la fuente de kana
+C 0x81f9 fuente: la fuente de kana
+C 0x81ff color_fuente: 0x320 bytes de color 0x70
+C 0x8205 color_fuente: 0x320 bytes de color 0x70
 C 0x8208 vdp_con_irq: R1 = 0xE2

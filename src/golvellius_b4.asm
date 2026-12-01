@@ -442,7 +442,7 @@ tienda_compra:		; la tienda: si hay dinero para el precio (0xE065) y Kelesis est
 	ret			;8313
 en_la_casa:		; (funcion 1) el dibujo de la casa de la clase 0xE094 (b4:83A5), la persona y su texto (b4:83AF); 3: b1 funcion 6; 4: el texto 0xE097 y sus regalos
 	ld a,0c3h		;8314   ; b6 funcion 3: la fuente de kana
-	call 04046h		;8316   ; b6 funcion 0x03
+	call 04046h		;8316   ; b6 funcion 0x03: fuente_2
 	ld a,(0e094h)		;8319   ; el dibujo de la clase de sala (b4:83A5)
 	add a,a			;831c
 	ld e,a			;831d   ; DE = A
@@ -2466,7 +2466,7 @@ sale_casa:		; silencio, sin sprites ni objetos, el fondo del mapa (b3 funcion 0)
 	call 04052h		;9cfc   ; limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
 	call 04010h		;9cff   ; vdp_sin_irq: R1 = 0xC2
 	ld a,060h		;9d02
-	call 04046h		;9d04   ; b3 funcion 0x00
+	call 04046h		;9d04   ; b3 funcion 0x00: fondo_mapa
 	call 04019h		;9d07   ; vdp_con_irq: R1 = 0xE2
 	ld hl,0e04ah		;9d0a
 	ld ix,0d000h		;9d0d   ; 0xD000 Kelesis (objeto 0)
@@ -2478,7 +2478,7 @@ sale_casa:		; silencio, sin sprites ni objetos, el fondo del mapa (b3 funcion 0)
 	ld (ix+000h),001h		;9d1a   ; +0x00 tipo
 	call 0403dh		;9d1e   ; pinta_pantalla: las 24x24 casillas de la RAM de
 	ld a,040h		;9d21
-	call 04046h		;9d23   ; b2 funcion 0x00
+	call 04046h		;9d23   ; b2 funcion 0x00: sprites_pantalla
 	jp 0403ah		;9d26   ; en_la_zona: la zona
 
 ; ----------------------------------------------------------------------
@@ -3551,7 +3551,7 @@ sale_sala:		; quita las vueltas; con los 8 jefes vencidos (0xE01E = 0xFF) EL FIN
 	cp 0ffh		;a4e3
 	jp nz,vuelve_al_mapa		;a4e5   ; vuelve_al_mapa
 	ld a,0c0h		;a4e8
-	jp 04049h		;a4ea   ; b6 funcion 0x00
+	jp 04049h		;a4ea   ; b6 funcion 0x00: el_final
 vuelve_al_mapa:		; (funcion 0x1C) de una sala cerrada al mapa: sin sprites ni objetos, silencio, el fondo (b3 funcion 0), Kelesis en la entrada (0xE04A, 0xE04B) como tipo 1 y la pantalla del mapa
 	call 04055h		;a4ed   ; pantalla apagada, sin objetos, sin sprites
 	call 04052h		;a4f0   ; limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
@@ -3565,7 +3565,7 @@ vuelve_al_mapa:		; (funcion 0x1C) de una sala cerrada al mapa: sin sprites ni ob
 	ld a,022h		;a505   ; silencio y el fondo del mapa
 	call 04046h		;a507   ; b1 funcion 0x02: calla
 	ld a,060h		;a50a
-	call 04046h		;a50c   ; b3 funcion 0x00
+	call 04046h		;a50c   ; b3 funcion 0x00: fondo_mapa
 	ld hl,0e04ah		;a50f   ; Kelesis donde estaba la entrada
 	ld ix,0d000h		;a512   ; 0xD000 Kelesis (objeto 0)
 	ld a,(hl)			;a516
@@ -3576,7 +3576,7 @@ vuelve_al_mapa:		; (funcion 0x1C) de una sala cerrada al mapa: sin sprites ni ob
 	ld (ix+000h),001h		;a51f   ; +0x00 tipo
 	call 0403dh		;a523   ; la pantalla (0x403D), b2 funcion 0 y a la zona (0x403A)
 	ld a,040h		;a526
-	call 04046h		;a528   ; b2 funcion 0x00
+	call 04046h		;a528   ; b2 funcion 0x00: sprites_pantalla
 	jp 0403ah		;a52b   ; en_la_zona: la zona
 al_suelo:		; (funcion 0x0D) si debajo de Kelesis no hay suelo (patrones 0x80-0x83 de la VRAM), baja a la fila de 8 siguiente
 	ld ix,0d000h		;a52e   ; 0xD000 Kelesis (objeto 0)

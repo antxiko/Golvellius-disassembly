@@ -1,0 +1,1 @@
+0x805C  # SIN USO: nadie apunta a 0x805C en los 128 KB (barrido de call/jp/ld; las 0x8068/0x8078 de b2 y b6 son sus propias rutinas); un descompresor RLE a la VRAM (0x05 marca las repeticiones) que sobro

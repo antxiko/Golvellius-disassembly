@@ -10,111 +10,129 @@
 
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8000..0x8040  (64 bytes)
-DATA_8000:
-	defb 0b9h,080h,0c9h,080h,022h,080h,049h,08dh,0c9h,091h,0c9h,090h,049h,085h,049h,084h	; 8000  ....".I.....I.I.
-	defb 0c9h,099h,049h,09bh,0c9h,095h,049h,09dh,089h,09dh,049h,09eh,089h,09eh,0c9h,08dh	; 8010  ..I...I...I.....
-	defb 0a9h,09fh,049h,084h,0c9h,084h,049h,085h,0c9h,085h,049h,086h,0c9h,086h,049h,087h	; 8020  ..I...I...I...I.
-	defb 0c9h,087h,049h,088h,0c9h,088h,0c9h,089h,049h,08ah,0c9h,08ah,0c9h,08bh,049h,08ch	; 8030  ..I.....I.....I.
+; DATOS funciones: las 17 funciones del banco 2 (A = 0x40 + n): 0 los sprites
+;   de los enemigos de la pantalla (b2:80B9); las demas son graficos que se
+;   copian a la VRAM (b7) y la 0x10 las pantallas del mundo (b2:9FA9)
+;   0x8000..0x8022  (34 bytes)
+
+; ----------------------------------------------------------------------
+; ===== el banco 2: los sprites (enemigos, objetos, Kelesis) y las 144 pantallas del mundo =====
+; ----------------------------------------------------------------------
+DATA_funciones:
+	defw 080b9h,080c9h,08022h,08d49h,091c9h,090c9h,08549h,08449h	; 8000
+	defw 099c9h,09b49h,095c9h,09d49h,09d89h,09e49h,09e89h,08dc9h	; 8010
+	defw 09fa9h	; 8020
+
+; ----------------------------------------------------------------------
+; DATOS sprites_enemigo: los punteros a los juegos de sprites de cada clase de
+;   enemigo (b2:8078)
+;   0x8022..0x8040  (30 bytes)
+DATA_sprites_enemigo:
+	defw 08449h,084c9h,08549h,085c9h,08649h,086c9h,08749h,087c9h	; 8022
+	defw 08849h,088c9h,089c9h,08a49h,08ac9h,08bc9h,08c49h	; 8032
 
 ; ======================================================================
 ; CODIGO 0x8040..0x80c9  (137 bytes)
 ; ======================================================================
 
 
-L_8040:
-	push bc			;8040
+espejo_sprites:		; B sprites de 16x16 de DE a HL dados la vuelta de izquierda a derecha (como b4:80A0)
+	push bc			;8040   ; guarda la cuenta y los punteros
 	push hl			;8041
 	push de			;8042
 	push hl			;8043
 	push de			;8044
-	ld bc,00010h		;8045
-	add hl,bc			;8048
+	ld bc,00010h		;8045   ; la mitad derecha del original...
+	add hl,bc			;8048   ; la mitad derecha del original (+16)
 	exx			;8049
-	ld b,010h		;804a
-	call L_8068		;804c
+	ld b,010h		;804a   ; 16 bytes
+	call bytes_al_reves		;804c   ; ...a la izquierda del espejo
 	pop hl			;804f
-	ld bc,00010h		;8050
-	add hl,bc			;8053
+	ld bc,00010h		;8050   ; la izquierda del original a la derecha
+	add hl,bc			;8053   ; la mitad izquierda del espejo (+16)
 	pop de			;8054
 	ex de,hl			;8055
 	exx			;8056
-	ld b,010h		;8057
-	call L_8068		;8059
-	ld bc,00020h		;805c
+	ld b,010h		;8057   ; 16 bytes
+	call bytes_al_reves		;8059   ; bytes_al_reves: B bytes de DE' a HL' con los bits al reves
+	ld bc,00020h		;805c   ; el sprite siguiente (32 bytes)
 	pop hl			;805f
-	add hl,bc			;8060
+	add hl,bc			;8060   ; el sprite siguiente
 	ex de,hl			;8061
 	pop hl			;8062
 	add hl,bc			;8063
 	pop bc			;8064
-	djnz L_8040		;8065
+	djnz espejo_sprites		;8065
 	ret			;8067
-L_8068:
+bytes_al_reves:		; B bytes de DE' a HL' con los bits al reves
 	exx			;8068
 	ld a,(de)			;8069
 	ld b,008h		;806a
 L_806C:
-	rla			;806c
-	rr c		;806d
+	rla			;806c   ; los 8 bits uno a uno al reves
+	rr c		;806d   ; el bit al reves
 	djnz L_806C		;806f
 	ld (hl),c			;8071   ; al sprite: la Y
-	inc hl			;8072
+	inc hl			;8072   ; el siguiente
 	inc de			;8073
 	exx			;8074
-	djnz L_8068		;8075
+	djnz bytes_al_reves		;8075
 	ret			;8077
-L_8078:
-	push af			;8078
-	add a,a			;8079
+sprites_clase:		; los 8 sprites de la clase A & 0x7F (b2:8022) a la VRAM 0x1C00 (o 0x1E00 con el bit 7): los 0x100 bytes tal cual y otros 0x100 dados la vuelta (en 0xD800)
+	push af			;8078   ; guarda la clase (bit 7: el hueco)
+	add a,a			;8079   ; la clase * 2
 	ld e,a			;807a   ; DE = A
 	ld d,000h		;807b
-	ld hl,08022h		;807d
+	ld hl,08022h		;807d   ; la tabla de juegos de sprites
 	add hl,de			;8080
 	ld e,(hl)			;8081   ; DE = la palabra de (HL)
 	inc hl			;8082
 	ld d,(hl)			;8083
-	ld hl,0d800h		;8084
-	ld b,008h		;8087
+	ld hl,0d800h		;8084   ; los 8 sprites en espejo en 0xD800
+	ld b,008h		;8087   ; 8 sprites
 	push de			;8089
-	call L_8040		;808a
+	call espejo_sprites		;808a   ; espejo_sprites: B sprites de 16x16 de DE a HL dados la vuelta de izquierda a derecha
 	pop hl			;808d
-	ex (sp),hl			;808e
-	bit 7,h		;808f
+	ex (sp),hl			;808e   ; la clase otra vez
+	bit 7,h		;808f   ; bit 7: el segundo hueco (0x1E00)
 	jr z,L_8098		;8091
-	ld hl,01e00h		;8093
+	ld hl,01e00h		;8093   ; el segundo hueco: VRAM 0x1E00
 	jr L_809B		;8096
 L_8098:
-	ld hl,01c00h		;8098
+	ld hl,01c00h		;8098   ; el primero: VRAM 0x1C00
 L_809B:
 	pop de			;809b
 	push hl			;809c
 	ex de,hl			;809d
 	call 04010h		;809e   ; vdp_sin_irq: R1 = 0xC2
-	ld bc,00100h		;80a1
+	ld bc,00100h		;80a1   ; los originales
 	call 04013h		;80a4   ; a_vram: copia BC bytes de HL a la VRAM DE
-	pop hl			;80a7
-	ld de,00100h		;80a8
+	pop hl			;80a7   ; + 0x100: los del espejo
+	ld de,00100h		;80a8   ; los del espejo detras
 	add hl,de			;80ab
-	ld de,0d800h		;80ac
+	ld de,0d800h		;80ac   ; desde 0xD800
 	ex de,hl			;80af
-	ld bc,00100h		;80b0
+	ld bc,00100h		;80b0   ; BC = 0x100 bytes
 	call 04013h		;80b3   ; a_vram: copia BC bytes de HL a la VRAM DE
 	jp 04019h		;80b6   ; vdp_con_irq: R1 = 0xE2
-L_80B9:
-	ld hl,0e098h		;80b9
+sprites_pantalla:		; (funcion 0) los sprites de los dos enemigos de la pantalla (0xE098 en 0x1C00 y 0xE099 en 0x1E00)
+	ld hl,0e098h		;80b9   ; el enemigo 1 de la pantalla
 	ld a,(hl)			;80bc
 	push hl			;80bd
-	call L_8078		;80be
+	call sprites_clase		;80be   ; sprites_clase: los 8 sprites de la clase A & 0x7F
 	pop hl			;80c1
-	inc hl			;80c2
+	inc hl			;80c2   ; el enemigo 2...
 	ld a,(hl)			;80c3
-	or 080h		;80c4
-	jp L_8078		;80c6
+	or 080h		;80c4   ; ...al segundo hueco
+	jp sprites_clase		;80c6   ; sprites_clase: los 8 sprites de la clase A & 0x7F
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x80c9..0xc000  (16183 bytes)
-DATA_80C9:
+; DATOS graficos_b2: los graficos que piden b7 y b4 por 0x472A (funciones
+;   1-0x0F: sprites y patrones del marcador, Kelesis, objetos, enemigos) y las
+;   144 pantallas del mundo en RLE (funcion 0x10, b2:9FA9: un byte de largo y
+;   los datos de cada una, b7:4706)
+;   0x80c9..0xc000  (16183 bytes)
+DATA_graficos_b2:
 	defb 0ffh,0ffh,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 80c9  ................
 	defb 0ffh,0ffh,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 80d9  ................
 	defb 001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h,001h	; 80e9  ................

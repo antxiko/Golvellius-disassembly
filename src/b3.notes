@@ -1,7 +1,94 @@
+B 0x8000 ===== el banco 3: los patrones y colores del mapa y del marcador, las casas y los jefes =====
+D 0x8000 0x8010 funciones  las 8 funciones del banco 3 (A = 0x60 + n): 0 el fondo del mapa (b3:8010), 1 las casas (datos b3:91B2), 2 el fondo en dos tercios (b3:8135), 3 sin uso (0x0000), 4 los jefes (datos b3:9932), 5 los graficos de mas del jefe (b3:8098), 6 los patrones (datos b3:81B2), 7 sus colores (datos b3:89B2)
+F 0x8000 w8
+L 0x8010 fondo_mapa  (funcion 0) los patrones del mapa y del marcador (b3:81B2, 0x800) al tercio 0 y sus colores (b3:89B2) a 0x2000; los copia de la VRAM a los tercios 1 y 2; sin sprites
+C 0x8010 los patrones al tercio 0
+C 0x801C los colores al tercio 0
+C 0x8028 los patrones del tercio 0 a los tercios 1 y 2 (copia en la VRAM)
+C 0x8034 y los colores
+C 0x8040 los 0x20 sprites: Y a 0
+L 0x804C copia_vram  copia BC bytes de la VRAM HL a la VRAM DE, de uno en uno (RDVRM / WRTVRM)
+L 0x8098 graficos_jefe  (funcion 5) los graficos de mas del jefe 0xE06B (tabla b3:B4E2): 0x80 bytes de patrones y colores en los tres tercios (desde el patron 0x20) y 0x30 mas (desde el 0x3A)
+C 0x8098 la tabla de los jefes
+C 0x80A7 los patrones 0x20-0x2F en los tres tercios
+C 0x80C8 + 0x580: sus colores
+C 0x80ED - 0x500: los patrones 0x3A-0x3F
+L 0x8135 fondo_dos  (funcion 2) la pantalla a espacios y la mitad de los patrones y colores del mapa (0x400) a los tres tercios
+D 0x81B2 0x89B2 patrones_mapa  los 256 patrones del mapa y del marcador (letras, cifras, iconos, casillas)
+F 0x81B2 8
+D 0x89B2 0x91B2 colores_mapa  sus colores (8 bytes por patron)
+F 0x89B2 8
+D 0x91B2 0x9932 casas  los graficos de las casas por clase de sala (b7:50A3): punteros a patrones y colores
+D 0x9932 0xB4E2 jefes  los graficos de los 8 jefes (b7:482F): 4 bytes por jefe (colores, patrones) y sus 0x468 bytes
+D 0xB4E2 0xC000 jefes_mas  los graficos de mas de cada jefe (b3:8098) y el relleno del final
+L 0x805C rle_vram  SIN USO: un descompresor a la VRAM (DE): bytes tal cual; 0x05 cambia de modo: entonces pares (valor, cuenta); otro 0x05 vuelve; 0x05 0x05 acaba. Nadie lo llama
+C 0x805C 0xE008 = 0: el modo
+C 0x8064 C = el modo
+C 0x8068 modo 0: un byte tal cual...
+C 0x806B ...0x05 cambia de modo
+C 0x8073 modo 1: valor...
+C 0x8076 ...0x05 cambia de modo...
+C 0x807A ...si no, B = cuantas veces
+C 0x807F el valor B veces
+C 0x8082 el modo al reves
+C 0x8087 0x05 otra vez: se acaba
+L 0x808C escribe_vram  el byte A en la VRAM DE y DE + 1
+C 0x8013 DE = VRAM 0x0000: patrones, tercio 0 (patron 0x00)
+C 0x8016 BC = 0x800 bytes
+C 0x801F DE = VRAM 0x2000: colores, tercio 0 (patron 0x00)
+C 0x8022 BC = 0x800 bytes
+C 0x802B DE = VRAM 0x0800: patrones, tercio 1 (patron 0x00)
+C 0x802E BC = 0x1000 bytes
+C 0x8037 DE = VRAM 0x2800: colores, tercio 1 (patron 0x00)
+C 0x803A BC = 0x1000 bytes
+C 0x8043 BC = 0x80 bytes
+C 0x80A8 DE = VRAM 0x0100: patrones, tercio 0 (patron 0x20)
+C 0x80AB BC = 0x80 bytes
+C 0x80B3 DE = VRAM 0x0900: patrones, tercio 1 (patron 0x20)
+C 0x80B6 BC = 0x80 bytes
+C 0x80BE DE = VRAM 0x1100: patrones, tercio 2 (patron 0x20)
+C 0x80C1 BC = 0x80 bytes
+C 0x80CD DE = VRAM 0x2100: colores, tercio 0 (patron 0x20)
+C 0x80D0 BC = 0x80 bytes
+C 0x80D8 DE = VRAM 0x2900: colores, tercio 1 (patron 0x20)
+C 0x80DB BC = 0x80 bytes
+C 0x80E3 DE = VRAM 0x3100: colores, tercio 2 (patron 0x20)
+C 0x80E6 BC = 0x80 bytes
+C 0x80F2 DE = VRAM 0x01D0: patrones, tercio 0 (patron 0x3A)
+C 0x80F5 BC = 0x30 bytes
+C 0x80FD DE = VRAM 0x09D0: patrones, tercio 1 (patron 0x3A)
+C 0x8100 BC = 0x30 bytes
+C 0x8108 DE = VRAM 0x11D0: patrones, tercio 2 (patron 0x3A)
+C 0x810B BC = 0x30 bytes
+C 0x8112 DE = VRAM 0x0580: patrones, tercio 0 (patron 0xB0)
+C 0x8117 DE = VRAM 0x21D0: colores, tercio 0 (patron 0x3A)
+C 0x811A BC = 0x30 bytes
+C 0x8122 DE = VRAM 0x29D0: colores, tercio 1 (patron 0x3A)
+C 0x8125 BC = 0x30 bytes
+C 0x812C DE = VRAM 0x31D0: colores, tercio 2 (patron 0x3A)
+C 0x812F BC = 0x30 bytes
+C 0x8138 HL = VRAM 0x3800: tabla de nombres (fila 0, columna 0)
+C 0x813D BC = 0x300 bytes
+C 0x814C DE = VRAM 0x0000: patrones, tercio 0 (patron 0x00)
+C 0x814F BC = 0x400 bytes
+C 0x815E DE = VRAM 0x0800: patrones, tercio 1 (patron 0x00)
+C 0x8161 BC = 0x400 bytes
+C 0x8170 DE = VRAM 0x1000: patrones, tercio 2 (patron 0x00)
+C 0x8173 BC = 0x400 bytes
+C 0x8182 DE = VRAM 0x2000: colores, tercio 0 (patron 0x00)
+C 0x8185 BC = 0x400 bytes
+C 0x8194 DE = VRAM 0x2800: colores, tercio 1 (patron 0x00)
+C 0x8197 BC = 0x400 bytes
+C 0x81A6 DE = VRAM 0x3000: colores, tercio 2 (patron 0x00)
+C 0x81A9 BC = 0x400 bytes
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
 C 0x8019 a_vram: copia BC bytes de HL a la VRAM DE
 C 0x8025 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x8031 copia_vram: copia BC bytes de la VRAM HL a la VRAM DE, de uno en uno
+C 0x803d copia_vram: copia BC bytes de la VRAM HL a la VRAM DE, de uno en uno
 C 0x8057 BC = 0?
+C 0x806e escribe_vram: el byte A en la VRAM DE y DE + 1
+C 0x807b escribe_vram: el byte A en la VRAM DE y DE + 1
 C 0x809b 0xE06B jefe de la sala (b7:4834)
 C 0x809f DE = A
 C 0x80a3 HL = la palabra de (HL)

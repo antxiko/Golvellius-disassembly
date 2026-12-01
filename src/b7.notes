@@ -894,7 +894,7 @@ C 0x416b 0xE050 dinero (b7:503E)
 C 0x416e pinta_power: la barra POWER
 C 0x4171 pinta_find: el dinero
 C 0x4177 limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
-C 0x417c b3 funcion 0x00
+C 0x417c b3 funcion 0x00: fondo_mapa
 C 0x4182 pon_marcador: los patrones del marcador
 C 0x4191 +0x01 Y
 C 0x4195 +0x02 X
@@ -943,7 +943,7 @@ C 0x42ab game_over: silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos 
 C 0x42be 0xE002 cuadros de la interrupcion (b7:525D)
 C 0x42c2 vdp_sin_irq: R1 = 0xC2
 C 0x42c7 b1 funcion 0x00: calla_todo
-C 0x42e0 b3 funcion 0x00
+C 0x42e0 b3 funcion 0x00: fondo_mapa
 C 0x42e3 vdp_sin_irq: R1 = 0xC2
 C 0x42e8 b2 funcion 0x01 (HL = su puntero)
 C 0x42f1 a_vram: copia BC bytes de HL a la VRAM DE
@@ -1074,7 +1074,7 @@ C 0x4890 b2 funcion 0x0E (HL = su puntero)
 C 0x4899 a_vram: copia BC bytes de HL a la VRAM DE
 C 0x489e b2 funcion 0x0D (HL = su puntero)
 C 0x48a7 a_vram: copia BC bytes de HL a la VRAM DE
-C 0x48ac b3 funcion 0x05
+C 0x48ac b3 funcion 0x05: graficos_jefe
 C 0x48b2 el puerto de escritura del VDP (0x98)
 C 0x48b5 en C
 C 0x48e3 espera para el VDP
@@ -1145,7 +1145,7 @@ C 0x4b43 0xE049 enemigos vencidos (b7:5C25)
 C 0x4b5d 0xE00B bytes de sprites a volcar (b7:527E)
 C 0x4b60 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0x4b65 b4 funcion 0x0E: datos_pantalla
-C 0x4b6a b2 funcion 0x00
+C 0x4b6a b2 funcion 0x00: sprites_pantalla
 C 0x4b70 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0x4b7c b4 funcion 0x03
 C 0x4b7f cambia_sprites: 0xE009-0xE00A <-> 0xE00B-0xE00C

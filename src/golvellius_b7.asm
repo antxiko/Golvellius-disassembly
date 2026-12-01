@@ -229,7 +229,7 @@ L_4174:
 	call pantalla_off		;4174   ; pantalla apagada
 	call limpia_24x24		;4177   ; limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
 	ld a,060h		;417a   ; b3 funcion 0
-	call salta		;417c   ; b3 funcion 0x00
+	call salta		;417c   ; b3 funcion 0x00: fondo_mapa
 	call borra_objetos		;417f   ; los objetos a cero
 	call pon_marcador		;4182   ; pon_marcador: los patrones del marcador
 	ld a,001h		;4185   ; 0xE0A1 = 1
@@ -414,7 +414,7 @@ L_42D4:
 	inc hl			;42db
 	djnz L_42D4		;42dc
 	ld a,060h		;42de   ; b3 funcion 0 y vuelve
-	jp salta		;42e0   ; b3 funcion 0x00
+	jp salta		;42e0   ; b3 funcion 0x00: fondo_mapa
 pon_marcador:		; los patrones del marcador (b2 0x80C9) a la VRAM 0x1860
 	call vdp_sin_irq		;42e3   ; vdp_sin_irq: R1 = 0xC2
 	ld a,041h		;42e6   ; b2 funcion 1 (0x41) por 0x472A: HL = los graficos
@@ -1196,7 +1196,7 @@ L_4827:
 	ld bc,00020h		;48a4
 	call a_vram		;48a7   ; a_vram: copia BC bytes de HL a la VRAM DE
 	ld a,065h		;48aa   ; b3 funcion 5 (0x65)
-	call salta		;48ac   ; b3 funcion 0x05
+	call salta		;48ac   ; b3 funcion 0x05: graficos_jefe
 	ld hl,03802h		;48af   ; el fondo del jefe: 24 filas de 20 casillas desde la columna 2 (0x3802)
 	ld a,(00007h)		;48b2   ; el puerto de escritura del VDP (0x98)
 	ld c,a			;48b5   ; en C
@@ -1580,7 +1580,7 @@ cambia_pantalla:		; el paso de una pantalla a la de al lado: lee la de ahora, pr
 	ld a,08eh		;4b63   ; b4 funcion 0x0E y b2 funcion 0
 	call salta		;4b65   ; b4 funcion 0x0E: datos_pantalla
 	ld a,040h		;4b68
-	call salta		;4b6a   ; b2 funcion 0x00
+	call salta		;4b6a   ; b2 funcion 0x00: sprites_pantalla
 L_4B6D:
 	call vdp_con_irq		;4b6d   ; cada paso: un cuadro
 	call espera_cuadro		;4b70   ; espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0

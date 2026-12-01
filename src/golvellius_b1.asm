@@ -1847,11 +1847,11 @@ pide_contrasena:		; (funcion 7) la pantalla INPUT PASSWORD: un cursor por el tec
 	call 04046h		;b09e   ; b1 funcion 0x02: calla
 	call 04055h		;b0a1   ; pantalla_off: R1 = 0x80
 	ld a,060h		;b0a4
-	call 04046h		;b0a6   ; b3 funcion 0x00
+	call 04046h		;b0a6   ; b3 funcion 0x00: fondo_mapa
 	call 0408bh		;b0a9   ; pinta_marco: el marco del marcador
 	call 04010h		;b0ac   ; vdp_sin_irq: R1 = 0xC2
 	ld a,0c2h		;b0af
-	call 04046h		;b0b1   ; b6 funcion 0x02
+	call 04046h		;b0b1   ; b6 funcion 0x02: fuente_3
 	call 04019h		;b0b4   ; vdp_con_irq: R1 = 0xE2
 	ld hl,0b23dh		;b0b7
 	call 04022h		;b0ba   ; pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL

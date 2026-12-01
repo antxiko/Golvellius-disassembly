@@ -1,8 +1,52 @@
+B 0x8000 ===== el banco 2: los sprites (enemigos, objetos, Kelesis) y las 144 pantallas del mundo =====
+D 0x8000 0x8022 funciones  las 17 funciones del banco 2 (A = 0x40 + n): 0 los sprites de los enemigos de la pantalla (b2:80B9); las demas son graficos que se copian a la VRAM (b7) y la 0x10 las pantallas del mundo (b2:9FA9)
+F 0x8000 w8
+D 0x8022 0x8040 sprites_enemigo  los punteros a los juegos de sprites de cada clase de enemigo (b2:8078)
+F 0x8022 w8
+L 0x8040 espejo_sprites  B sprites de 16x16 de DE a HL dados la vuelta de izquierda a derecha (como b4:80A0)
+C 0x8045 la mitad derecha del original...
+C 0x804C ...a la izquierda del espejo
+C 0x8050 la izquierda del original a la derecha
+C 0x805C el sprite siguiente (32 bytes)
+L 0x8068 bytes_al_reves  B bytes de DE' a HL' con los bits al reves
+C 0x806C los 8 bits uno a uno al reves
+L 0x8078 sprites_clase  los 8 sprites de la clase A & 0x7F (b2:8022) a la VRAM 0x1C00 (o 0x1E00 con el bit 7): los 0x100 bytes tal cual y otros 0x100 dados la vuelta (en 0xD800)
+C 0x8079 la clase * 2
+C 0x8084 los 8 sprites en espejo en 0xD800
+C 0x808F bit 7: el segundo hueco (0x1E00)
+C 0x80A1 los originales
+C 0x80A8 los del espejo detras
+L 0x80B9 sprites_pantalla  (funcion 0) los sprites de los dos enemigos de la pantalla (0xE098 en 0x1C00 y 0xE099 en 0x1E00)
+D 0x80C9 0xC000 graficos_b2  los graficos que piden b7 y b4 por 0x472A (funciones 1-0x0F: sprites y patrones del marcador, Kelesis, objetos, enemigos) y las 144 pantallas del mundo en RLE (funcion 0x10, b2:9FA9: un byte de largo y los datos de cada una, b7:4706)
+C 0x8093 el segundo hueco: VRAM 0x1E00
+C 0x8098 el primero: VRAM 0x1C00
+C 0x80B0 BC = 0x100 bytes
+C 0x8040 guarda la cuenta y los punteros
+C 0x8048 la mitad derecha del original (+16)
+C 0x804A 16 bytes
+C 0x8053 la mitad izquierda del espejo (+16)
+C 0x8057 16 bytes
+C 0x8060 el sprite siguiente
+C 0x8078 guarda la clase (bit 7: el hueco)
+C 0x807D la tabla de juegos de sprites
+C 0x8087 8 sprites
+C 0x808E la clase otra vez
+C 0x80A7 + 0x100: los del espejo
+C 0x80AC desde 0xD800
+C 0x80B9 el enemigo 1 de la pantalla
+C 0x80C2 el enemigo 2...
+C 0x80C4 ...al segundo hueco
+C 0x806D el bit al reves
+C 0x8072 el siguiente
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x8059 bytes_al_reves: B bytes de DE' a HL' con los bits al reves
 C 0x8071 al sprite: la Y
 C 0x807a DE = A
 C 0x8081 DE = la palabra de (HL)
+C 0x808a espejo_sprites: B sprites de 16x16 de DE a HL dados la vuelta de izquierda a derecha
 C 0x809e vdp_sin_irq: R1 = 0xC2
 C 0x80a4 a_vram: copia BC bytes de HL a la VRAM DE
 C 0x80b3 a_vram: copia BC bytes de HL a la VRAM DE
 C 0x80b6 vdp_con_irq: R1 = 0xE2
+C 0x80be sprites_clase: los 8 sprites de la clase A & 0x7F
+C 0x80c6 sprites_clase: los 8 sprites de la clase A & 0x7F
