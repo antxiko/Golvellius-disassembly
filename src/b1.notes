@@ -1,158 +1,658 @@
+B 0x8000 ===== el banco 1: el motor de sonido (66 sonidos, 6 canales sobre las 3 voces del PSG) y la contrasena =====
+D 0x8000 0x8016 funciones  las 11 funciones del banco 1 (A = 0x20 + n)
+F 0x8000 w11
+L 0x8016 sonido_40  (funcion 9) pide el sonido 0x40
+L 0x801B cuadro_sonido  (funcion 1, cada cuadro desde la interrupcion) los canales que suenan: si 0xE342 bit 0, el sonido de pausa (b1:8844) en el canal 6; avanza cada canal (ordenes, notas, envolvente, vibrato, portamento, barrido) y escribe los registros 0-10 del PSG de su copia en 0xE343
+C 0x801B 0xE342: bit 0 pedir la pausa, 1 en pausa, 2 la pausa suena
+C 0x8029 el sonido de la pausa (b1:8844), con las interrupciones cerradas...
+C 0x8030 ...y abiertas otra vez: este `ei` es el que deja entrar la interrupcion siguiente (b7:5258 sale sin el)
+C 0x8036 la pausa ya ha acabado (canal 6 parado)?
+C 0x803E en pausa: nada mas
+C 0x8041 el mezclador y los volumenes a cero en la copia
+C 0x8044 en pausa: solo el canal 6 (0xE40E)
+C 0x8051 si no, los 5 canales de 0xE350
+C 0x8057 canal parado (+0 = 0): el siguiente
+C 0x8062 con tempo fraccionario (+9 bit 0): +0x13 += +0x12 y solo con acarreo avanza
+C 0x8072 el tempo: cada +5 cuadros
+C 0x807D un paso mas de la nota; acabada, la orden siguiente (b1:8122)
+C 0x8089 la envolvente (b1:8388)
+C 0x808D portamento (+0 bit 2)
+C 0x8093 el vibrato (b1:83DB)
+C 0x8097 el ruido (+0 bit 1)
+C 0x809E el barrido (+9 bit 7)
+C 0x80A4 a la copia de los registros (b1:84B7)
+C 0x80A7 +9 bit 5: el barrido de volumen
+C 0x80D8 el canal siguiente (0x26 bytes)
+C 0x80E1 los 11 registros del PSG desde la copia de 0xE343
+L 0x80F1 barrido  el periodo (+0x16) sube o baja en periodo >> (+0x1B); hasta 0x1000 o hasta 0
+L 0x8122 ordenes  lee del canal: menos de 0x80 una nota (b1:82C3), 0xB0 o mas un silencio (b1:82BE), 0x80-0xAF una orden de la tabla b1:8142
+C 0x8130 0xB0-0xFF: silencio
+C 0x8135 0x80-0xAF: la orden (b1:85A3 lee la tabla b1:8142); vuelve a b1:8129
+D 0x8142 0x817C ordenes_sonido  las ordenes 0x80-0x9C: 0x80 salta (b1:817C, la vuelta), 0x81 repite (8183), 0x82 acaba (8193), 0x83 vibrato (819C), 0x84 portamento (81A4), 0x85 espera al cuadro siguiente (8197), 0x86 avisa y acaba (818D), 0x87 volumen (8201), 0x88 envolvente (81A0), 0x89 transporte (81BC), 0x8A volumen + (81ED), 0x8B pide otro sonido (8538), 0x8C nada (8181), 0x8D escribe en la ficha (81C7), 0x8E-0x8F ruido (81D6, 81DD), 0x90 banderas (81E9), 0x91 aviso (8205), 0x92 tabla (820B), 0x93 barrido de volumen (821E), 0x94 barrido (8244), 0x95 salta si (8260), 0x96 tempo fraccionario (8269), 0x97 percusion (827B), 0x98-0x99 bit 4 (8291), 0x9A-0x9C copia (829B)
+F 0x8142 w8
+L 0x817C orden_salta  orden 0x80: salta a la palabra que sigue (la vuelta de la musica)
+L 0x8181 orden_nada  deja DE en la orden
+L 0x8183 orden_repite  orden 0x81: un contador de la ficha (byte que sigue); mientras no llegue a 0, salta
+L 0x818D orden_acaba_aviso  apunta el numero del sonido (+0x1C) en 0xE340 y acaba
+L 0x8193 orden_acaba  orden 0x82: el canal se para (+0 = 0)
+L 0x819C orden_vibrato  orden 0x83: +3 (el vibrato) = A
+L 0x81A0 orden_envolvente  orden 0x88: +2 (la envolvente) = A
+L 0x81A4 orden_portamento  orden 0x84: la velocidad (+0x1F) y +0 bit 2; 0 lo quita
+L 0x81BC orden_transporte  orden 0x89: +4 (transporte) += A; 0 lo pone a 0
+L 0x81C7 orden_ficha  escribe en la ficha el byte que sigue
+L 0x81CE dir_ficha  HL = IX + A
+L 0x81D6 orden_ruido  +0x1D = A
+L 0x81DD orden_ruido_suma  +0x1E += A (en 32)
+L 0x81E9 orden_banderas  +0 = A
+L 0x81ED orden_volumen_suma  orden 0x8A: +1 (volumen) += A, entre 0 y 15
+L 0x8205 orden_aviso  0xE340 |= A
+L 0x820B orden_tabla  +4 += la entrada (+0x10) - 1 de la tabla que sigue
+L 0x821E orden_barrido_vol  +0x1A, +0x18 y los bits 4-5 de +9
+L 0x8244 orden_barrido  +0x1B y los bits 6-7 de +9
+L 0x8260 orden_salta_si  salta si +9 bit 1
+L 0x8269 orden_tempo  el tempo fraccionario (+0x12) y +9 bit 0
+L 0x827B orden_percusion  la tabla de percusion (+0x22, +0x23) y +9 bit 3
+L 0x8291 orden_cambia_bit4  +0 bit 4 al reves
+L 0x829B orden_copia  copia unos valores del canal 0 al 1
+L 0x82BE silencio  la nota de antes (+0x0C) sin periodo
+L 0x82C3 nota  la nota (+0x0C): su periodo (b1:8375); con portamento, el destino; la duracion: E0 + byte, E1-FF de la tabla b1:86D2, o la de siempre (+0x0E)
+C 0x82F5 la duracion: 0xE0 + byte, 0xE1-0xFF tabla, menor la de siempre
+C 0x8314 la duracion y el puntero
+C 0x833C con percusion (+9 bit 3): el siguiente de la tabla (0 = salta)
+L 0x8375 periodo  BC = el periodo de la nota A + transporte (+4) en la tabla b1:85AD; 0 = silencio
+L 0x8388 envolvente  el volumen del paso (+0x20) de la envolvente +2 (tabla b1:873B) + el volumen del canal - 15
+L 0x83B4 paso_tabla  A = el paso D de la tabla BC: 0x80 se queda, 0x81 n vuelve n pasos, 0x82 al principio
+L 0x83DB vibrato  el paso (+0x21) del vibrato +3 (tabla b1:86EE) suma o resta al periodo
+L 0x842C portamento  el periodo va hacia el destino (+0x14, +0x15) en +0x1F
+L 0x848C ruido  el periodo del ruido: suma +0x1D o sigue al del tono
+L 0x84A7 limpia_copia  el mezclador (0xB8) y los volumenes a cero
+L 0x84B7 a_registros  el canal a su voz del PSG (+6): mezclador (b1:8515 / 8512), volumen y periodo en la copia
+D 0x8512 0x8518 mezclador  las mascaras del mezclador por voz
+L 0x8518 calla_todo  (funcion 0) 0xE342 = 0 y calla
+L 0x851C calla  (funcion 2) los 6 canales parados y el mezclador a 0xBF
+L 0x8538 pide_sonido  (funcion 3) el sonido A con las interrupciones cerradas
+L 0x8548 pide  la cabecera del sonido A (tabla b1:8854): cuantos canales y, por cada uno, su numero y 9 bytes; si el canal tiene un sonido con +0 bit 6 (prioridad), no se pisa
+L 0x8555 pide_hl  la cabecera de HL (0: es codigo, salta a HL)
+L 0x85A3 tabla_hl  HL = la palabra A*2 de la tabla BC
+D 0x85AD 0x86D2 periodos  los periodos del PSG de cada nota (palabras)
+F 0x85AD w12
+L 0x869D pausa_sonido  (funcion 5) 0xE342 bit 0 (sonido de pausa) y bit 1
+L 0x86A3 sigue_sonido  (funcion 4) 0xE342 bit 1 a 0
+D 0x86D2 0x86EE duraciones  las duraciones de 0xE1-0xFF
+D 0x86EE 0x873B vibratos  las tablas de vibrato (palabras) y sus pasos
+D 0x873B 0x8844 envolventes  las tablas de envolvente
+D 0x8844 0x8854 cabecera_pausa  el sonido de la pausa
+D 0x8854 0x88D8 sonidos  las cabeceras de los 66 sonidos (0x00-0x41)
+F 0x8854 w8
+D 0x88D8 0xAF14 partituras  las partituras de los canales de los 66 sonidos (ordenes 0x80-0x9C, notas, duraciones)
+L 0x8197 orden_espera  orden 0x85: deja el canal hasta el cuadro siguiente
+L 0x8201 orden_volumen  orden 0x87: +1 (volumen) = A
+C 0x80FC periodo >> (+0x1B) veces
+C 0x8105 +9 bit 6: baja; si no, sube
+C 0x810A sube: hasta 0x1000
+C 0x8113 baja: hasta 0
+C 0x829B el canal 1 copia del 0 los bits 4-5 de +9...
+C 0x82AA ...la voz del PSG...
+C 0x82B0 ...y el periodo del ruido
+C 0x830A 0xE1-0xFF: la duracion de la tabla b1:86D2
+C 0x8375 0: silencio (periodo 0)
+C 0x837A la nota + el transporte
+C 0x837E por 2: palabras
+C 0x8380 la tabla de periodos
+C 0x8384 BC = el periodo
+C 0x83B4 HL = la tabla + el paso
+C 0x83B9 menos de 0x80: el valor
+C 0x83BC 0x80: se queda en el paso de antes
+C 0x83C5 0x81 n: vuelve n pasos atras
+C 0x83D4 0x82: vuelve al principio
+C 0x8457 ya ha llegado (o pasado) al destino?
+C 0x847A el paso: la diferencia >> (velocidad & 0x7F)
+C 0x84A7 el mezclador: sin tono ni ruido en las 3 voces
+C 0x84AC los tres volumenes a 0
+C 0x84DA C = la voz
+C 0x84DB +0 bit 1: con ruido
+C 0x84E1 sin ruido: el bit de ruido de la voz a 1 en el mezclador
+C 0x84EF con ruido: el periodo del ruido (registro 6) y su bit a 0
+C 0x8500 el volumen de la voz (registros 8-10)
+C 0x8508 el periodo de la voz (registros 0-5)
+C 0x8538 guarda los registros
+C 0x853D sin interrupciones mientras se cambian los canales
+C 0x8541 abiertas otra vez
+L 0x86A7 sonido_40_b  pide el sonido 0x40 con las interrupciones cerradas: para los canales 0-2 y lo pide
+B 0xAF14 ===== la contrasena: 20 letras de 5 bits (alfabeto de b1:B063) con todo lo que se lleva y dos sumas de control =====
+L 0xAF14 hace_contrasena  (funcion 6) la contrasena de la partida en 0xE023-0xE036: bolsas, vida, espada, escudo, armadura, objetos, cristales, dinero, jefes, objetos 0x0C y 4 bits al azar; dos sumas; todo cifrado y en pantalla
+C 0xAF14 los 20 bytes a 0
+C 0xAF21 desde 0xE025 (las 2 primeras letras son la suma)
+C 0xAF26 las bolsas: 8 + 6 bits
+C 0xAF36 los aumentos de vida: 8 + 5 bits
+C 0xAF46 la espada: 0, 1 (fuerza 2) o 2 (fuerza 6), 2 bits
+C 0xAF5F el escudo, 2 bits
+C 0xAF67 la armadura, 2 bits
+C 0xAF6F los objetos, 3 bits
+C 0xAF77 los cristales, 7 bits
+C 0xAF7F el dinero: 6 + 8 bits
+C 0xAF8F los jefes vencidos, 7 bits (el 7, GOLVELLIUS, no se guarda)
+C 0xAF97 los objetos 0x0C, 2 bits
+C 0xAF9F 4 bits al azar (R): la misma partida da contrasenas distintas
+C 0xAFA6 la suma de las 14 letras de datos...
+C 0xAFBD ...a las letras 0x10-0x11...
+C 0xAFCB ...y a las 0-1
+L 0xAFE5 cifra  cada letra de 2 en adelante XOR la anterior, empezando por (letra 0 + letra 1) & 0x1F
+C 0xAFEA la suma de las 18 primeras a las letras 0x12-0x13
+C 0xB00E cada letra + su posicion (20, 19...) & 0x1F
+C 0xB01B las 20 letras en dos filas de 10 (0x39C7) por el alfabeto
+L 0xB034 una_letra  la letra (0-31) por el alfabeto b1:B063
+D 0xB04B 0xB063 palabras_contrasena  lo que queda delante del alfabeto
+D 0xB063 0xB083 alfabeto  las 32 letras de la contrasena: PBZFNA3C4TGRDOWM2SJI8KLV7Q5UYH6E
+L 0xB083 letra_valor  A = el valor (0-31) de la letra de (DE) en el alfabeto; 0xFF si no esta
+L 0xB09C pide_contrasena  (funcion 7) la pantalla INPUT PASSWORD: un cursor por el teclado de letras de la pantalla (direcciones) o el teclado del ordenador; ',' borra, '-' salta, '.' acaba; con 20 letras se comprueba (b1:B336)
+C 0xB0BD sonido 0x10: la musica de la contrasena
+C 0xB0C2 el cursor en la letra (0, 0) del teclado de pantalla
+C 0xB0C8 las 20 letras escritas (0xE080) a 0
+L 0xB0D5 contrasena_otra  empieza a escribir: posicion 0x3A48, 20 letras
+L 0xB0E8 cada_letra  cada letra: el cursor, la letra que hay debajo parpadea; con la direccion se mueve (b1:B4C2); con el disparo o una tecla se escribe
+C 0xB0F6 el cursor (patron 0x1A) bajo la letra
+C 0xB0FB la letra elegida del teclado de pantalla parpadea (cambia su color)
+C 0xB119 una direccion: mueve el cursor
+C 0xB120 disparo?
+C 0xB12B no: una tecla del teclado del ordenador?
+C 0xB131 tecla: sonido 0x21 y se escribe
+C 0xB14A ',' borra la anterior
+C 0xB14F '-' deja el hueco
+C 0xB154 '.' acaba
+C 0xB15C el disparo: la letra del teclado de pantalla
+L 0xB18C escribe_letra  la letra en la pantalla y en 0xE080
+L 0xB1A6 salta_letra  '-': deja el hueco y sigue
+L 0xB1AD siguiente  la posicion siguiente (de 0x3A51 salta a la segunda fila, 0x3A88); con 20, a comprobar
+L 0xB1C5 borra  ',': la anterior (de 0x3A88 vuelve a 0x3A51)
+L 0xB1E6 mueve_cursor  la direccion (1, 3, 5, 7) por la tabla b1:B1F6
+D 0xB1F6 0xB1FE dir_cursor  izquierda (b1:B1FE), abajo (B229), arriba (B21B), derecha (B20C)
+F 0xB1F6 w4
+L 0xB1FE cursor_izq  columna - 1 (de 0 a 8)
+L 0xB20C cursor_der  columna + 1 (de 8 a 0)
+L 0xB21B cursor_arriba  fila - 1 (de 0 a 3)
+L 0xB229 cursor_abajo  fila + 1 (de 3 a 0)
+D 0xB23D 0xB2F5 txt_contrasena  INPUT PASSWORD, el teclado de pantalla (A-Z, 2-8 , - .), las rayas y "パスワードが ちがいます。" (la contrasena no es correcta)
+L 0xB2F5 letra_cursor  A = la letra del teclado de pantalla en la fila (0xE018) y columna (0xE017): b1:B2BA + fila * 9 + columna
+L 0xB309 color_letra  el color de la letra del cursor: las cifras 0xF0, las letras 0xA0
+L 0xB336 comprueba  las 20 letras: cada una por el alfabeto, menos su posicion, descifradas; las dos sumas tienen que dar; si dan, se cargan bolsas, vida, espada, escudo, armadura, objetos, cristales, dinero, jefes y objetos 0x0C, y se espera al disparo para jugar (0xE03C = 1)
+C 0xB337 lo escrito a 0xE023
+C 0xB348 cada letra a su valor (0-31); una que no esta: mal
+C 0xB357 menos su posicion
+C 0xB364 la suma de las 18 primeras...
+C 0xB38C ...tiene que ser la de las letras 0x12-0x13
+C 0xB39A descifra: cada una XOR la anterior...
+C 0xB3B1 las letras 0x10-0x11 tienen que ser las 0-1
+C 0xB3C0 la suma de los datos tiene que ser la de las letras 0-1
+C 0xB3F6 bien: a sacar los datos
+C 0xB41B la espada: 2 bits
+C 0xB46D espera el disparo (soltado antes)
+C 0xB494 0xE03C = 1: continuar
+D 0xB49C 0xB49F fuerza_espada  la fuerza por el valor de la contrasena: 0, 2, 6
+L 0xB49F mal  "パスワードが ちがいます。" 0x80 cuadros y otra vez
+L 0xB4C2 direccion_cursor  (funcion 8) A = la direccion pulsada (1, 3, 5, 7; 0 nada), con repeticion: la primera vez enseguida, luego cada 4 cuadros tras 0x18
+L 0xB4DB repite  la tecla sigue: la repeticion
+L 0xB4E8 mete_bits  mete los B bits altos de A en las letras de 5 bits (HL, C = los bits que van en la letra)
+L 0xB51E saca_bits  A = B bits de las letras de 5 bits (HL, C)
+L 0xB549 tecla  (funcion 0x0A) A = la tecla pulsada del teclado (tabla b1:B581, filas 0-8); acarreo si ninguna o la misma de antes (0xE0A9)
+C 0xB54B las filas 0-8
+C 0xB554 el bit a 0: pulsada
+C 0xB55C ninguna: 0xE0A9 = 0, acarreo
+C 0xB563 la posicion: fila * 8 + bit
+C 0xB56F la letra de la tabla
+C 0xB574 0x20: no vale
+C 0xB578 la misma que antes: acarreo (hay que soltarla)
+D 0xB581 0xB5C9 teclado  las teclas de las filas 0-8 del teclado (8 por fila, al reves): ',' '-' '.', A-Z, 0-9
+F 0xB581 8
+C 0xB3CA la suma de las letras de datos
+C 0xB3D3 las letras 0-1: los 10 bits altos de la suma (en dos de 5)
+C 0xB3E8 tienen que ser las de la contrasena
+C 0xB3F9 desde el bit 0 de la letra 2
+C 0xB3FB las bolsas: 8 bits...
+C 0xB403 ...y 6
+C 0xB40B los aumentos de vida: 8...
+C 0xB413 ...y 5
+C 0xB424 su fuerza (b1:B49C)
+C 0xB42D el escudo: 2 bits
+C 0xB435 la armadura: 2 bits
+C 0xB43D los objetos: 3 bits
+C 0xB445 los cristales: 7 bits
+C 0xB44D el dinero: 6 bits altos...
+C 0xB455 ...y 8 bajos
+C 0xB45D los jefes vencidos: 7 bits
+C 0xB465 los objetos 0x0C: 2 bits
+C 0xB36E la suma de las 18 primeras
+C 0xB377 sus 10 bits altos, en dos letras de 5
+C 0xB38F tienen que ser las letras 0x12-0x13
+C 0xB39F descifra de atras adelante: cada letra XOR la anterior
+C 0xB3A7 la primera: XOR (letra 0 + letra 1)
+C 0xB3C5 la suma de los 14 datos (letras 2-15)
+C 0x855C el numero de canal...
+C 0x855F ...por 0x26
+C 0x856A IX = el canal (0xE350 + n * 0x26)
+C 0x8573 el primer byte de los 9: 0 = el canal se para
+C 0x8577 el canal ocupado por un sonido con prioridad (+0 bit 6): no se pisa
+C 0x857B el numero del sonido en +0x1C
+C 0x857F los 9 bytes de la cabecera a la ficha
+C 0x8588 contadores a 0 y el tempo a 1
+C 0x859E el canal se para
+C 0x85A0 el canal siguiente
+C 0xAFB1 la suma de los 14 datos
+C 0xAFBA DE = la suma
+C 0xAFC0 sus 2 bits altos y 8 bajos a las letras 0x10-0x11...
+C 0xAFCE ...y a las 0-1
+C 0xAFDA la clave: (letra 0 + letra 1) & 0x1F
+C 0xAFE3 16 letras cifradas
+C 0xB0EF debajo de la letra
+C 0xB0FF el color del patron de la letra del cursor (VRAM 0x2800 + letra * 8)...
+C 0xB10B ...cambia cada cuadro: parpadea
+C 0xB123 el disparo pulsado?
+C 0xB127 suelto
+C 0xB132 sonido 0x21
+C 0xB141 el cursor sube (patron 0x2F)
+C 0x8438 periodo 0: nada
+C 0x843B ya en el destino: nada
+C 0x8443 bit 7: proporcional a la diferencia
+C 0x8447 baja hacia el destino
+C 0x8452 sube hacia el destino
+C 0xAF5A la espada (0, 1, 2): 2 bits
+C 0xAF62 el escudo: 2 bits
+C 0xAF6A la armadura: 2 bits
+C 0xAF72 los objetos: 3 bits
+C 0xAF7A los cristales: 7 bits
+C 0xAF82 el dinero, 6 bits altos
+C 0xAF8A y 8 bajos
+C 0xAF92 los jefes: 7 bits
+C 0xAF9A los objetos 0x0C: 2 bits
+C 0xAFA1 4 bits al azar
+C 0xAFA7 la suma a cero
+C 0xAFAC desde la letra 2, 14 letras
+C 0x83DE E = el vibrato (bit 7: hacia abajo; bit 6: sin pasar de octava)
+C 0x83E3 la tabla del vibrato (b1:86EE)
+C 0x83F3 el paso siguiente
+C 0x83F7 bit 7: negativo
+C 0xB564 D = el bit
+C 0xB566 la fila (B - 1) * 8 + bit
+C 0xAF17 los 20 bytes (0xE023-0xE036) a cero
+C 0xAF24 C = los bits ya metidos en la letra
+C 0xAF49 fuerza 2: valor 1
+C 0xAF51 fuerza 6: valor 2
+C 0xAFF5 la suma de las 18 primeras
+C 0xB000 a las letras 0x12-0x13
+C 0xB034 el valor de la letra
+C 0xB038 su caracter en el alfabeto
+C 0xB03D a la pantalla
+C 0xB043 la segunda fila
+C 0xB15F el disparo se habia soltado?
+C 0xB163 ya no
+C 0xB16A el cursor sube (patron 0x2F)
+C 0xB17C la letra del teclado de pantalla
+C 0x838B la envolvente (+2) * 2; 0: el volumen del canal tal cual
+C 0x838F la tabla de la envolvente (b1:873B)
+C 0x839F el paso siguiente
+C 0x83A6 volumen + paso - 15, sin bajar de 0
+C 0x840D periodo 0: nada
+C 0x8410 periodo - el vibrato
+C 0x8412 +bit 6: sin cambiar de octava (el byte alto se queda)
+C 0xB2F9 fila * 9...
+C 0xB2FF ...+ columna
+C 0xB303 el teclado de pantalla (b1:B2BA)
+C 0xB30E el color de la letra (VRAM 0x2800 + letra * 8)
+C 0xB317 las cifras 0-9...
+C 0xB324 ...y las letras
+C 0xB528 un bit de la letra a A
+C 0xB52F 5 bits por letra
+C 0xB534 la letra siguiente, con sus 5 bits arriba
+C 0x829E los bits 4-5 de +9 del canal 0 al 1
+C 0x82AD la voz
+C 0x82B3 el periodo del ruido
+C 0xB35C cada letra menos su posicion
+C 0x80FE >> 1
+C 0x8104 baja o sube?
+C 0x810B ya en 0x1000: se queda en 0
+C 0x83C7 0x82?
+C 0x83CB vuelve n pasos
+C 0xAFE5 XOR la clave (que es la letra anterior cifrada)
+C 0xAFEB la suma a cero
+C 0xB013 + su posicion (20 a 1)
+C 0xB026 en 0x39C7, dos filas de 10
+C 0xB1C6 al principio: nada que borrar
+C 0xB1CC una menos
+C 0xB1D2 de la segunda fila a la primera
+C 0xB502 un bit de A a la letra
+C 0xB508 5 bits por letra
+C 0x820B C = A, B = el byte que sigue: BC = la tabla
+C 0x8212 la entrada +0x10 - 1
+C 0x8216 se suma al transporte
+C 0x83B5 HL = la tabla + el paso
+C 0xB08A la letra esta en el alfabeto?
+C 0xB092 no: 0xFF
+C 0xB18C la letra...
+C 0xB192 ...en la pantalla...
+C 0xB19C ...y en la lista
+C 0xB1EA C = la direccion
+C 0xB3D4 << 3: los bits altos a H
+C 0xB3E0 la letra de arriba (bits 5-9)
+C 0xB3E4 la de abajo (bits 0-4)
+C 0xB3EB igual que la letra 0?
+C 0xB3F1 igual que la letra 1?
+C 0xB408 las 6 de la segunda
+C 0xB418 los 5 de la segunda
+C 0xB452 el dinero alto
+C 0xB3A1 XOR la siguiente
+C 0xB3A5 de atras adelante
+C 0xB3AA (letra 0 + letra 1) & 0x1F...
+C 0xB3AE ...XOR la letra 2
+C 0xB3B4 la letra 0x11...
+C 0xB3BB ...y la 0x10
+C 0xB3C1 la suma a cero
+C 0xB378 << 3
+C 0xB384 la de arriba
+C 0xB388 la de abajo
+C 0xB390 igual que la letra 0x12?
+C 0xB396 igual que la letra 0x13?
+C 0x8561 A * 0x26: (8A + A) * 2 + A, * 2
+C 0x856E IX = el canal
+C 0x8574 0: se para
+C 0x8584 B = los canales que quedan
+C 0xAFB3 la suma de 16 bits
+C 0xAFBB DE = la suma
+C 0xAFC5 los 8 bits bajos
+C 0xAFD4 los 8 bajos
+C 0xAFDD letra 0...
+C 0xAFDF ...+ letra 1
+C 0xB0F2 la fila de debajo
+C 0xB102 la letra * 8
+C 0xB104 + 0x2800: su color en el tercio 2
+C 0xB108 8 bytes
+C 0xB10E el color siguiente (+0x20)
+C 0xB11C una direccion?
+C 0xB137 el cursor sube
+C 0xB567 la fila - 1...
+C 0xB569 ...* 8 + bit
+C 0xB573 la tecla
+C 0xB57E la de ahora
+C 0x8449 hacia abajo: el periodo - velocidad
+C 0x844D sin pasar de 0
+C 0xAFF6 la suma de 16 bits
+C 0xAFFE sus 10 bits
+C 0xB003 2 bits altos
+C 0xB009 8 bajos
+C 0xB010 las 20, + su posicion
+C 0x83DF el numero (6 bits)
+C 0x83E6 su entrada
+C 0x83EA BC = la tabla del vibrato
+C 0x83FC negativo
+C 0xAF1A 0x14 bytes
+C 0xAF29 8 bits
+C 0xAF2E las otras bolsas, 6 bits
+C 0xAF39 8 bits
+C 0xAF3E los otros aumentos, 5 bits
+C 0xB160 ya se habia pulsado: nada
+C 0xB165 sonido 0x21
+C 0xB16D la fila de debajo
+C 0xB174 el cursor sube (patron 0x2F)
+C 0xB17F ',' borra
+C 0xB183 '-' salta
+C 0xB187 '.' acaba
+C 0xB311 la letra * 8
+C 0xB316 + 0x2800
+C 0xB31F las cifras: 0xF0 (blanco sobre negro)
+C 0x840F la octava de antes
+C 0x8416 cambia de octava: la deja en la de antes
+C 0xB037 la letra en el alfabeto
+C 0xB044 la fila siguiente
+C 0xB2FA fila * 3...
+C 0xB2FD ...* 3 = fila * 9
+C 0xB306 la letra
+C 0xB35D menos su posicion (20 a 1)
+C 0xB365 la suma a cero
+C 0xB36C 18 letras
+C 0xB529 el bit a A
+C 0xB537 la letra siguiente: sus 5 bits arriba (<< 3)
+C 0x82A1 en el canal 1
+C 0x82B6 el periodo del ruido
+C 0x838C 0: sin envolvente
+C 0x8392 su entrada
+C 0x8396 BC = la tabla de la envolvente
+C 0x83AA menor que 0: 0
+C 0x801E bit 0: pedir el sonido de pausa
+C 0x8024 bit 2: la pausa suena
+C 0x8027 C = el sonido 0
+C 0x812A el byte
+C 0x812B menor de 0x80: una nota
+C 0x8136 la vuelta, a la orden siguiente
+C 0x813A la tabla de ordenes
+C 0x8140 A = el byte que sigue a la orden
+C 0x82CA silencio: sin portamento
+C 0x82D8 el periodo de antes...
+C 0x82E1 ...el destino es el nuevo y se parte del de antes
+C 0x82EF sin portamento: directo
+C 0x8348 la percusion siguiente
+C 0x834C 0: la palabra siguiente es la tabla otra vez (vuelta)
+C 0x8353 la percusion (+0x1E) y sus bits 6-7 a +0 bits 0-1 (tono, ruido)
+C 0x8378 la nota 0: silencio
+C 0x837D -1
+C 0x8383 su entrada
+C 0x8386 el periodo alto
+C 0x83B7 HL = tabla + paso
+C 0x83C1 se queda en el de antes
+C 0x83CC vuelve n pasos
+C 0x8503 el volumen
+C 0x850A el periodo
+C 0x853B y IX
+C 0x8548 C = el sonido
+C 0x854D la tabla de sonidos (b1:8854)
+C 0x86A7 sin interrupciones
+C 0x86AC los canales 0-2...
+C 0x86B1 ...desde 0xE350
+C 0xB0D5 la primera letra en 0x3A48
+C 0xB0DB las letras escritas en 0xE080
+C 0xB0E1 el color que parpadea
+C 0xB0E6 20 letras
+C 0xB1B0 la posicion siguiente
+C 0xB1B2 fin de la primera fila (0x3A52)...
+C 0xB1B6 ...a la segunda (0x3A88)
+C 0xB1D9 la posicion anterior
+C 0xB1DD y la letra anterior de la lista
+C 0xB4DB la cuenta de la repeticion
+C 0xB4E0 aun no
+C 0xB4E4 cada 4 cuadros (0x84 & 0x7F)
+C 0xB4E9 los 8 - B bits que sobran...
+C 0xB4EE ...fuera por arriba de A
+C 0xB510 los B bits
+C 0xB512 lo que falta para completar la letra...
+C 0xB518 ...se deja corrido en su sitio
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
-C 0x8057 +0x00 tipo
-C 0x805b +0x09 pasos de aceleracion por cuadro
-C 0x8067 +0x12 tabla de animacion (baja)
-C 0x806a +0x13 tabla de animacion (alta)
-C 0x806d +0x13 tabla de animacion (alta)
-C 0x8072 +0x0D velocidad X (baja)
-C 0x8077 +0x05 fraccion de la Y
-C 0x807a +0x0D velocidad X (baja)
-C 0x807d +0x0A velocidad Y (alta)
-C 0x8080 +0x0A velocidad Y (alta)
-C 0x8083 +0x0B velocidad Y (baja)
-C 0x80ad +0x18 dano recibido
-C 0x80b0 +0x19 sprites que gasta
-C 0x80b3 +0x19 sprites que gasta
-C 0x80b8 +0x01 Y
-C 0x80bb +0x1A cuadros sin poder ser herido / tipo que sale
-C 0x80c8 +0x01 Y
-C 0x80d2 +0x01 Y
-C 0x80d5 +0x09 pasos de aceleracion por cuadro
-C 0x80f4 +0x16 aceleracion Y
-C 0x80f7 +0x17 aceleracion X
-C 0x811b +0x16 aceleracion Y
-C 0x811e +0x17 aceleracion X
-C 0x8122 +0x07 estado (bit 7: ya preparado)
-C 0x8125 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
-C 0x8193 +0x00 tipo
-C 0x819c +0x03 patron del sprite
-C 0x81a0 +0x02 X
-C 0x81aa +0x00 tipo
-C 0x81b0 +0x17 aceleracion X
-C 0x81b3 +0x16 aceleracion Y
-C 0x81b7 +0x00 tipo
-C 0x81c0 +0x04 color del sprite
-C 0x81c3 +0x04 color del sprite
+C 0x8018 sonido_40_b: pide el sonido 0x40 con las interrupciones cerradas
+C 0x802d pide_hl: la cabecera de HL
+C 0x805b canal +0x09 banderas de efectos
+C 0x8067 canal +0x12 tempo fraccionario (paso)
+C 0x806a canal +0x13 tempo fraccionario (acumulado)
+C 0x806d canal +0x13 tempo fraccionario (acumulado)
+C 0x8077 canal +0x05 divisor del tempo
+C 0x807a canal +0x0D cuenta del tempo
+C 0x8080 canal +0x0A cuenta de la nota
+C 0x8083 canal +0x0B duracion de la nota
+C 0x8086 ordenes: lee del canal
+C 0x8090 portamento: el periodo va hacia el destino
+C 0x809a ruido: el periodo del ruido
+C 0x80a1 barrido: el periodo
+C 0x80ad canal +0x18 barrido (paso)
+C 0x80b0 canal +0x19 barrido (acumulado)
+C 0x80b3 canal +0x19 barrido (acumulado)
+C 0x80b8 canal +0x01 volumen
+C 0x80bb canal +0x1A barrido (tope)
+C 0x80c8 canal +0x01 volumen
+C 0x80d2 canal +0x01 volumen
+C 0x80d5 canal +0x09 banderas de efectos
+C 0x80f1 canal +0x1B desplazamiento del barrido
+C 0x80f4 canal +0x16 periodo (bajo)
+C 0x80f7 canal +0x17 periodo (alto)
+C 0x811b canal +0x16 periodo (bajo)
+C 0x811e canal +0x17 periodo (alto)
+C 0x8122 canal +0x07 puntero de lectura (bajo)
+C 0x8125 canal +0x08 puntero de lectura (alto)
+C 0x812d nota: la nota
+C 0x8132 silencio: la nota de antes
+C 0x813d tabla_hl: HL = la palabra A*2 de la tabla BC
+C 0x8183 dir_ficha: HL = IX + A
+C 0x818d canal +0x1C numero de sonido
+C 0x8193 canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x819c canal +0x03 vibrato (tabla b1:86EE)
+C 0x81a0 canal +0x02 envolvente (tabla b1:873B)
+C 0x81a7 canal +0x1F velocidad del portamento
+C 0x81aa canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x81b0 canal +0x17 periodo (alto)
+C 0x81b3 canal +0x16 periodo (bajo)
+C 0x81b7 canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x81c0 canal +0x04 transporte (semitonos)
+C 0x81c3 canal +0x04 transporte (semitonos)
+C 0x81c7 dir_ficha: HL = IX + A
 C 0x81d1 HL = IX
-C 0x81e9 +0x00 tipo
-C 0x81ed +0x01 Y
-C 0x8201 +0x01 Y
-C 0x820f +0x10 paso de la animacion
-C 0x8217 +0x04 color del sprite
-C 0x821a +0x04 color del sprite
-C 0x821e +0x09 pasos de aceleracion por cuadro
-C 0x822d +0x1A cuadros sin poder ser herido / tipo que sale
-C 0x8232 +0x18 dano recibido
-C 0x8235 +0x19 sprites que gasta
-C 0x8240 +0x09 pasos de aceleracion por cuadro
-C 0x8244 +0x09 pasos de aceleracion por cuadro
-C 0x825c +0x09 pasos de aceleracion por cuadro
-C 0x8260 +0x09 pasos de aceleracion por cuadro
-C 0x8269 +0x09 pasos de aceleracion por cuadro
-C 0x826f +0x09 pasos de aceleracion por cuadro
-C 0x8273 +0x12 tabla de animacion (baja)
-C 0x8276 +0x13 tabla de animacion (alta)
-C 0x827b +0x22 cuadros aturdido
-C 0x8281 +0x23 dinero que deja
-C 0x8287 +0x09 pasos de aceleracion por cuadro
-C 0x828c +0x09 pasos de aceleracion por cuadro
-C 0x8291 +0x00 tipo
-C 0x8296 +0x00 tipo
-C 0x82be +0x0C velocidad X (alta)
-C 0x82c3 +0x0C velocidad X (alta)
-C 0x82cc +0x00 tipo
-C 0x82d2 +0x17 aceleracion X
-C 0x82d5 +0x16 aceleracion Y
-C 0x82e1 +0x15 destino X
-C 0x82e4 +0x14 destino Y
-C 0x82e7 +0x17 aceleracion X
-C 0x82ea +0x16 aceleracion Y
-C 0x82ef +0x17 aceleracion X
-C 0x82f2 +0x16 aceleracion Y
-C 0x82fb +0x0E cuenta de la animacion
-C 0x8314 +0x0B velocidad Y (baja)
-C 0x8317 +0x0E cuenta de la animacion
-C 0x831a +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
-C 0x831d +0x07 estado (bit 7: ya preparado)
-C 0x8320 +0x05 fraccion de la Y
-C 0x8323 +0x0D velocidad X (baja)
-C 0x8327 +0x0A velocidad Y (alta)
-C 0x832a +0x21 dano que hace
-C 0x832d +0x00 tipo
-C 0x8333 +0x0F cuadros por paso de animacion
-C 0x8339 +0x20 vida
-C 0x833c +0x09 pasos de aceleracion por cuadro
-C 0x8342 +0x23 dinero que deja
-C 0x8345 +0x22 cuadros aturdido
+C 0x81d6 canal +0x1D barrido del ruido
+C 0x81e0 canal +0x1E periodo del ruido
+C 0x81e5 canal +0x1E periodo del ruido
+C 0x81e9 canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x81ed canal +0x01 volumen
+C 0x8201 canal +0x01 volumen
+C 0x820f canal +0x10 indice de la tabla de 0x820B
+C 0x8217 canal +0x04 transporte (semitonos)
+C 0x821a canal +0x04 transporte (semitonos)
+C 0x821e canal +0x09 banderas de efectos
+C 0x822d canal +0x1A barrido (tope)
+C 0x8232 canal +0x18 barrido (paso)
+C 0x8235 canal +0x19 barrido (acumulado)
+C 0x8240 canal +0x09 banderas de efectos
+C 0x8244 canal +0x09 banderas de efectos
+C 0x8255 canal +0x1B desplazamiento del barrido
+C 0x825c canal +0x09 banderas de efectos
+C 0x8260 canal +0x09 banderas de efectos
+C 0x8264 orden_salta: orden 0x80
+C 0x8269 canal +0x09 banderas de efectos
+C 0x826f canal +0x09 banderas de efectos
+C 0x8273 canal +0x12 tempo fraccionario (paso)
+C 0x8276 canal +0x13 tempo fraccionario (acumulado)
+C 0x827b canal +0x22 tabla de percusion (bajo)
+C 0x8281 canal +0x23 tabla de percusion (alto)
+C 0x8287 canal +0x09 banderas de efectos
+C 0x828c canal +0x09 banderas de efectos
+C 0x8291 canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x8296 canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x82be canal +0x0C la nota de antes
+C 0x82c3 canal +0x0C la nota de antes
+C 0x82c7 periodo: BC = el periodo de la nota A + transporte
+C 0x82cc canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x82d2 canal +0x17 periodo (alto)
+C 0x82d5 canal +0x16 periodo (bajo)
+C 0x82e4 canal +0x14 periodo destino (bajo)
+C 0x82e7 canal +0x17 periodo (alto)
+C 0x82ea canal +0x16 periodo (bajo)
+C 0x82f2 canal +0x16 periodo (bajo)
+C 0x82fb canal +0x0E duracion por defecto
+C 0x8317 canal +0x0E duracion por defecto
+C 0x831a canal +0x08 puntero de lectura (alto)
+C 0x831d canal +0x07 puntero de lectura (bajo)
+C 0x8320 canal +0x05 divisor del tempo
+C 0x8323 canal +0x0D cuenta del tempo
+C 0x8327 canal +0x0A cuenta de la nota
+C 0x832a canal +0x21 paso del vibrato
+C 0x832d canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x8333 canal +0x0F volumen que sale
+C 0x8339 canal +0x20 paso de la envolvente
+C 0x8342 canal +0x23 tabla de percusion (alto)
+C 0x8345 canal +0x22 tabla de percusion (bajo)
 C 0x834d HL = la palabra de (HL)
-C 0x8354 +0x23 dinero que deja
-C 0x8357 +0x22 cuadros aturdido
-C 0x8363 +0x00 tipo
-C 0x8369 +0x00 tipo
-C 0x836d +0x00 tipo
-C 0x8370 +0x09 pasos de aceleracion por cuadro
-C 0x837a +0x04 color del sprite
-C 0x8388 +0x02 X
-C 0x8399 +0x20 vida
-C 0x83a0 +0x20 vida
-C 0x83a3 +0x01 Y
-C 0x83ab +0x0F cuadros por paso de animacion
-C 0x83af +0x01 Y
-C 0x83db +0x03 patron del sprite
-C 0x83ed +0x21 dano que hace
-C 0x83f4 +0x21 dano que hace
-C 0x8406 +0x16 aceleracion Y
-C 0x8409 +0x17 aceleracion X
+C 0x8354 canal +0x23 tabla de percusion (alto)
+C 0x8357 canal +0x22 tabla de percusion (bajo)
+C 0x835a canal +0x1E periodo del ruido
+C 0x8363 canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x8369 canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x836d canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x8370 canal +0x09 banderas de efectos
+C 0x8388 canal +0x02 envolvente (tabla b1:873B)
+C 0x8399 canal +0x20 paso de la envolvente
+C 0x839c paso_tabla: A = el paso D de la tabla BC
+C 0x83a0 canal +0x20 paso de la envolvente
+C 0x83a3 canal +0x01 volumen
+C 0x83ab canal +0x0F volumen que sale
+C 0x83af canal +0x01 volumen
+C 0x83db canal +0x03 vibrato (tabla b1:86EE)
+C 0x83ed canal +0x21 paso del vibrato
+C 0x83f0 paso_tabla: A = el paso D de la tabla BC
+C 0x83f4 canal +0x21 paso del vibrato
+C 0x8406 canal +0x16 periodo (bajo)
+C 0x8409 canal +0x17 periodo (alto)
 C 0x840c HL = 0?
-C 0x8425 +0x16 aceleracion Y
-C 0x8428 +0x17 aceleracion X
-C 0x842c +0x15 destino X
-C 0x842f +0x14 destino Y
-C 0x8432 +0x17 aceleracion X
-C 0x8435 +0x16 aceleracion Y
-C 0x8460 +0x17 aceleracion X
-C 0x8463 +0x16 aceleracion Y
-C 0x846e +0x17 aceleracion X
-C 0x8471 +0x16 aceleracion Y
-C 0x849c +0x16 aceleracion Y
-C 0x84b7 +0x00 tipo
-C 0x84c3 +0x16 aceleracion Y
-C 0x84c6 +0x17 aceleracion X
-C 0x84cd +0x0F cuadros por paso de animacion
-C 0x84d7 +0x06 fraccion de la X
-C 0x8504 +0x0F cuadros por paso de animacion
-C 0x8528 +0x00 tipo
+C 0x8425 canal +0x16 periodo (bajo)
+C 0x8428 canal +0x17 periodo (alto)
+C 0x842c canal +0x15 periodo destino (alto)
+C 0x842f canal +0x14 periodo destino (bajo)
+C 0x8432 canal +0x17 periodo (alto)
+C 0x8435 canal +0x16 periodo (bajo)
+C 0x8440 canal +0x1F velocidad del portamento
+C 0x8460 canal +0x17 periodo (alto)
+C 0x8463 canal +0x16 periodo (bajo)
+C 0x846e canal +0x17 periodo (alto)
+C 0x8471 canal +0x16 periodo (bajo)
+C 0x848c canal +0x1D barrido del ruido
+C 0x8495 canal +0x1E periodo del ruido
+C 0x8498 canal +0x1E periodo del ruido
+C 0x849c canal +0x16 periodo (bajo)
+C 0x84a3 canal +0x1E periodo del ruido
+C 0x84b7 canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x84bc limpia_copia: el mezclador
+C 0x84c3 canal +0x16 periodo (bajo)
+C 0x84c6 canal +0x17 periodo (alto)
+C 0x84cd canal +0x0F volumen que sale
+C 0x84d7 canal +0x06 voz del PSG (0-2)
+C 0x8504 canal +0x0F volumen que sale
+C 0x8528 canal +0x00 banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)
+C 0x853e pide: la cabecera del sonido A
 C 0x854a DE = A
 C 0x8551 DE = la palabra de (HL)
 C 0x8560 * 4
 C 0x8567 DE = A
-C 0x8589 +0x09 pasos de aceleracion por cuadro
-C 0x858c +0x0A velocidad Y (alta)
-C 0x8596 +0x0D velocidad X (baja)
-C 0x8599 +0x0B velocidad Y (baja)
+C 0x8585 canal +0x1C numero de sonido
+C 0x8589 canal +0x09 banderas de efectos
+C 0x858c canal +0x0A cuenta de la nota
+C 0x858f canal +0x1D barrido del ruido
+C 0x8592 canal +0x1E periodo del ruido
+C 0x8596 canal +0x0D cuenta del tempo
+C 0x8599 canal +0x0B duracion de la nota
 C 0x85a8 HL = la palabra de (HL)
-C 0x86b5 +0x09 pasos de aceleracion por cuadro
-C 0x86b9 +0x09 pasos de aceleracion por cuadro
-C 0x86bd +0x19 sprites que gasta
-C 0x86c1 +0x1A cuadros sin poder ser herido / tipo que sale
-C 0x86c5 +0x18 dano recibido
-C 0xaf26 0xE063 bolsas de dinero: bits (b7:501B)
-C 0xaf36 0xE061 vida: los bits de los aumentos (b7:4F42)
-C 0xaf46 0xE020 espada: fuerza - 1 (b7:58D5)
-C 0xaf5f 0xE01F escudo (b7:5868)
-C 0xaf67 0xE021 objeto 0xE021 (b7:4E85)
-C 0xaf6f 0xE01D objetos (bits; b7:4E90)
-C 0xaf77 0xE05F cristales (b7:5075)
+C 0x86b5 canal +0x09 banderas de efectos
+C 0x86b9 canal +0x09 banderas de efectos
+C 0x86bd canal +0x19 barrido (acumulado)
+C 0x86c1 canal +0x1A barrido (tope)
+C 0x86c5 canal +0x18 barrido (paso)
+C 0xaf2b mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf33 mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf3b mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf43 mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf5c mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf64 mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf6c mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf74 mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf7c mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf84 mete_bits: mete los B bits altos de A en las letras de 5 bits
 C 0xaf87 0xE050 dinero (b7:503E)
-C 0xaf8f 0xE01E jefes vencidos (b7:593D)
-C 0xaf97 0xE0A4 objetos 0x0C que se tienen (b7:4EB4)
+C 0xaf8c mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf94 mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xaf9c mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xafa3 mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xafc2 mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xafc8 mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xafd1 mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xafd7 mete_bits: mete los B bits altos de A en las letras de 5 bits
 C 0xafe6 al sprite
+C 0xb005 mete_bits: mete los B bits altos de A en las letras de 5 bits
+C 0xb00b mete_bits: mete los B bits altos de A en las letras de 5 bits
 C 0xb017 al sprite
-C 0xb01b vdp_sin_irq: R1 = 0xC2
 C 0xb01e el puerto de escritura del VDP (0x98)
 C 0xb021 en C
 C 0xb047 vdp_con_irq: R1 = 0xE2
-C 0xb09e b1 funcion 0x02
+C 0xb09e b1 funcion 0x02: calla
 C 0xb0a1 pantalla_off: R1 = 0x80
 C 0xb0a6 b3 funcion 0x00
 C 0xb0a9 pinta_marco: el marco del marcador
@@ -167,37 +667,71 @@ C 0xb0ec vdp_sin_irq: R1 = 0xC2
 C 0xb0fe HL = A
 C 0xb101 * 4
 C 0xb116 vdp_con_irq: R1 = 0xE2
-C 0xb120 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
+C 0xb11d mueve_cursor: la direccion
 C 0xb128 0xE075 el disparo se ha soltado (b7:451A)
 C 0xb134 sonido 0x21
 C 0xb13e vdp_sin_irq: R1 = 0xC2
 C 0xb146 vdp_con_irq: R1 = 0xE2
-C 0xb15c 0xE075 el disparo se ha soltado (b7:451A)
+C 0xb14c borra: ','
+C 0xb151 salta_letra: '-'
+C 0xb156 comprueba: las 20 letras
+C 0xb159 escribe_letra: la letra en la pantalla y en 0xE080
 C 0xb167 sonido 0x21
 C 0xb171 vdp_sin_irq: R1 = 0xC2
 C 0xb179 vdp_con_irq: R1 = 0xE2
+C 0xb189 comprueba: las 20 letras
 C 0xb18d vdp_sin_irq: R1 = 0xC2
 C 0xb198 vdp_con_irq: R1 = 0xE2
 C 0xb19f al sprite
+C 0xb1be cada_letra: cada letra
+C 0xb1c2 comprueba: las 20 letras
+C 0xb1c9 cada_letra: cada letra
 C 0xb1e6 0xE017 columna de la pantalla en el mundo (b7:4CBC)
+C 0xb1fe color_letra: el color de la letra del cursor
+C 0xb20c color_letra: el color de la letra del cursor
+C 0xb21b color_letra: el color de la letra del cursor
+C 0xb229 color_letra: el color de la letra del cursor
 C 0xb236 0xE017 columna de la pantalla en el mundo (b7:4CBC)
 C 0xb2f5 0xE017 columna de la pantalla en el mundo (b7:4CBC)
+C 0xb30a letra_cursor: A = la letra del teclado de pantalla en la fila
 C 0xb30d HL = A
 C 0xb310 * 4
 C 0xb327 vdp_sin_irq: R1 = 0xC2
 C 0xb331 vdp_con_irq: R1 = 0xE2
+C 0xb342 color_letra: el color de la letra del cursor
+C 0xb34b letra_valor: A = el valor
+C 0xb350 mal: "パスワードが ちがいます。" 0x80 cuadros y otra vez
 C 0xb353 al sprite
 C 0xb360 al sprite
+C 0xb391 mal: "パスワードが ちがいます。" 0x80 cuadros y otra vez
+C 0xb397 mal: "パスワードが ちがいます。" 0x80 cuadros y otra vez
+C 0xb3b6 mal: "パスワードが ちがいます。" 0x80 cuadros y otra vez
+C 0xb3bd mal: "パスワードが ちがいます。" 0x80 cuadros y otra vez
+C 0xb3ed mal: "パスワードが ちがいます。" 0x80 cuadros y otra vez
+C 0xb3f3 mal: "パスワードが ちがいます。" 0x80 cuadros y otra vez
+C 0xb3fd saca_bits: A = B bits de las letras de 5 bits
 C 0xb400 0xE063 bolsas de dinero: bits (b7:501B)
+C 0xb405 saca_bits: A = B bits de las letras de 5 bits
+C 0xb40d saca_bits: A = B bits de las letras de 5 bits
 C 0xb410 0xE061 vida: los bits de los aumentos (b7:4F42)
+C 0xb415 saca_bits: A = B bits de las letras de 5 bits
+C 0xb41d saca_bits: A = B bits de las letras de 5 bits
 C 0xb420 DE = A
 C 0xb42a 0xE020 espada: fuerza - 1 (b7:58D5)
+C 0xb42f saca_bits: A = B bits de las letras de 5 bits
 C 0xb432 0xE01F escudo (b7:5868)
+C 0xb437 saca_bits: A = B bits de las letras de 5 bits
 C 0xb43a 0xE021 objeto 0xE021 (b7:4E85)
+C 0xb43f saca_bits: A = B bits de las letras de 5 bits
 C 0xb442 0xE01D objetos (bits; b7:4E90)
+C 0xb447 saca_bits: A = B bits de las letras de 5 bits
 C 0xb44a 0xE05F cristales (b7:5075)
+C 0xb44f saca_bits: A = B bits de las letras de 5 bits
+C 0xb457 saca_bits: A = B bits de las letras de 5 bits
 C 0xb45a 0xE050 dinero (b7:503E)
+C 0xb45f saca_bits: A = B bits de las letras de 5 bits
 C 0xb462 0xE01E jefes vencidos (b7:593D)
+C 0xb467 saca_bits: A = B bits de las letras de 5 bits
 C 0xb46a 0xE0A4 objetos 0x0C que se tienen (b7:4EB4)
 C 0xb46f 0xE075 el disparo se ha soltado (b7:451A)
 C 0xb472 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
@@ -213,6 +747,7 @@ C 0xb4a2 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
 C 0xb4a8 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0xb4ae vdp_sin_irq: R1 = 0xC2
 C 0xb4bc vdp_con_irq: R1 = 0xE2
+C 0xb4bf contrasena_otra: empieza a escribir
 C 0xb4c2 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
 C 0xb4c5 0xE001 direccion 1-9 (4 quieto; b7:43B8)
 C 0xb561 acarreo: si

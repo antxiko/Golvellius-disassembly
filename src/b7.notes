@@ -862,7 +862,7 @@ C 0x40af de_vram: copia BC bytes de la VRAM HL a DE
 C 0x40b2 tabla_e200: 0x90 punteros en 0xE200
 C 0x40b5 abre_pantalla: descomprime la pantalla 0xE017 del mundo
 C 0x40cf * 4
-C 0x40e2 b1 funcion 0x02
+C 0x40e2 b1 funcion 0x02: calla
 C 0x40e7 b4 funcion 0x1B: borra_ram
 C 0x40f0 presenta: "COMPILE PRESENTS"
 C 0x40f6 vdp_sin_irq: R1 = 0xC2
@@ -915,7 +915,7 @@ C 0x420d b5 funcion 0x01: fila_cueva
 C 0x4210 sale_enemigo: si 0xE053 & 0x0F no es 0, el tipo de la tabla b7
 C 0x4215 b5 funcion 0x02: pinta_cueva_v
 C 0x421a b4 funcion 0x0D: al_suelo
-C 0x4221 b1 funcion 0x09
+C 0x4221 b1 funcion 0x09: sonido_40
 C 0x4226 b4 funcion 0x0F: sube_fuera
 C 0x4229 a_la_sala_del_jefe: si 0xE05A < 9
 C 0x422c espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
@@ -932,7 +932,7 @@ C 0x4278 b5 funcion 0x08: columna_cueva
 C 0x427b baja_objetos: resta 8 a la Y de los objetos 1-27
 C 0x427e sale_enemigo_2: con el 0xE053 de antes
 C 0x4283 b5 funcion 0x07: pinta_cueva_l
-C 0x428a b1 funcion 0x09
+C 0x428a b1 funcion 0x09: sonido_40
 C 0x428f b4 funcion 0x10: anda_derecha
 C 0x4292 a_la_sala_del_jefe: si 0xE05A < 9
 C 0x4295 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
@@ -942,7 +942,7 @@ C 0x42a0 0xE06C Kelesis ha muerto (b7:41D2)
 C 0x42ab game_over: silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen 
 C 0x42be 0xE002 cuadros de la interrupcion (b7:525D)
 C 0x42c2 vdp_sin_irq: R1 = 0xC2
-C 0x42c7 b1 funcion 0x00
+C 0x42c7 b1 funcion 0x00: calla_todo
 C 0x42e0 b3 funcion 0x00
 C 0x42e3 vdp_sin_irq: R1 = 0xC2
 C 0x42e8 b2 funcion 0x01 (HL = su puntero)
@@ -968,7 +968,7 @@ C 0x4435 en C
 C 0x4439 DE = 0?
 C 0x4448 en C
 C 0x444c DE = 0?
-C 0x4492 b1 funcion 0x02
+C 0x4492 b1 funcion 0x02: calla
 C 0x449d sonido 0x04
 C 0x44b0 b0 funcion 0x02: pinta_titulo
 C 0x44b3 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
@@ -1012,7 +1012,7 @@ C 0x45d7 vdp_sin_irq: R1 = 0xC2
 C 0x45da borra_nombres: la tabla de nombres
 C 0x45dd vdp_con_irq: R1 = 0xE2
 C 0x45e1 0xE06C Kelesis ha muerto (b7:41D2)
-C 0x45f1 b1 funcion 0x07
+C 0x45f1 b1 funcion 0x07: pide_contrasena
 C 0x45fa pon_vdp: pantalla apagada, sonido 0 y los 8 registros del VDP de b7
 C 0x45fd vdp_sin_irq: R1 = 0xC2
 C 0x4603 pon_flecha: A = 0
@@ -1032,7 +1032,7 @@ C 0x4723 0xE041 banco en 0x8000 (b7:4730)
 C 0x4741 busca: A = bbbiiiii
 C 0x4750 0xE041 banco en 0x8000 (b7:4730)
 C 0x4759 0xE041 banco en 0x8000 (b7:4730)
-C 0x4763 b1 funcion 0x03 (HL = su puntero)
+C 0x4763 b1 funcion 0x03: pide_sonido (HL = su puntero)
 C 0x476b el puerto de escritura del VDP (0x98)
 C 0x476e en C
 C 0x478e b4 funcion 0x15 (HL = su puntero)
@@ -1056,7 +1056,7 @@ C 0x480f vdp_con_irq: R1 = 0xE2
 C 0x481c 0xE050 dinero (b7:503E)
 C 0x481f pinta_find: el dinero
 C 0x4824 b4 funcion 0x1C: vuelve_al_mapa
-C 0x4829 b1 funcion 0x02
+C 0x4829 b1 funcion 0x02: calla
 C 0x482c pantalla_off: R1 = 0x80
 C 0x4831 b3 funcion 0x04 (HL = su puntero)
 C 0x483c DE = A
@@ -1283,7 +1283,7 @@ C 0x5181 espera para el VDP
 C 0x518d b4 funcion 0x13 (HL = su puntero)
 C 0x5196 a_vram: copia BC bytes de HL a la VRAM DE
 C 0x519a salta: busca y salta a la funcion
-C 0x519f b1 funcion 0x02
+C 0x519f b1 funcion 0x02: calla
 C 0x51a3 0xE03D vida (b7:4F65)
 C 0x51a6 pinta_power: la barra POWER
 C 0x51ac espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
@@ -1300,7 +1300,7 @@ C 0x51ec vdp_sin_irq: R1 = 0xC2
 C 0x5215 a_vram: copia BC bytes de HL a la VRAM DE
 C 0x521f 0xE050 dinero (b7:503E)
 C 0x5222 pinta_find: el dinero
-C 0x5227 b1 funcion 0x06
+C 0x5227 b1 funcion 0x06: hace_contrasena
 C 0x522c 0xE075 el disparo se ha soltado (b7:451A)
 C 0x522f sonido: pide el sonido A
 C 0x5232 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
@@ -1308,7 +1308,7 @@ C 0x5235 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
 C 0x5240 0xE075 el disparo se ha soltado (b7:451A)
 C 0x5245 0xE075 el disparo se ha soltado (b7:451A)
 C 0x5261 vdp_sin_irq: R1 = 0xC2
-C 0x5269 b1 funcion 0x01
+C 0x5269 b1 funcion 0x01: cuadro_sonido
 C 0x526c vdp_con_irq: R1 = 0xE2
 C 0x5296 el puerto de escritura del VDP (0x98)
 C 0x5299 en C

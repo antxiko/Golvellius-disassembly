@@ -566,15 +566,15 @@ C 0xbec3 b5 funcion 0x05: bloque_tam
 C 0xbec8 b5 funcion 0x06: bloque_pinta
 C 0xbed7 sonido 0x09
 C 0xbede quita: quita el objeto salvo que +8 bit 5 lo proteja
-C 0xbf04 b1 funcion 0x05
+C 0xbf04 b1 funcion 0x05: pausa_sonido
 C 0xbf10 de_vram: copia BC bytes de la VRAM HL a DE
 C 0xbf28 a_vram: copia BC bytes de HL a la VRAM DE
 C 0xbf36 a_vram: copia BC bytes de HL a la VRAM DE
 C 0xbf39 espera_stop: un cuadro de pausa
 C 0xbf47 a_vram: copia BC bytes de HL a la VRAM DE
-C 0xbf69 b1 funcion 0x04
+C 0xbf69 b1 funcion 0x04: sigue_sonido
 C 0xbf6c acarreo: si
 C 0xbf73 vdp_con_irq: R1 = 0xE2
 C 0xbf77 vdp_sin_irq: R1 = 0xC2
-C 0xbf7e b1 funcion 0x05
+C 0xbf7e b1 funcion 0x05: pausa_sonido
 C 0xbf81 espera_stop: un cuadro de pausa

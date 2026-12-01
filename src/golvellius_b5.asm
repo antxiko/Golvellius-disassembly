@@ -2363,7 +2363,7 @@ L_BEF0:
 	ex af,af'			;beff
 	jr z,pausa_limpia		;bf00
 	ld a,025h		;bf02   ; b1 funcion 5: el sonido en pausa
-	call 04046h		;bf04   ; b1 funcion 0x05
+	call 04046h		;bf04   ; b1 funcion 0x05: pausa_sonido
 	ld hl,0396ah		;bf07   ; guarda lo que hay en el marcador donde va "PAUSE" (0x396A, 5 letras)
 	ld de,0e037h		;bf0a
 	ld bc,00005h		;bf0d
@@ -2412,7 +2412,7 @@ espera_stop:		; un cuadro de pausa: cuenta el parpadeo; con STOP pulsada de nuev
 	ex af,af'			;bf64
 	jr nz,L_BF73		;bf65
 	ld a,024h		;bf67   ; otra vez STOP: b1 funcion 4 (el sonido sigue)
-	call 04046h		;bf69   ; b1 funcion 0x04
+	call 04046h		;bf69   ; b1 funcion 0x04: sigue_sonido
 	scf			;bf6c   ; acarreo: si
 	ret			;bf6d
 L_BF6E:
@@ -2427,7 +2427,7 @@ L_BF73:
 	ret			;bf7b
 pausa_limpia:		; la pausa con SELECT: sin el letrero
 	ld a,025h		;bf7c
-	call 04046h		;bf7e   ; b1 funcion 0x05
+	call 04046h		;bf7e   ; b1 funcion 0x05: pausa_sonido
 L_BF81:
 	call espera_stop		;bf81   ; espera_stop: un cuadro de pausa
 	jr nc,L_BF81		;bf84

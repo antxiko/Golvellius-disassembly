@@ -100,6 +100,27 @@ MODISMOS = [
     [(r"scf", "acarreo: si"), (r"ret", None)],
 ]
 
+# El canal de sonido del banco 1 (0x26 bytes en 0xE350 + n * 0x26; el 6, 0xE40E, es el de los efectos de pausa).
+# Leido en b1:8057-80D5 (el cuadro), b1:8122-82BD (las ordenes), b1:82C3-836B (la nota), b1:8388-848B (envolvente,
+# vibrato y portamento) y b1:84B7-8511 (lo que se escribe en los registros del PSG).
+CANAL = {
+    0x00: "banderas del canal (bits 0-1 tono/ruido, 2 portamento, 4, 5 mezclador)", 0x01: "volumen",
+    0x02: "envolvente (tabla b1:873B)", 0x03: "vibrato (tabla b1:86EE)", 0x04: "transporte (semitonos)",
+    0x05: "divisor del tempo", 0x06: "voz del PSG (0-2)", 0x07: "puntero de lectura (bajo)",
+    0x08: "puntero de lectura (alto)", 0x09: "banderas de efectos", 0x0A: "cuenta de la nota",
+    0x0B: "duracion de la nota", 0x0C: "la nota de antes", 0x0D: "cuenta del tempo", 0x0E: "duracion por defecto",
+    0x0F: "volumen que sale", 0x10: "indice de la tabla de 0x820B", 0x12: "tempo fraccionario (paso)",
+    0x13: "tempo fraccionario (acumulado)", 0x14: "periodo destino (bajo)", 0x15: "periodo destino (alto)",
+    0x16: "periodo (bajo)", 0x17: "periodo (alto)", 0x18: "barrido (paso)", 0x19: "barrido (acumulado)",
+    0x1A: "barrido (tope)", 0x1B: "desplazamiento del barrido", 0x1C: "numero de sonido",
+    0x1D: "barrido del ruido", 0x1E: "periodo del ruido", 0x1F: "velocidad del portamento",
+    0x20: "paso de la envolvente", 0x21: "paso del vibrato", 0x22: "tabla de percusion (bajo)",
+    0x23: "tabla de percusion (alto)",
+}
+
+# los bancos donde IX no es una ficha de objeto: el 1 es el motor de sonido (IX = un canal de 0x26 bytes)
+SIN_FICHA = {1}
+
 RE_IX = re.compile(r"\((i[xy])\+0?([0-9a-f]+)h\)")
 RE_LDA = re.compile(r"^ld a,0?([0-9a-f]{1,2})h$")
 RE_DIR = re.compile(r"\b0?([0-9a-f]{4})h\b")
@@ -210,7 +231,11 @@ def propuestas(b, nom, d):
                 nm = nom.get((bd, dst))
                 if nm:
                     txt = nm[0] + (": " + nm[1] if nm[1] else "")
-        if txt is None:
+        if txt is None and b in SIN_FICHA:
+            m = RE_IX.search(ins)
+            if m and m.group(1) == "ix" and int(m.group(2), 16) in CANAL:
+                txt = "canal +0x%02X %s" % (int(m.group(2), 16), CANAL[int(m.group(2), 16)])
+        if txt is None and b not in SIN_FICHA:
             m = RE_IX.search(ins)
             if m and m.group(1) == "ix" and int(m.group(2), 16) in FICHA:
                 txt = "+0x%02X %s" % (int(m.group(2), 16), FICHA[int(m.group(2), 16)])

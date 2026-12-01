@@ -168,7 +168,7 @@ inicio:		; la INIT del banco 7: ganchos, ranuras, VDP, sonido, y al bucle del ju
 	call borra_nombres		;40da   ; la tabla de nombres a espacios
 	call borra_objetos		;40dd   ; los 32 objetos de 0xD000 a cero
 	ld a,022h		;40e0   ; b1 funcion 2: prepara el sonido
-	call salta		;40e2   ; b1 funcion 0x02
+	call salta		;40e2   ; b1 funcion 0x02: calla
 	ld a,09bh		;40e5   ; b4 funcion 0x1B
 	call salta		;40e7   ; b4 funcion 0x1B: borra_ram
 	call 0013eh		;40ea   ; BIOS RDVDP - Reads VDP status register | RDVDP: borra la peticion de interrupcion pendiente
@@ -307,7 +307,7 @@ L_4213:
 	jr bucle_cueva		;421d
 L_421F:
 	ld a,029h		;421f   ; se acabo: b1 funcion 9 (sonido) y b4 funcion 0x0F
-	call salta		;4221   ; b1 funcion 0x09
+	call salta		;4221   ; b1 funcion 0x09: sonido_40
 	ld a,08fh		;4224
 	call salta		;4226   ; b4 funcion 0x0F: sube_fuera
 	jp a_la_sala_del_jefe		;4229   ; a_la_sala_del_jefe: si 0xE05A < 9
@@ -363,7 +363,7 @@ L_4281:
 	jr bucle_jefe		;4286
 L_4288:
 	ld a,029h		;4288
-	call salta		;428a   ; b1 funcion 0x09
+	call salta		;428a   ; b1 funcion 0x09: sonido_40
 	ld a,090h		;428d
 	call salta		;428f   ; b4 funcion 0x10: anda_derecha
 	jp a_la_sala_del_jefe		;4292   ; a_la_sala_del_jefe: si 0xE05A < 9
@@ -400,7 +400,7 @@ espera_cuadro:		; espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 pon_vdp:		; pantalla apagada, sonido 0 y los 8 registros del VDP de b7:4339
 	call vdp_sin_irq		;42c2   ; vdp_sin_irq: R1 = 0xC2
 	ld a,020h		;42c5   ; b1 funcion 0
-	call salta		;42c7   ; b1 funcion 0x00
+	call salta		;42c7   ; b1 funcion 0x00: calla_todo
 	call 0013eh		;42ca   ; BIOS RDVDP - Reads VDP status register | borra la peticion de interrupcion
 	ld hl,04339h		;42cd   ; la lista
 	ld c,000h		;42d0   ; desde el registro 0
@@ -677,7 +677,7 @@ DATA_4452:
 
 titulo:		; el titulo, la espera del disparo y el menu NEW GAME / CONTINUE
 	ld a,022h		;4490   ; b1 funcion 2: silencio
-	call salta		;4492   ; b1 funcion 0x02
+	call salta		;4492   ; b1 funcion 0x02: calla
 	call oculta_sprites		;4495   ; sin sprites
 	call borra_objetos		;4498   ; sin objetos
 	ld a,004h		;449b   ; sonido 4: la musica del titulo (por b7:4758, A' = 4)
@@ -829,7 +829,7 @@ L_45D1:
 	ld a,001h		;45ea
 	ld (0e0a1h),a		;45ec
 	ld a,027h		;45ef
-	jp salta		;45f1   ; b1 funcion 0x07
+	jp salta		;45f1   ; b1 funcion 0x07: pide_contrasena
 L_45F4:
 	ld a,(0e0a1h)		;45f4   ; LAST GAME CONTINUE: 0xE03C = 0xE0A1 y los registros del VDP
 	ld (0e03ch),a		;45f7
@@ -1040,7 +1040,7 @@ sonido:		; pide el sonido A (lo pasa en A') a b1 funcion 3 (0x23); vuelve con el
 	ld hl,vuelve_banco		;475d   ; vuelve por b7:474E
 	push hl			;4760
 	ld a,023h		;4761
-	call busca		;4763   ; b1 funcion 0x03 (HL = su puntero)
+	call busca		;4763   ; b1 funcion 0x03: pide_sonido (HL = su puntero)
 	ex af,af'			;4766
 	jp (hl)			;4767
 limpia_24x24:		; pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de nombres (la zona de juego; el marcador queda)
@@ -1137,7 +1137,7 @@ a_la_sala_del_jefe:		; si 0xE05A < 9: la sala del jefe 0xE06B (0-7) con sus graf
 	jp salta		;4824   ; b4 funcion 0x1C: vuelve_al_mapa
 L_4827:
 	ld a,022h		;4827   ; b1 funcion 2 (silencio) y pantalla apagada
-	call salta		;4829   ; b1 funcion 0x02
+	call salta		;4829   ; b1 funcion 0x02: calla
 	call pantalla_off		;482c   ; pantalla_off: R1 = 0x80
 	ld a,064h		;482f   ; b3 funcion 4 (0x64) por 0x472A: la tabla de los jefes (b3:9932, 4 bytes por jefe)
 	call busca		;4831   ; b3 funcion 0x04 (HL = su puntero)
@@ -2560,7 +2560,7 @@ L_5141:
 	jp salta		;519a   ; salta: busca y salta a la funcion
 game_over:		; silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen del jugador 0x100 cuadros, la mitad del dinero, b1 funcion 6 y espera el disparo para volver al titulo
 	ld a,022h		;519d
-	call salta		;519f   ; b1 funcion 0x02
+	call salta		;519f   ; b1 funcion 0x02: calla
 	xor a			;51a2   ; POWER a 0
 	ld (0e03dh),a		;51a3   ; 0xE03D vida (b7:4F65)
 	call pinta_power		;51a6   ; pinta_power: la barra POWER
@@ -2625,7 +2625,7 @@ L_520C:
 	ld (0e050h),hl		;521f   ; 0xE050 dinero (b7:503E)
 	call pinta_find		;5222   ; pinta_find: el dinero
 	ld a,026h		;5225   ; b1 funcion 6
-	call salta		;5227   ; b1 funcion 0x06
+	call salta		;5227   ; b1 funcion 0x06: hace_contrasena
 	ld a,005h		;522a   ; 0xE075 = 5 y sonido 5
 	ld (0e075h),a		;522c   ; 0xE075 el disparo se ha soltado (b7:451A)
 	call sonido		;522f   ; sonido: pide el sonido A
@@ -2668,7 +2668,7 @@ interrupcion:		; quita la vuelta a la BIOS, lee S#0, sube 0xE002, vuelca los spr
 	call vdp_sin_irq		;5261   ; vdp_sin_irq: R1 = 0xC2
 	call vuelca_sprites		;5264   ; los atributos de sprite a la VRAM
 	ld a,021h		;5267   ; b1 funcion 1: el sonido de este cuadro (vuelve con el banco que habia)
-	call llama		;5269   ; b1 funcion 0x01
+	call llama		;5269   ; b1 funcion 0x01: cuadro_sonido
 	call vdp_con_irq		;526c   ; vdp_con_irq: R1 = 0xE2
 	pop ix		;526f   ; los registros como los guardo la BIOS en 0x0038...
 	pop iy		;5271

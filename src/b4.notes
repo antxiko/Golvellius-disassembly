@@ -773,7 +773,7 @@ C 0x831d DE = A
 C 0x8324 HL = la palabra de (HL)
 C 0x8331 despacha: salta a la palabra A de la tabla HL
 C 0x833d bucle_texto
-C 0x8342 b1 funcion 0x06
+C 0x8342 b1 funcion 0x06: hace_contrasena
 C 0x8345 bucle_texto
 C 0x8355 bucle_texto
 C 0x836b bucle_texto
@@ -796,11 +796,11 @@ C 0x852f empieza_texto: HL = el texto
 C 0x856b DE = A
 C 0x8572 HL = la palabra de (HL)
 C 0x8576 empieza_texto: HL = el texto
-C 0x9066 b1 funcion 0x02
+C 0x9066 b1 funcion 0x02: calla
 C 0x906c DE = A
 C 0x9074 sonido: pide el sonido A
 C 0x907a a_cueva
-C 0x907f b1 funcion 0x02
+C 0x907f b1 funcion 0x02: calla
 C 0x9085 a_cueva
 C 0x908e despacha: salta a la palabra A de la tabla HL
 C 0x9098 vdp_con_irq: R1 = 0xE2
@@ -821,7 +821,7 @@ C 0x90f5 a_vram: copia BC bytes de HL a la VRAM DE
 C 0x910a DE = A
 C 0x910e HL = la palabra de (HL)
 C 0x9112 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
-C 0x9117 b1 funcion 0x02
+C 0x9117 b1 funcion 0x02: calla
 C 0x911c sonido 0x24
 C 0x9122 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0x9135 b5 funcion 0x0A: cueva_lado
@@ -1035,7 +1035,7 @@ C 0x9a0b 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x9a13 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x9a1b 0xE063 bolsas de dinero: bits (b7:501B)
 C 0x9a31 acarreo: si
-C 0x9a5d b1 funcion 0x0A
+C 0x9a5d b1 funcion 0x0A: tecla
 C 0x9a6c DE = A
 C 0x9aaf * 4
 C 0x9ab2 vdp_sin_irq: R1 = 0xC2
@@ -1047,11 +1047,11 @@ C 0x9b1a oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
 C 0x9b22 0xE075 el disparo se ha soltado (b7:451A)
 C 0x9b28 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
 C 0x9b2b espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
-C 0x9b3a b1 funcion 0x08
+C 0x9b3a b1 funcion 0x08: direccion_cursor
 C 0x9b61 vdp_sin_irq: R1 = 0xC2
 C 0x9b65 pon_2_cifras: A
 C 0x9b68 vdp_con_irq: R1 = 0xE2
-C 0x9b6d b1 funcion 0x02
+C 0x9b6d b1 funcion 0x02: calla
 C 0x9b78 0xE075 el disparo se ha soltado (b7:451A)
 C 0x9b7d 0xE075 el disparo se ha soltado (b7:451A)
 C 0x9b88 sonido: pide el sonido A
@@ -1108,7 +1108,7 @@ C 0x9cdf +0x10 paso de la animacion
 C 0x9ce3 +0x11 fin de la animacion
 C 0x9ce7 +0x09 pasos de aceleracion por cuadro
 C 0x9ceb +0x07 estado (bit 7: ya preparado)
-C 0x9cf3 b1 funcion 0x02
+C 0x9cf3 b1 funcion 0x02: calla
 C 0x9cf6 oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
 C 0x9cf9 borra_objetos: los 32 objetos de 0xD000 a cero
 C 0x9cfc limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
@@ -1367,7 +1367,7 @@ C 0xa4ea b6 funcion 0x00
 C 0xa4f0 limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
 C 0xa4fb borra_objetos: los 32 objetos de 0xD000 a cero
 C 0xa4ff 0xE00B bytes de sprites a volcar (b7:527E)
-C 0xa507 b1 funcion 0x02
+C 0xa507 b1 funcion 0x02: calla
 C 0xa50c b3 funcion 0x00
 C 0xa512 0xD000 Kelesis (objeto 0)
 C 0xa517 +0x02 X
@@ -1666,7 +1666,7 @@ C 0xacab acarreo: si
 C 0xacad 0xD000 Kelesis (objeto 0)
 C 0xacb5 +0x0B velocidad Y (baja)
 C 0xacb9 +0x0A velocidad Y (alta)
-C 0xacc7 b1 funcion 0x02
+C 0xacc7 b1 funcion 0x02: calla
 C 0xaccc sonido 0x30
 C 0xaccf espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0xacd2 0xD000 Kelesis (objeto 0)

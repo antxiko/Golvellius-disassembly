@@ -463,7 +463,7 @@ en_la_casa:		; (funcion 1) el dibujo de la casa de la clase 0xE094 (b4:83A5), la
 	cp 003h		;833b   ; 3: b1 funcion 6
 	jp nz,bucle_texto		;833d   ; bucle_texto
 	ld a,026h		;8340
-	call 04046h		;8342   ; b1 funcion 0x06
+	call 04046h		;8342   ; b1 funcion 0x06: hace_contrasena
 	jp bucle_texto		;8345   ; bucle_texto
 L_8348:
 	ld a,(0e097h)		;8348   ; 4 con el texto 0x1B: 100 de dinero a quien tenga menos
@@ -815,7 +815,7 @@ DATA_85F7:
 
 entra_casa:		; silencio, la musica de la clase de sala (b4:8197) y a la casa (b4 funcion 1 por 0x401C)
 	ld a,022h		;9064
-	call 04046h		;9066   ; b1 funcion 0x02
+	call 04046h		;9066   ; b1 funcion 0x02: calla
 	ld a,(0e094h)		;9069
 	ld e,a			;906c   ; DE = A
 	ld d,000h		;906d
@@ -828,7 +828,7 @@ entra_casa:		; silencio, la musica de la clase de sala (b4:8197) y a la casa (b4
 	jp 0401ch		;907a   ; a_cueva
 entra_tienda:		; silencio y a la tienda (b4 funcion 2 por 0x401C)
 	ld a,022h		;907d
-	call 04046h		;907f   ; b1 funcion 0x02
+	call 04046h		;907f   ; b1 funcion 0x02: calla
 	ld a,082h		;9082
 	push af			;9084
 	jp 0401ch		;9085   ; a_cueva
@@ -901,7 +901,7 @@ entra_cueva:		; la cueva 0xE097: 0xE05A = la cueva y 0xE06B = su jefe (b4:913D);
 	ld l,a			;9111
 	call 04022h		;9112   ; pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
 	ld a,022h		;9115
-	call 04046h		;9117   ; b1 funcion 0x02
+	call 04046h		;9117   ; b1 funcion 0x02: calla
 	ld a,024h		;911a
 	call 0404ch		;911c   ; sonido 0x24
 	ld b,080h		;911f
@@ -2120,7 +2120,7 @@ ya_bolsa8_b6:		; acarreo si ya se tiene (0xE064 bit 6): no se pone en el mostrad
 	ret			;9a5a
 titulo_teclas:		; SECRETO DEL TITULO: lo que se escribe con el teclado va a 0xE080 (8 letras); con "." se busca entre las 10 palabras de b4:9AC1 y la k-esima pone el patron k*4 al sprite 0 (la cara de Kelesis cambia)
 	ld a,02ah		;9a5b   ; b1 funcion 0x0A: la tecla pulsada (acarreo: ninguna nueva)
-	call 04046h		;9a5d   ; b1 funcion 0x0A
+	call 04046h		;9a5d   ; b1 funcion 0x0A: tecla
 	ret c			;9a60
 	cp 02eh		;9a61   ; "." acaba la palabra
 	jr z,L_9A7B		;9a63
@@ -2223,7 +2223,7 @@ L_9B2B:
 	bit 2,a		;9b33
 	jp z,L_9B8D		;9b35
 	ld a,028h		;9b38   ; b1 funcion 8: la tecla de direccion (1 izquierda, 7 derecha)
-	call 04046h		;9b3a   ; b1 funcion 0x08
+	call 04046h		;9b3a   ; b1 funcion 0x08: direccion_cursor
 	cp 001h		;9b3d
 	jr z,L_9B51		;9b3f
 	cp 007h		;9b41
@@ -2249,7 +2249,7 @@ L_9B5A:
 	call 040ach		;9b65   ; pon_2_cifras: A
 	call 04019h		;9b68   ; vdp_con_irq: R1 = 0xE2
 	ld a,022h		;9b6b   ; silencio
-	call 04046h		;9b6d   ; b1 funcion 0x02
+	call 04046h		;9b6d   ; b1 funcion 0x02: calla
 L_9B70:
 	ld a,(0e000h)		;9b70   ; disparo?
 	bit 4,a		;9b73
@@ -2460,7 +2460,7 @@ sale_casa_pila:		; quita la vuelta de la pila
 	pop de			;9cf0
 sale_casa:		; silencio, sin sprites ni objetos, el fondo del mapa (b3 funcion 0), Kelesis donde estaba la entrada (0xE04A, 0xE04B), tipo 1, y la pantalla del mapa (0x403D, b2 funcion 0, 0x403A)
 	ld a,022h		;9cf1
-	call 04046h		;9cf3   ; b1 funcion 0x02
+	call 04046h		;9cf3   ; b1 funcion 0x02: calla
 	call 04043h		;9cf6   ; oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
 	call 04040h		;9cf9   ; borra_objetos: los 32 objetos de 0xD000 a cero
 	call 04052h		;9cfc   ; limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
@@ -3563,7 +3563,7 @@ vuelve_al_mapa:		; (funcion 0x1C) de una sala cerrada al mapa: sin sprites ni ob
 	ld (0e00bh),a		;a4ff   ; 0xE00B bytes de sprites a volcar (b7:527E)
 	ld (0e06ah),a		;a502
 	ld a,022h		;a505   ; silencio y el fondo del mapa
-	call 04046h		;a507   ; b1 funcion 0x02
+	call 04046h		;a507   ; b1 funcion 0x02: calla
 	ld a,060h		;a50a
 	call 04046h		;a50c   ; b3 funcion 0x00
 	ld hl,0e04ah		;a50f   ; Kelesis donde estaba la entrada
@@ -4524,7 +4524,7 @@ baja_escalera:		; Kelesis entra por la entrada escondida: baja 0x18 pixeles con 
 	add a,007h		;acc0
 	ld (0e055h),a		;acc2
 	ld a,022h		;acc5   ; silencio y sonido 0x30
-	call 04046h		;acc7   ; b1 funcion 0x02
+	call 04046h		;acc7   ; b1 funcion 0x02: calla
 	ld a,030h		;acca
 	call 0404ch		;accc   ; sonido 0x30
 L_ACCF:
