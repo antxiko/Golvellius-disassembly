@@ -64,26 +64,26 @@ L_8041:
 	ld b,005h		;8051
 	ld ix,0e350h		;8053
 L_8057:
-	ld a,(ix+000h)		;8057
+	ld a,(ix+000h)		;8057   ; +0x00 tipo
 	ld d,a			;805a
-	ld e,(ix+009h)		;805b
+	ld e,(ix+009h)		;805b   ; +0x09 pasos de aceleracion por cuadro
 	and a			;805e
 	jp z,L_80D5		;805f
 	bit 0,e		;8062
 	exx			;8064
 	jr z,L_8072		;8065
-	ld a,(ix+012h)		;8067
-	add a,(ix+013h)		;806a
-	ld (ix+013h),a		;806d
+	ld a,(ix+012h)		;8067   ; +0x12 tabla de animacion (baja)
+	add a,(ix+013h)		;806a   ; +0x13 tabla de animacion (alta)
+	ld (ix+013h),a		;806d   ; +0x13 tabla de animacion (alta)
 	jr nc,L_8089		;8070
 L_8072:
-	dec (ix+00dh)		;8072
+	dec (ix+00dh)		;8072   ; +0x0D velocidad X (baja)
 	jr nz,L_8089		;8075
-	ld a,(ix+005h)		;8077
-	ld (ix+00dh),a		;807a
-	inc (ix+00ah)		;807d
-	ld a,(ix+00ah)		;8080
-	cp (ix+00bh)		;8083
+	ld a,(ix+005h)		;8077   ; +0x05 fraccion de la Y
+	ld (ix+00dh),a		;807a   ; +0x0D velocidad X (baja)
+	inc (ix+00ah)		;807d   ; +0x0A velocidad Y (alta)
+	ld a,(ix+00ah)		;8080   ; +0x0A velocidad Y (alta)
+	cp (ix+00bh)		;8083   ; +0x0B velocidad Y (baja)
 	call z,L_8122		;8086
 L_8089:
 	call L_8388		;8089
@@ -105,26 +105,26 @@ L_80A7:
 	exx			;80a7
 	bit 5,e		;80a8
 	jp z,L_80D5		;80aa
-	ld a,(ix+018h)		;80ad
-	add a,(ix+019h)		;80b0
-	ld (ix+019h),a		;80b3
+	ld a,(ix+018h)		;80ad   ; +0x18 dano recibido
+	add a,(ix+019h)		;80b0   ; +0x19 sprites que gasta
+	ld (ix+019h),a		;80b3   ; +0x19 sprites que gasta
 	jr nc,L_80D5		;80b6
-	ld a,(ix+001h)		;80b8
-	cp (ix+01ah)		;80bb
+	ld a,(ix+001h)		;80b8   ; +0x01 Y
+	cp (ix+01ah)		;80bb   ; +0x1A cuadros sin poder ser herido / tipo que sale
 	jp nz,L_80C6		;80be
 	set 1,e		;80c1
 	jp L_80D5		;80c3
 L_80C6:
 	res 1,e		;80c6
-	ld a,(ix+001h)		;80c8
+	ld a,(ix+001h)		;80c8   ; +0x01 Y
 	dec a			;80cb
 	bit 4,e		;80cc
 	jr nz,L_80D2		;80ce
 	add a,002h		;80d0
 L_80D2:
-	ld (ix+001h),a		;80d2
+	ld (ix+001h),a		;80d2   ; +0x01 Y
 L_80D5:
-	ld (ix+009h),e		;80d5
+	ld (ix+009h),e		;80d5   ; +0x09 pasos de aceleracion por cuadro
 	ld de,00026h		;80d8
 	add ix,de		;80db
 	dec b			;80dd
@@ -141,8 +141,8 @@ L_80E5:
 	ret			;80f0
 L_80F1:
 	ld a,(ix+01bh)		;80f1
-	ld c,(ix+016h)		;80f4
-	ld b,(ix+017h)		;80f7
+	ld c,(ix+016h)		;80f4   ; +0x16 aceleracion Y
+	ld b,(ix+017h)		;80f7   ; +0x17 aceleracion X
 	ld h,b			;80fa
 	ld l,c			;80fb
 L_80FC:
@@ -166,12 +166,12 @@ L_8113:
 L_8118:
 	ld hl,00000h		;8118
 L_811B:
-	ld (ix+016h),l		;811b
-	ld (ix+017h),h		;811e
+	ld (ix+016h),l		;811b   ; +0x16 aceleracion Y
+	ld (ix+017h),h		;811e   ; +0x17 aceleracion X
 	ret			;8121
 L_8122:
-	ld e,(ix+007h)		;8122
-	ld d,(ix+008h)		;8125
+	ld e,(ix+007h)		;8122   ; +0x07 estado (bit 7: ya preparado)
+	ld d,(ix+008h)		;8125   ; +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
 	dec de			;8128
 L_8129:
 	inc de			;8129
@@ -222,35 +222,35 @@ L_818D:
 	ld a,(ix+01ch)		;818d
 	ld (0e340h),a		;8190
 L_8193:
-	ld (ix+000h),000h		;8193
+	ld (ix+000h),000h		;8193   ; +0x00 tipo
 L_8197:
 	pop hl			;8197
 	pop hl			;8198
 	jp L_80A7		;8199
 L_819C:
-	ld (ix+003h),a		;819c
+	ld (ix+003h),a		;819c   ; +0x03 patron del sprite
 	ret			;819f
 L_81A0:
-	ld (ix+002h),a		;81a0
+	ld (ix+002h),a		;81a0   ; +0x02 X
 	ret			;81a3
 L_81A4:
 	and a			;81a4
 	jr z,L_81B7		;81a5
 	ld (ix+01fh),a		;81a7
-	set 2,(ix+000h)		;81aa
+	set 2,(ix+000h)		;81aa   ; +0x00 tipo
 	ld a,0ffh		;81ae
-	ld (ix+017h),a		;81b0
-	ld (ix+016h),a		;81b3
+	ld (ix+017h),a		;81b0   ; +0x17 aceleracion X
+	ld (ix+016h),a		;81b3   ; +0x16 aceleracion Y
 	ret			;81b6
 L_81B7:
-	res 2,(ix+000h)		;81b7
+	res 2,(ix+000h)		;81b7   ; +0x00 tipo
 	ret			;81bb
 L_81BC:
 	and a			;81bc
 	jp z,L_81C3		;81bd
-	add a,(ix+004h)		;81c0
+	add a,(ix+004h)		;81c0   ; +0x04 color del sprite
 L_81C3:
-	ld (ix+004h),a		;81c3
+	ld (ix+004h),a		;81c3   ; +0x04 color del sprite
 	ret			;81c6
 L_81C7:
 	call L_81CE		;81c7
@@ -279,10 +279,10 @@ L_81E5:
 	ld (ix+01eh),a		;81e5
 	ret			;81e8
 L_81E9:
-	ld (ix+000h),a		;81e9
+	ld (ix+000h),a		;81e9   ; +0x00 tipo
 	ret			;81ec
 L_81ED:
-	ld b,(ix+001h)		;81ed
+	ld b,(ix+001h)		;81ed   ; +0x01 Y
 	bit 7,a		;81f0
 	jr z,L_81FA		;81f2
 	add a,b			;81f4
@@ -295,7 +295,7 @@ L_81FA:
 	jr c,L_8201		;81fd
 	ld a,00fh		;81ff
 L_8201:
-	ld (ix+001h),a		;8201
+	ld (ix+001h),a		;8201   ; +0x01 Y
 	ret			;8204
 L_8205:
 	ld hl,0e340h		;8205
@@ -307,16 +307,16 @@ L_820B:
 	inc de			;820c
 	ld a,(de)			;820d
 	ld b,a			;820e
-	ld l,(ix+010h)		;820f
+	ld l,(ix+010h)		;820f   ; +0x10 paso de la animacion
 	dec l			;8212
 	ld h,000h		;8213
 	add hl,bc			;8215
 	ld a,(hl)			;8216
-	add a,(ix+004h)		;8217
-	ld (ix+004h),a		;821a
+	add a,(ix+004h)		;8217   ; +0x04 color del sprite
+	ld (ix+004h),a		;821a   ; +0x04 color del sprite
 	ret			;821d
 L_821E:
-	ld b,(ix+009h)		;821e
+	ld b,(ix+009h)		;821e   ; +0x09 pasos de aceleracion por cuadro
 	res 1,b		;8221
 	res 4,b		;8223
 	bit 7,a		;8225
@@ -324,20 +324,20 @@ L_821E:
 	set 4,b		;8229
 L_822B:
 	and 00fh		;822b
-	ld (ix+01ah),a		;822d
+	ld (ix+01ah),a		;822d   ; +0x1A cuadros sin poder ser herido / tipo que sale
 	inc de			;8230
 	ld a,(de)			;8231
-	ld (ix+018h),a		;8232
-	ld (ix+019h),000h		;8235
+	ld (ix+018h),a		;8232   ; +0x18 dano recibido
+	ld (ix+019h),000h		;8235   ; +0x19 sprites que gasta
 	set 5,b		;8239
 	and a			;823b
 	jr nz,L_8240		;823c
 	res 5,b		;823e
 L_8240:
-	ld (ix+009h),b		;8240
+	ld (ix+009h),b		;8240   ; +0x09 pasos de aceleracion por cuadro
 	ret			;8243
 L_8244:
-	ld b,(ix+009h)		;8244
+	ld b,(ix+009h)		;8244   ; +0x09 pasos de aceleracion por cuadro
 	res 6,b		;8247
 	bit 7,a		;8249
 	jr z,L_824F		;824b
@@ -351,38 +351,38 @@ L_824F:
 L_825A:
 	res 7,b		;825a
 L_825C:
-	ld (ix+009h),b		;825c
+	ld (ix+009h),b		;825c   ; +0x09 pasos de aceleracion por cuadro
 	ret			;825f
 L_8260:
-	bit 1,(ix+009h)		;8260
+	bit 1,(ix+009h)		;8260   ; +0x09 pasos de aceleracion por cuadro
 	jp z,L_817C		;8264
 	inc de			;8267
 	ret			;8268
 L_8269:
-	res 0,(ix+009h)		;8269
+	res 0,(ix+009h)		;8269   ; +0x09 pasos de aceleracion por cuadro
 	and a			;826d
 	ret z			;826e
-	set 0,(ix+009h)		;826f
-	ld (ix+012h),a		;8273
-	ld (ix+013h),080h		;8276
+	set 0,(ix+009h)		;826f   ; +0x09 pasos de aceleracion por cuadro
+	ld (ix+012h),a		;8273   ; +0x12 tabla de animacion (baja)
+	ld (ix+013h),080h		;8276   ; +0x13 tabla de animacion (alta)
 	ret			;827a
 L_827B:
-	ld (ix+022h),a		;827b
+	ld (ix+022h),a		;827b   ; +0x22 cuadros aturdido
 	ld l,a			;827e
 	inc de			;827f
 	ld a,(de)			;8280
-	ld (ix+023h),a		;8281
+	ld (ix+023h),a		;8281   ; +0x23 dinero que deja
 	or l			;8284
 	jr z,L_828C		;8285
-	set 3,(ix+009h)		;8287
+	set 3,(ix+009h)		;8287   ; +0x09 pasos de aceleracion por cuadro
 	ret			;828b
 L_828C:
-	res 3,(ix+009h)		;828c
+	res 3,(ix+009h)		;828c   ; +0x09 pasos de aceleracion por cuadro
 	ret			;8290
 L_8291:
-	ld a,(ix+000h)		;8291
+	ld a,(ix+000h)		;8291   ; +0x00 tipo
 	xor 010h		;8294
-	ld (ix+000h),a		;8296
+	ld (ix+000h),a		;8296   ; +0x00 tipo
 	dec de			;8299
 	ret			;829a
 L_829B:
@@ -402,18 +402,18 @@ L_829B:
 	dec de			;82bc
 	ret			;82bd
 L_82BE:
-	ld a,(ix+00ch)		;82be
+	ld a,(ix+00ch)		;82be   ; +0x0C velocidad X (alta)
 	jr L_82C7		;82c1
 L_82C3:
-	ld (ix+00ch),a		;82c3
+	ld (ix+00ch),a		;82c3   ; +0x0C velocidad X (alta)
 	inc de			;82c6
 L_82C7:
 	call L_8375		;82c7
 	jr z,L_82EF		;82ca
-	bit 2,(ix+000h)		;82cc
+	bit 2,(ix+000h)		;82cc   ; +0x00 tipo
 	jr z,L_82EF		;82d0
-	ld a,(ix+017h)		;82d2
-	ld l,(ix+016h)		;82d5
+	ld a,(ix+017h)		;82d2   ; +0x17 aceleracion X
+	ld l,(ix+016h)		;82d5   ; +0x16 aceleracion Y
 	cp l			;82d8
 	jr nz,L_82E1		;82d9
 	cp 0ffh		;82db
@@ -421,19 +421,19 @@ L_82C7:
 	ld a,b			;82df
 	ld l,c			;82e0
 L_82E1:
-	ld (ix+015h),b		;82e1
-	ld (ix+014h),c		;82e4
-	ld (ix+017h),a		;82e7
-	ld (ix+016h),l		;82ea
+	ld (ix+015h),b		;82e1   ; +0x15 destino X
+	ld (ix+014h),c		;82e4   ; +0x14 destino Y
+	ld (ix+017h),a		;82e7   ; +0x17 aceleracion X
+	ld (ix+016h),l		;82ea   ; +0x16 aceleracion Y
 	jr L_82F5		;82ed
 L_82EF:
-	ld (ix+017h),b		;82ef
-	ld (ix+016h),c		;82f2
+	ld (ix+017h),b		;82ef   ; +0x17 aceleracion X
+	ld (ix+016h),c		;82f2   ; +0x16 aceleracion Y
 L_82F5:
 	ld a,(de)			;82f5
 	cp 0e0h		;82f6
 	jp nc,L_8301		;82f8
-	ld a,(ix+00eh)		;82fb
+	ld a,(ix+00eh)		;82fb   ; +0x0E cuenta de la animacion
 	jp L_8314		;82fe
 L_8301:
 	sub 0e0h		;8301
@@ -451,27 +451,27 @@ L_830A:
 L_8313:
 	inc de			;8313
 L_8314:
-	ld (ix+00bh),a		;8314
-	ld (ix+00eh),a		;8317
-	ld (ix+008h),d		;831a
-	ld (ix+007h),e		;831d
-	ld a,(ix+005h)		;8320
-	ld (ix+00dh),a		;8323
+	ld (ix+00bh),a		;8314   ; +0x0B velocidad Y (baja)
+	ld (ix+00eh),a		;8317   ; +0x0E cuenta de la animacion
+	ld (ix+008h),d		;831a   ; +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+	ld (ix+007h),e		;831d   ; +0x07 estado (bit 7: ya preparado)
+	ld a,(ix+005h)		;8320   ; +0x05 fraccion de la Y
+	ld (ix+00dh),a		;8323   ; +0x0D velocidad X (baja)
 	sub a			;8326
-	ld (ix+00ah),a		;8327
-	ld (ix+021h),a		;832a
-	bit 4,(ix+000h)		;832d
+	ld (ix+00ah),a		;8327   ; +0x0A velocidad Y (alta)
+	ld (ix+021h),a		;832a   ; +0x21 dano que hace
+	bit 4,(ix+000h)		;832d   ; +0x00 tipo
 	jr z,L_8339		;8331
-	ld a,(ix+00fh)		;8333
+	ld a,(ix+00fh)		;8333   ; +0x0F cuadros por paso de animacion
 	and a			;8336
 	jr nz,L_833C		;8337
 L_8339:
-	ld (ix+020h),a		;8339
+	ld (ix+020h),a		;8339   ; +0x20 vida
 L_833C:
-	bit 3,(ix+009h)		;833c
+	bit 3,(ix+009h)		;833c   ; +0x09 pasos de aceleracion por cuadro
 	jr z,L_836C		;8340
-	ld h,(ix+023h)		;8342
-	ld l,(ix+022h)		;8345
+	ld h,(ix+023h)		;8342   ; +0x23 dinero que deja
+	ld l,(ix+022h)		;8345   ; +0x22 cuadros aturdido
 L_8348:
 	ld a,(hl)			;8348
 	and a			;8349
@@ -484,29 +484,29 @@ L_8348:
 	jr L_8348		;8351
 L_8353:
 	inc hl			;8353
-	ld (ix+023h),h		;8354
-	ld (ix+022h),l		;8357
+	ld (ix+023h),h		;8354   ; +0x23 dinero que deja
+	ld (ix+022h),l		;8357   ; +0x22 cuadros aturdido
 	ld (ix+01eh),a		;835a
 	rlca			;835d
 	rlca			;835e
 	rlca			;835f
 	and 003h		;8360
 	ld b,a			;8362
-	ld a,(ix+000h)		;8363
+	ld a,(ix+000h)		;8363   ; +0x00 tipo
 	and 0fch		;8366
 	or b			;8368
-	ld (ix+000h),a		;8369
+	ld (ix+000h),a		;8369   ; +0x00 tipo
 L_836C:
 	exx			;836c
-	ld d,(ix+000h)		;836d
-	ld e,(ix+009h)		;8370
+	ld d,(ix+000h)		;836d   ; +0x00 tipo
+	ld e,(ix+009h)		;8370   ; +0x09 pasos de aceleracion por cuadro
 	exx			;8373
 	ret			;8374
 L_8375:
 	ld bc,00000h		;8375
 	and a			;8378
 	ret z			;8379
-	add a,(ix+004h)		;837a
+	add a,(ix+004h)		;837a   ; +0x04 color del sprite
 	dec a			;837d
 	add a,a			;837e
 	ld c,a			;837f
@@ -517,7 +517,7 @@ L_8375:
 	ld b,(hl)			;8386
 	ret			;8387
 L_8388:
-	ld a,(ix+002h)		;8388
+	ld a,(ix+002h)		;8388   ; +0x02 X
 	add a,a			;838b
 	jp z,L_83AF		;838c
 	ld hl,0873bh		;838f
@@ -527,19 +527,19 @@ L_8388:
 	ld c,(hl)			;8396
 	inc hl			;8397
 	ld b,(hl)			;8398
-	ld d,(ix+020h)		;8399
+	ld d,(ix+020h)		;8399   ; +0x20 vida
 	call L_83B4		;839c
 	inc d			;839f
-	ld (ix+020h),d		;83a0
-	add a,(ix+001h)		;83a3
+	ld (ix+020h),d		;83a0   ; +0x20 vida
+	add a,(ix+001h)		;83a3   ; +0x01 Y
 	sub 00fh		;83a6
 	jr nc,L_83AB		;83a8
 	sub a			;83aa
 L_83AB:
-	ld (ix+00fh),a		;83ab
+	ld (ix+00fh),a		;83ab   ; +0x0F cuadros por paso de animacion
 	ret			;83ae
 L_83AF:
-	ld a,(ix+001h)		;83af
+	ld a,(ix+001h)		;83af   ; +0x01 Y
 	jr L_83AB		;83b2
 L_83B4:
 	ld l,d			;83b4
@@ -573,7 +573,7 @@ L_83D4:
 	ld a,(bc)			;83d9
 	ret			;83da
 L_83DB:
-	ld a,(ix+003h)		;83db
+	ld a,(ix+003h)		;83db   ; +0x03 patron del sprite
 	ld e,a			;83de
 	and 03fh		;83df
 	add a,a			;83e1
@@ -585,10 +585,10 @@ L_83DB:
 	ld c,(hl)			;83ea
 	inc hl			;83eb
 	ld b,(hl)			;83ec
-	ld d,(ix+021h)		;83ed
+	ld d,(ix+021h)		;83ed   ; +0x21 dano que hace
 	call L_83B4		;83f0
 	inc d			;83f3
-	ld (ix+021h),d		;83f4
+	ld (ix+021h),d		;83f4   ; +0x21 dano que hace
 	bit 7,e		;83f7
 	jp z,L_83FE		;83f9
 	cpl			;83fc
@@ -600,8 +600,8 @@ L_83FE:
 	jr c,L_8406		;8403
 	dec b			;8405
 L_8406:
-	ld l,(ix+016h)		;8406
-	ld h,(ix+017h)		;8409
+	ld l,(ix+016h)		;8406   ; +0x16 aceleracion Y
+	ld h,(ix+017h)		;8409   ; +0x17 aceleracion X
 	ld a,h			;840c
 	or l			;840d
 	ret z			;840e
@@ -620,14 +620,14 @@ L_8422:
 	inc h			;8422
 	ld l,000h		;8423
 L_8425:
-	ld (ix+016h),l		;8425
-	ld (ix+017h),h		;8428
+	ld (ix+016h),l		;8425   ; +0x16 aceleracion Y
+	ld (ix+017h),h		;8428   ; +0x17 aceleracion X
 	ret			;842b
 L_842C:
-	ld b,(ix+015h)		;842c
-	ld c,(ix+014h)		;842f
-	ld h,(ix+017h)		;8432
-	ld l,(ix+016h)		;8435
+	ld b,(ix+015h)		;842c   ; +0x15 destino X
+	ld c,(ix+014h)		;842f   ; +0x14 destino Y
+	ld h,(ix+017h)		;8432   ; +0x17 aceleracion X
+	ld l,(ix+016h)		;8435   ; +0x16 aceleracion Y
 	ld a,l			;8438
 	or h			;8439
 	ret z			;843a
@@ -659,8 +659,8 @@ L_8457:
 	jr z,L_846E		;845c
 	jr c,L_846E		;845e
 L_8460:
-	ld (ix+017h),b		;8460
-	ld (ix+016h),c		;8463
+	ld (ix+017h),b		;8460   ; +0x17 aceleracion X
+	ld (ix+016h),c		;8463   ; +0x16 aceleracion Y
 	ret			;8466
 L_8467:
 	push hl			;8467
@@ -669,8 +669,8 @@ L_8467:
 	pop hl			;846b
 	jr c,L_8460		;846c
 L_846E:
-	ld (ix+017h),h		;846e
-	ld (ix+016h),l		;8471
+	ld (ix+017h),h		;846e   ; +0x17 aceleracion X
+	ld (ix+016h),l		;8471   ; +0x16 aceleracion Y
 	ret			;8474
 L_8475:
 	push af			;8475
@@ -699,7 +699,7 @@ L_848C:
 	ld (ix+01eh),a		;8498
 	ret			;849b
 L_849C:
-	ld a,(ix+016h)		;849c
+	ld a,(ix+016h)		;849c   ; +0x16 aceleracion Y
 	rrca			;849f
 	rrca			;84a0
 	and 01fh		;84a1
@@ -714,24 +714,24 @@ L_84A7:
 	ld (0e34dh),a		;84b3
 	ret			;84b6
 L_84B7:
-	ld b,(ix+000h)		;84b7
+	ld b,(ix+000h)		;84b7   ; +0x00 tipo
 	bit 5,b		;84ba
 	call nz,L_84A7		;84bc
 	ld a,b			;84bf
 	and 003h		;84c0
 	ret z			;84c2
-	ld e,(ix+016h)		;84c3
-	ld d,(ix+017h)		;84c6
+	ld e,(ix+016h)		;84c3   ; +0x16 aceleracion Y
+	ld d,(ix+017h)		;84c6   ; +0x17 aceleracion X
 	ld a,e			;84c9
 	or d			;84ca
 	jr nz,L_84D0		;84cb
-	ld (ix+00fh),a		;84cd
+	ld (ix+00fh),a		;84cd   ; +0x0F cuadros por paso de animacion
 L_84D0:
 	bit 0,b		;84d0
 	jr nz,L_84D7		;84d2
 	ld de,00000h		;84d4
 L_84D7:
-	ld a,(ix+006h)		;84d7
+	ld a,(ix+006h)		;84d7   ; +0x06 fraccion de la X
 	ld c,a			;84da
 	bit 1,b		;84db
 	ld b,000h		;84dd
@@ -753,7 +753,7 @@ L_84EF:
 L_8500:
 	ld hl,0e34bh		;8500
 	add hl,bc			;8503
-	ld a,(ix+00fh)		;8504
+	ld a,(ix+00fh)		;8504   ; +0x0F cuadros por paso de animacion
 	ld (hl),a			;8507
 	sla c		;8508
 	ld hl,0e343h		;850a
@@ -783,7 +783,7 @@ L_851C:
 	ld b,006h		;8525
 	sub a			;8527
 L_8528:
-	ld (ix+000h),a		;8528
+	ld (ix+000h),a		;8528   ; +0x00 tipo
 	add ix,de		;852b
 	djnz L_8528		;852d
 	pop ix		;852f
@@ -855,13 +855,13 @@ L_855C:
 	ld b,a			;8584
 	ld c,(ix+01ch)		;8585
 	sub a			;8588
-	ld (ix+009h),a		;8589
-	ld (ix+00ah),a		;858c
+	ld (ix+009h),a		;8589   ; +0x09 pasos de aceleracion por cuadro
+	ld (ix+00ah),a		;858c   ; +0x0A velocidad Y (alta)
 	ld (ix+01dh),a		;858f
 	ld (ix+01eh),a		;8592
 	inc a			;8595
-	ld (ix+00dh),a		;8596
-	ld (ix+00bh),a		;8599
+	ld (ix+00dh),a		;8596   ; +0x0D velocidad X (baja)
+	ld (ix+00bh),a		;8599   ; +0x0B velocidad Y (baja)
 	jr L_85A0		;859c
 L_859E:
 	ld (de),a			;859e
@@ -921,11 +921,11 @@ L_86A7:
 	ld b,003h		;86af
 	ld ix,0e350h		;86b1
 L_86B5:
-	set 5,(ix+009h)		;86b5
-	set 4,(ix+009h)		;86b9
-	ld (ix+019h),000h		;86bd
-	ld (ix+01ah),000h		;86c1
-	ld (ix+018h),a		;86c5
+	set 5,(ix+009h)		;86b5   ; +0x09 pasos de aceleracion por cuadro
+	set 4,(ix+009h)		;86b9   ; +0x09 pasos de aceleracion por cuadro
+	ld (ix+019h),000h		;86bd   ; +0x19 sprites que gasta
+	ld (ix+01ah),000h		;86c1   ; +0x1A cuadros sin poder ser herido / tipo que sale
+	ld (ix+018h),a		;86c5   ; +0x18 dano recibido
 	add ix,de		;86c8
 	djnz L_86B5		;86ca
 	pop ix		;86cc
@@ -1596,19 +1596,19 @@ L_AF14:
 	ldir		;af1f
 	ld hl,0e025h		;af21
 	ld c,000h		;af24
-	ld a,(0e063h)		;af26
+	ld a,(0e063h)		;af26   ; 0xE063 bolsas de dinero: bits (b7:501B)
 	ld b,008h		;af29
 	call L_B4E8		;af2b
 	ld a,(0e064h)		;af2e
 	ld b,006h		;af31
 	call L_B4E8		;af33
-	ld a,(0e061h)		;af36
+	ld a,(0e061h)		;af36   ; 0xE061 vida: los bits de los aumentos (b7:4F42)
 	ld b,008h		;af39
 	call L_B4E8		;af3b
 	ld a,(0e062h)		;af3e
 	ld b,005h		;af41
 	call L_B4E8		;af43
-	ld a,(0e020h)		;af46
+	ld a,(0e020h)		;af46   ; 0xE020 espada: fuerza - 1 (b7:58D5)
 	cp 002h		;af49
 	jr nz,L_AF51		;af4b
 	ld a,001h		;af4d
@@ -1623,28 +1623,28 @@ L_AF59:
 L_AF5A:
 	ld b,002h		;af5a
 	call L_B4E8		;af5c
-	ld a,(0e01fh)		;af5f
+	ld a,(0e01fh)		;af5f   ; 0xE01F escudo (b7:5868)
 	ld b,002h		;af62
 	call L_B4E8		;af64
-	ld a,(0e021h)		;af67
+	ld a,(0e021h)		;af67   ; 0xE021 objeto 0xE021 (b7:4E85)
 	ld b,002h		;af6a
 	call L_B4E8		;af6c
-	ld a,(0e01dh)		;af6f
+	ld a,(0e01dh)		;af6f   ; 0xE01D objetos (bits; b7:4E90)
 	ld b,003h		;af72
 	call L_B4E8		;af74
-	ld a,(0e05fh)		;af77
+	ld a,(0e05fh)		;af77   ; 0xE05F cristales (b7:5075)
 	ld b,007h		;af7a
 	call L_B4E8		;af7c
 	ld a,(0e051h)		;af7f
 	ld b,006h		;af82
 	call L_B4E8		;af84
-	ld a,(0e050h)		;af87
+	ld a,(0e050h)		;af87   ; 0xE050 dinero (b7:503E)
 	ld b,008h		;af8a
 	call L_B4E8		;af8c
-	ld a,(0e01eh)		;af8f
+	ld a,(0e01eh)		;af8f   ; 0xE01E jefes vencidos (b7:593D)
 	ld b,007h		;af92
 	call L_B4E8		;af94
-	ld a,(0e0a4h)		;af97
+	ld a,(0e0a4h)		;af97   ; 0xE0A4 objetos 0x0C que se tienen (b7:4EB4)
 	ld b,002h		;af9a
 	call L_B4E8		;af9c
 	ld a,r		;af9f
@@ -1794,21 +1794,21 @@ L_B096:
 	ret			;b09b
 L_B09C:
 	ld a,022h		;b09c
-	call 04046h		;b09e
+	call 04046h		;b09e   ; b1 funcion 0x02
 	call 04055h		;b0a1
 	ld a,060h		;b0a4
-	call 04046h		;b0a6
+	call 04046h		;b0a6   ; b3 funcion 0x00
 	call 0408bh		;b0a9
 	call 04010h		;b0ac
 	ld a,0c2h		;b0af
-	call 04046h		;b0b1
+	call 04046h		;b0b1   ; b6 funcion 0x02
 	call 04019h		;b0b4
 	ld hl,0b23dh		;b0b7
 	call 04022h		;b0ba
 	ld a,010h		;b0bd
-	call 0404ch		;b0bf
+	call 0404ch		;b0bf   ; sonido 0x10
 	ld hl,00000h		;b0c2
-	ld (0e017h),hl		;b0c5
+	ld (0e017h),hl		;b0c5   ; 0xE017 columna de la pantalla en el mundo (b7:4CBC)
 	ld hl,0e080h		;b0c8
 	ld de,0e081h		;b0cb
 	ld (hl),000h		;b0ce
@@ -1849,16 +1849,16 @@ L_B0E9:
 	call L_B4C2		;b119
 	or a			;b11c
 	jp nz,L_B1E6		;b11d
-	ld a,(0e000h)		;b120
+	ld a,(0e000h)		;b120   ; 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
 	bit 4,a		;b123
 	jr z,L_B15C		;b125
 	xor a			;b127
-	ld (0e075h),a		;b128
+	ld (0e075h),a		;b128   ; 0xE075 el disparo se ha soltado (b7:451A)
 	call L_B549		;b12b
 	jp c,L_B0E9		;b12e
 	push af			;b131
 	ld a,021h		;b132
-	call 0404ch		;b134
+	call 0404ch		;b134   ; sonido 0x21
 	ld hl,(0e07bh)		;b137
 	ld de,00020h		;b13a
 	add hl,de			;b13d
@@ -1875,13 +1875,13 @@ L_B0E9:
 	jp z,L_B336		;b156
 	jp L_B18C		;b159
 L_B15C:
-	ld hl,0e075h		;b15c
+	ld hl,0e075h		;b15c   ; 0xE075 el disparo se ha soltado (b7:451A)
 	ld a,(hl)			;b15f
 	or a			;b160
 	jr nz,L_B0E9		;b161
 	ld (hl),001h		;b163
 	ld a,021h		;b165
-	call 0404ch		;b167
+	call 0404ch		;b167   ; sonido 0x21
 	ld hl,(0e07bh)		;b16a
 	ld de,00020h		;b16d
 	add hl,de			;b170
@@ -1948,7 +1948,7 @@ L_B1D9:
 	ld (0e07dh),hl		;b1e1
 	jr $+86		;b1e4
 L_B1E6:
-	ld de,(0e017h)		;b1e6
+	ld de,(0e017h)		;b1e6   ; 0xE017 columna de la pantalla en el mundo (b7:4CBC)
 	ld c,a			;b1ea
 	ld b,000h		;b1eb
 	ld hl,0b1f6h		;b1ed
@@ -2009,7 +2009,7 @@ L_B229:
 L_B234:
 	ld d,000h		;b234
 L_B236:
-	ld (0e017h),de		;b236
+	ld (0e017h),de		;b236   ; 0xE017 columna de la pantalla en el mundo (b7:4CBC)
 L_B23A:
 	jp L_B0E9		;b23a
 
@@ -2035,7 +2035,7 @@ DATA_B23D:
 
 
 L_B2F5:
-	ld bc,(0e017h)		;b2f5
+	ld bc,(0e017h)		;b2f5   ; 0xE017 columna de la pantalla en el mundo (b7:4CBC)
 	ld a,b			;b2f9
 	add a,a			;b2fa
 	add a,b			;b2fb
@@ -2209,13 +2209,13 @@ L_B3CA:
 	ld c,000h		;b3f9
 	ld b,008h		;b3fb
 	call L_B51E		;b3fd
-	ld (0e063h),a		;b400
+	ld (0e063h),a		;b400   ; 0xE063 bolsas de dinero: bits (b7:501B)
 	ld b,006h		;b403
 	call L_B51E		;b405
 	ld (0e064h),a		;b408
 	ld b,008h		;b40b
 	call L_B51E		;b40d
-	ld (0e061h),a		;b410
+	ld (0e061h),a		;b410   ; 0xE061 vida: los bits de los aumentos (b7:4F42)
 	ld b,005h		;b413
 	call L_B51E		;b415
 	ld (0e062h),a		;b418
@@ -2228,44 +2228,44 @@ L_B3CA:
 	add hl,de			;b427
 	ld a,(hl)			;b428
 	pop hl			;b429
-	ld (0e020h),a		;b42a
+	ld (0e020h),a		;b42a   ; 0xE020 espada: fuerza - 1 (b7:58D5)
 	ld b,002h		;b42d
 	call L_B51E		;b42f
-	ld (0e01fh),a		;b432
+	ld (0e01fh),a		;b432   ; 0xE01F escudo (b7:5868)
 	ld b,002h		;b435
 	call L_B51E		;b437
-	ld (0e021h),a		;b43a
+	ld (0e021h),a		;b43a   ; 0xE021 objeto 0xE021 (b7:4E85)
 	ld b,003h		;b43d
 	call L_B51E		;b43f
-	ld (0e01dh),a		;b442
+	ld (0e01dh),a		;b442   ; 0xE01D objetos (bits; b7:4E90)
 	ld b,007h		;b445
 	call L_B51E		;b447
-	ld (0e05fh),a		;b44a
+	ld (0e05fh),a		;b44a   ; 0xE05F cristales (b7:5075)
 	ld b,006h		;b44d
 	call L_B51E		;b44f
 	ld (0e051h),a		;b452
 	ld b,008h		;b455
 	call L_B51E		;b457
-	ld (0e050h),a		;b45a
+	ld (0e050h),a		;b45a   ; 0xE050 dinero (b7:503E)
 	ld b,007h		;b45d
 	call L_B51E		;b45f
-	ld (0e01eh),a		;b462
+	ld (0e01eh),a		;b462   ; 0xE01E jefes vencidos (b7:593D)
 	ld b,002h		;b465
 	call L_B51E		;b467
-	ld (0e0a4h),a		;b46a
+	ld (0e0a4h),a		;b46a   ; 0xE0A4 objetos 0x0C que se tienen (b7:4EB4)
 	ld a,001h		;b46d
-	ld (0e075h),a		;b46f
+	ld (0e075h),a		;b46f   ; 0xE075 el disparo se ha soltado (b7:451A)
 L_B472:
 	call 04028h		;b472
 	call 04025h		;b475
-	ld a,(0e000h)		;b478
+	ld a,(0e000h)		;b478   ; 0xE000 mando (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo; b7:4353)
 	bit 4,a		;b47b
 	jr z,L_B485		;b47d
 	xor a			;b47f
-	ld (0e075h),a		;b480
+	ld (0e075h),a		;b480   ; 0xE075 el disparo se ha soltado (b7:451A)
 	jr L_B472		;b483
 L_B485:
-	ld a,(0e075h)		;b485
+	ld a,(0e075h)		;b485   ; 0xE075 el disparo se ha soltado (b7:451A)
 	or a			;b488
 	jr nz,L_B472		;b489
 	call 04010h		;b48b
@@ -2303,7 +2303,7 @@ L_B4A7:
 	jp L_B0D5		;b4bf
 L_B4C2:
 	call 04025h		;b4c2
-	ld a,(0e001h)		;b4c5
+	ld a,(0e001h)		;b4c5   ; 0xE001 direccion 1-9 (4 quieto; b7:43B8)
 	ld hl,0e076h		;b4c8
 	cp (hl)			;b4cb
 	ld b,a			;b4cc

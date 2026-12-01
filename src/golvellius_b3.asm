@@ -69,7 +69,7 @@ DATA_805C:
 
 L_8098:
 	ld hl,0b4e2h		;8098
-	ld a,(0e06bh)		;809b
+	ld a,(0e06bh)		;809b   ; 0xE06B jefe de la sala (b7:4834)
 	add a,a			;809e
 	ld e,a			;809f
 	ld d,000h		;80a0

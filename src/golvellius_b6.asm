@@ -32,7 +32,7 @@ L_8016:
 L_8018:
 	call 04043h		;8018
 	ld a,014h		;801b
-	call 0404ch		;801d
+	call 0404ch		;801d   ; sonido 0x14
 	ld hl,0820dh		;8020
 	ld (0e06fh),hl		;8023
 	ld hl,(0820bh)		;8026
@@ -152,7 +152,7 @@ L_80D9:
 	ret			;80e3
 L_80E4:
 	ld a,062h		;80e4
-	jp 04046h		;80e6
+	jp 04046h		;80e6   ; b3 funcion 0x02
 L_80E9:
 	call 04010h		;80e9
 	ld hl,03800h		;80ec

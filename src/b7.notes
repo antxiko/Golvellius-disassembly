@@ -1,0 +1,2959 @@
+B 0x4000 ===== la cabecera del banco 7: "AB", INIT 0x40B8, "IA862" =====
+D 0x4000 0x4010 cabecera  "AB", INIT 0x40B8 y la marca "IA862" en blanco
+B 0x4010 ===== los 56 vectores del banco 7 (jp): los bancos 0-6 llaman por aqui, que no se mueve =====
+L 0x40B8 inicio  la INIT del banco 7: ganchos, ranuras, VDP, sonido, y al bucle del juego
+C 0x40B8 sin interrupciones hasta que una rutina de la BIOS ponga `ei`
+C 0x40B9 la pila de la BIOS
+C 0x40BC modo 1 de interrupciones (0x0038)
+C 0x40BE H.KEYI (0xFD9A) = jp 0x5258: la interrupcion del juego
+C 0x40C9 RSLREG: la ranura del cartucho (pagina 1)...
+C 0x40CC ...tambien en la pagina 2 (bits 4-5)
+C 0x40D4 WSLREG
+C 0x40D7 pantalla apagada
+C 0x40DA la tabla de nombres a espacios
+C 0x40DD los 32 objetos de 0xD000 a cero
+C 0x40E0 b1 funcion 2: prepara el sonido
+C 0x40E5 b4 funcion 0x1B
+C 0x40EA RDVDP: borra la peticion de interrupcion pendiente
+C 0x40ED los 8 registros del VDP de b7:4339 (SCREEN 2)
+L 0x40F3 partida_nueva  el titulo y el menu (b7:4490), y empieza o continua una partida
+C 0x40F3 el titulo y el menu; vuelve con NEW GAME o CONTINUE elegido
+C 0x40FC b4 funcion 0x17
+C 0x4101 b4 funcion 0x1A
+C 0x410C 0xE03D = 0xE022
+C 0x4121 0xE03C distinto de 0: sigue sin la presentacion
+C 0x412D "WELCOME]" (b7:42AE) a la VRAM 0x3988
+C 0x413F sonido 4 (la musica de la presentacion)
+C 0x4144 0x80 cuadros de espera
+C 0x414D 0xE05A = 4
+C 0x4152 0xE06B = 8
+C 0x4157 b5 funcion 0x0A
+C 0x415C 0xE049: 0 la primera vez
+C 0x4174 pantalla apagada
+C 0x417A b3 funcion 0
+C 0x417F los objetos a cero
+C 0x4185 0xE0A1 = 1
+C 0x418A coloca al jugador
+C 0x418D el objeto 0 (0xD000) es Kelesis: tipo 1 en Y 0xA0, X 0x60
+L 0x419D en_la_zona  la zona (0xE020) con su musica y el bucle de cada cuadro
+C 0x419D la pila limpia: aqui se vuelve de todo lo que acaba una zona
+C 0x41A3 0xE020 = la zona: 0 -> musica 2, 2 -> 0x1F, las demas -> 0x20
+C 0x41B7 la musica de la zona
+C 0x41BA 0xE015 = 3
+L 0x41BF bucle_zona  cada cuadro: espera la interrupcion, b5 funcion 0x15, los objetos, ... hasta que 0xE06C lo corta
+C 0x41BF espera a la interrupcion (un cuadro)
+C 0x41C2 b5 funcion 0x15
+C 0x41C7 mueve los 28 objetos (tabla de tipos b7:7F03)
+C 0x41CD b4 funcion 0
+C 0x41D2 0xE06C distinto de 0: Kelesis ha muerto, GAME OVER (b7:519D)
+L 0x41DB bucle_cueva  como el de la zona, contando en 0xE042 y con 0xE05B (si llega a 0, al final de b7:421F)
+C 0x41E3 0xE05B a cero: se acabo
+C 0x41F5 cada 16 cuadros (0xE042) b5 funcion 3 ...
+C 0x420B ... y a los 8, b5 funcion 1 y b7:4A66
+C 0x4213 b5 funcion 2 y b4 funcion 0x0D
+C 0x421F se acabo: b1 funcion 9 (sonido) y b4 funcion 0x0F
+L 0x422C bucle_jefe  el bucle con 0xE05B y la cuenta de 0xE042 por la velocidad de 0xD00C-0xD00D
+C 0x4246 0xE052 = 0: nada que hacer este cuadro
+C 0x424F A = 0xD00C-0xD00D / 16 (velocidad del objeto 0)
+C 0x4261 0xE042 += A: con acarreo...
+C 0x4266 ...sin acarreo, otro cuadro
+L 0x4295 bucle_espera  solo los objetos hasta que 0xE06C lo corta; 0xE0A2 = 1
+D 0x42AE 0x42B6 txt_welcome  "WELCOME]" en el juego de caracteres del juego
+L 0x42B6 espera_cuadro  espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x42B6 0xE002: cuadros contados por la interrupcion
+C 0x42BD a cero
+L 0x42C2 pon_vdp  pantalla apagada, sonido 0 y los 8 registros del VDP de b7:4339
+C 0x42C5 b1 funcion 0
+C 0x42CA borra la peticion de interrupcion
+C 0x42CD la lista
+C 0x42D0 desde el registro 0
+C 0x42D2 los 8
+C 0x42D6 WRTVDP
+C 0x42DE b3 funcion 0 y vuelve
+D 0x4339 0x4341 regs_vdp  los 8 registros: SCREEN 2, sprites de 16x16 ampliados, nombres 0x3800, colores 0x2000, patrones 0x0000, atributos 0x3B00, sprites 0x1800, borde 1
+L 0x42E3 pon_marcador  los patrones del marcador (b2 0x80C9) a la VRAM 0x1860
+C 0x42E6 b2 funcion 1 (0x41) por 0x472A: HL = los graficos
+C 0x42EB 0x380 bytes a la VRAM 0x1860
+L 0x42F7 borra_nombres  la tabla de nombres (0x3800) a 0x20
+L 0x4303 borra_objetos_2  los objetos 2-27 (0xD060, 0x1A) a cero
+L 0x430A borra_objetos  los 32 objetos de 0xD000 a cero: tipo 0, Y 0xF0, lo demas 0
+C 0x430F +0: tipo 0 (libre)
+C 0x4312 0x2E bytes mas
+C 0x4314 +1: Y = 0xF0, fuera de la pantalla
+C 0x4317 +2..+0x2F a 0
+C 0x431D el siguiente objeto (0x30 bytes)
+C 0x431F 0xE01B y 0xE047 a 0
+L 0x4327 oculta_sprites  0xE00B = 0 y Y = 0xD0 en el primer atributo: ningun sprite
+L 0x4341 vdp_sin_irq  R1 = 0xC2: pantalla encendida, sin interrupcion
+L 0x4347 vdp_con_irq  R1 = 0xE2: pantalla encendida, con interrupcion
+L 0x434D pantalla_off  R1 = 0x80: pantalla apagada
+L 0x4353 lee_mando  0xE000 = mandos 1 y 2 + cursores y espacio (bits a 0: 0 arriba, 1 abajo, 2 izq, 3 der, 4 disparo); 0xE001 = la direccion
+C 0x4353 sin interrupcion mientras se lee el PSG
+C 0x4356 PSG 15 = 0x8F: el mando 1
+C 0x435D PSG 14: sus botones y direcciones
+C 0x4362 a 0xE000
+C 0x4366 PSG 15 = 0xCF: el mando 2
+C 0x4372 los dos juntos (un bit a 0 en cualquiera vale)
+C 0x4374 el boton B tambien dispara
+C 0x437A la fila 8 del teclado
+C 0x437F espacio = disparo
+C 0x4385 arriba
+C 0x438B abajo
+C 0x4391 izquierda
+C 0x4397 derecha
+C 0x439D C = 0xE000
+C 0x439E A = 4, quieto
+C 0x43A4 arriba: +1
+C 0x43AA abajo: -1
+C 0x43B0 izquierda: -3
+C 0x43B6 derecha: +3
+C 0x43B8 0xE001: 1-9 como un teclado numerico de lado (4 quieto)
+L 0x43BE despacha  salta a la palabra A de la tabla HL (vector 0x401F)
+L 0x43C9 pon_2_cifras  A (0-99) en decimal en la VRAM HL; la decena 0 en blanco (0xF0); A = 0xFF pinta los patrones 0x3A-0x3C
+C 0x43CD C = decenas
+C 0x43D1 resta 10 hasta pasarse
+C 0x43D5 B = unidades
+C 0x43D9 decena 0: en blanco
+C 0x43DC la cifra (0x30 = '0')
+C 0x43E5 las unidades
+L 0x43E8 cifra_blanca  A = 0xF0 (0xF0 + 0x30 = 0x20, espacio)
+C 0x43EB A = 0xFF: los tres patrones 0x3A, 0x3B, 0x3C
+L 0x4419 azar  un numero al azar en 0xE006-0xE007, revuelto con R
+L 0x442B a_vram  copia BC bytes de HL a la VRAM DE (vector 0x4013)
+C 0x442C SETWRT con DE
+C 0x4430 DE = la cuenta
+C 0x4432 C = el puerto de datos del VDP
+C 0x4436 un byte
+C 0x443B hasta BC
+L 0x443F de_vram  copia BC bytes de la VRAM HL a DE
+C 0x443F SETRD
+C 0x4445 C = el puerto de datos del VDP (lectura)
+L 0x4490 titulo  el titulo, la espera del disparo y el menu NEW GAME / CONTINUE
+C 0x4490 b1 funcion 2: silencio
+C 0x4495 sin sprites
+C 0x4498 sin objetos
+C 0x449B sonido 4: la musica del titulo (por b7:4758, A' = 4)
+C 0x44A0 pantalla apagada
+C 0x44A3 los 5 primeros atributos fuera (Y = 0xD0)
+C 0x44AE b0 funcion 2: el dibujo del titulo
+L 0x44B3 titulo_espera  cada cuadro b4 funcion 0x19 y el mando, hasta el disparo
+C 0x44B6 b4 funcion 0x19, cada cuadro del titulo
+C 0x44BE disparo (bit 4 a 0)?
+C 0x44C8 sin interrupcion
+C 0x44CB VRAM 0x1100: 8 bytes a 0
+C 0x44D5 VRAM 0x3A00: los nombres de las filas 16-23 a espacios
+C 0x44E9 b3 funcion 6 (0x66) por 0x472A: unos patrones
+C 0x44EE 0x800 bytes a la VRAM 0x1000
+C 0x4500 b3 funcion 7 (0x67) por 0x472A: mas patrones
+C 0x4505 0x800 bytes a la VRAM 0x3000
+C 0x4514 el menu: NEW GAME / CONTINUE (b7:457D)
+C 0x451A 0xE075 = 1: el disparo tiene que soltarse antes
+L 0x451F menu_1  NEW GAME o CONTINUE: arriba/abajo mueve la flecha (0xE078), el disparo elige
+C 0x4525 abajo (0xE001 = 3): CONTINUE
+C 0x4533 arriba (5): NEW GAME
+C 0x4540 disparo?
+C 0x4548 suelto: 0xE075 = 0
+C 0x454F la flecha en la opcion 0xE078
+C 0x4558 el disparo cuenta solo si se habia soltado
+C 0x4562 0xE03C = 0
+C 0x4566 CONTINUE: al segundo menu
+C 0x456D NEW GAME: pantalla en blanco...
+C 0x4576 ...0xE0A1 = 0 y los registros del VDP; vuelve a b7:40F6
+D 0x457D 0x45A0 txt_menu_1  [VRAM 0x3A2C]"NEW GAME" [0x3A6C]"CONTINUE" [0x3ACC] los patrones 0x21-0x28 (COMPILE); 0xFFFF acaba
+L 0x45A0 menu_2  LAST GAME CONTINUE o PASSWORD CONTINUE (0xE079)
+C 0x45A0 el texto de b7:4609
+C 0x45AC abajo: PASSWORD CONTINUE
+C 0x45BA arriba: LAST GAME CONTINUE
+C 0x45C4 disparo? si no, 0xE075 = 0 (soltado)
+C 0x45D1 solo si se habia soltado
+C 0x45E0 0xE06C = 0
+C 0x45E4 PASSWORD CONTINUE: 0xE0A1 = 1 y b1 funcion 7 (0x27): la pantalla de la contrasena
+C 0x45F4 LAST GAME CONTINUE: 0xE03C = 0xE0A1 y los registros del VDP
+C 0x4600 la flecha
+D 0x4609 0x4634 txt_menu_2  [VRAM 0x3A2C]"LAST GAME CONTINUE" [0x3A6C]"PASSWORD CONTINUE"; 0xFFFF acaba
+L 0x4634 pon_flecha  A = 0: la flecha (patron 0x1A) en la fila de 0x3A2A y espacio en 0x3A6A; si no, al reves
+L 0x465D presenta  "COMPILE PRESENTS" (b7:4699) con el sonido 0x1D, 0x80 cuadros o hasta el disparo
+C 0x4660 la pantalla a espacios
+C 0x4663 los patrones 0x21-0x28 (el logo) en 0x396C
+C 0x466F "COMPILE PRESENTS" en 0x39A8
+C 0x467E sonido 0x1D
+C 0x4683 0x80 cuadros...
+C 0x468C ...o hasta el disparo
+D 0x4699 0x46B1 txt_presenta  los patrones 0x21-0x28 (el logo de Compile) y "COMPILE PRESENTS"
+L 0x46B1 dir_nombre  HL = 0x3800 + B*0x20 + C: la VRAM de la columna C, fila B de la tabla de nombres
+L 0x46BD dir_ee00  HL = 0xEE00 + B*12 + C
+L 0x46CC dir_nombre_2  HL = 0x3800 + B*0x40 + C*2 (casillas de 2x2)
+L 0x46DB objeto_libre  HL = el primer objeto libre (tipo 0) de los 23 de 0xD060; acarreo si no hay
+L 0x46EB parpadeo  cada 0x20 cuadros (0xE040) alterna 0xE046 y pinta 0xE044/0xE045 por b7:4AB8
+L 0x4706 tabla_e200  0x90 punteros en 0xE200: el principio de cada registro de b2 funcion 0x10 (el primer byte de cada uno es su largo); deja el banco 4
+C 0x4708 b2 funcion 0x10 (0x50) por 0x472A
+C 0x470F 0x90 registros
+C 0x4712 A = su largo
+C 0x4714 su direccion (la de despues del largo) a la tabla
+C 0x4718 DE += el largo: el siguiente
+C 0x4721 el banco 4 en 0x8000
+L 0x472A busca  A = bbbiiiii: pone el banco A >> 5 en 0x8000 (y en 0xE041) y deja en HL la palabra i de su tabla de 0x8000
+C 0x472A L = A rotado: la funcion * 2 en los bits 1-5
+C 0x472C los 3 bits altos de A, abajo: el banco
+C 0x4730 la copia del banco en RAM
+C 0x4733 el registro del mapper (ventana 0x8000)
+C 0x4736 HL = 0x8000 + i*2
+C 0x473C HL = la palabra
+L 0x4741 salta  busca y salta a la funcion (vector 0x4049)
+L 0x4745 llama  como salta, pero vuelve con el banco que habia (vector 0x4046)
+C 0x4746 guarda el banco de ahora
+C 0x474B a la funcion
+L 0x474E vuelve_banco  repone el banco guardado en la pila; A queda como la dejo la funcion
+L 0x4758 sonido  pide el sonido A (lo pasa en A') a b1 funcion 3 (0x23); vuelve con el banco que habia (vector 0x404C)
+C 0x475D vuelve por b7:474E
+L 0x4768 limpia_24x24  pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de nombres (la zona de juego; el marcador queda)
+L 0x4789 graficos_a  los patrones de sprite y del fondo del grupo 0xE05A y los sprites de b4/b2 (0x95, 0x96, 0x46, 0x43, 0x45, 0x4D); deja el banco 5
+C 0x4789 los patrones del fondo de 0xE05A
+C 0x478C b4 funcion 0x15 (0x95): 0x100 bytes a los sprites 0x1800
+C 0x479A b4 funcion 0x16: 0xE0 bytes a 0x1900
+C 0x47A8 b2 funcion 6: 0x80 bytes a 0x1C00
+C 0x47B6 b2 funcion 3: 0x380 bytes a 0x1C80
+C 0x47C4 b2 funcion 5: 0xE0 bytes a 0x1A20
+C 0x47D2 b2 funcion 0x0D: 0x40 bytes a 0x1BC0
+C 0x47E0 el banco 5 en 0x8000
+L 0x47E9 lee_pantalla  copia de la VRAM las 24x24 casillas de la zona de juego (0x3800) a la RAM de (0xE00E)
+C 0x47EC C = el puerto de lectura del VDP
+C 0x47F0 24 filas
+C 0x47F9 SETRD en la fila
+C 0x47FE 24 columnas
+C 0x4807 la fila siguiente de la VRAM (0x20)
+L 0x4812 a_la_sala_del_jefe  si 0xE05A < 9: la sala del jefe 0xE06B (0-7) con sus graficos en el fondo; si no, b4 funcion 0x1C
+C 0x4812 0xE05A >= 9: no hay jefe aqui
+C 0x4819 0xE050 = 0xE04E
+C 0x4822 b4 funcion 0x1C
+C 0x4827 b1 funcion 2 (silencio) y pantalla apagada
+C 0x482F b3 funcion 4 (0x64) por 0x472A: la tabla de los jefes (b3:9932, 4 bytes por jefe)
+C 0x4834 0xE06B = el jefe; 8 o mas: nada
+C 0x483A HL = la entrada: puntero a los colores y a los patrones
+C 0x4844 los colores
+C 0x4849 0x468 bytes de colores al tercio 1 (0x2300)...
+C 0x4854 ...y al tercio 2 (0x2B00)
+C 0x485D los patrones: al tercio 1 (0x0300)...
+C 0x4869 ...y al tercio 2 (0x0B00)
+C 0x4872 b2 funcion 1: 0x40 bytes de sprite a 0x1860
+C 0x4880 b2 funcion 0x0F: 0x40 bytes a 0x1C00
+C 0x488E b2 funcion 0x0E: 0x120 bytes a 0x1C40
+C 0x489C b2 funcion 0x0D: 0x20 bytes a 0x1D60
+C 0x48AA b3 funcion 5 (0x65)
+C 0x48AF el fondo del jefe: 24 filas de 20 casillas desde la columna 2 (0x3802)
+C 0x48B7 24 filas
+C 0x48BD 20 columnas
+C 0x48BF D = 0x20 + (fila & 3) * 4: el patron de la casilla sale de su posicion (un mosaico de 4x4)
+C 0x48C8 + (columna & 3) ^ 2
+C 0x48D3 la fila siguiente (20 + 12)
+C 0x48DB los bordes: 12 parejas de filas con los patrones 0x3A-0x3F
+C 0x492A sin sprites
+C 0x4932 sin objetos
+C 0x4935 el objeto 0 es Kelesis de la sala del jefe (tipo 0x1E)
+C 0x493A el objeto 2 (0xD060) es el jefe: tipo 0x20 + 0xE06B (b5, funciones 12-19)
+C 0x4942 0xE0A0 = 1
+C 0x4947 al bucle de espera (b7:4295)
+L 0x494D graficos_b  como graficos_a con otro juego (b4 0x93/0x94, b2 0x47/0x48/0x4D); deja el banco 5
+C 0x4950 b4 funcion 0x13: 0x120 bytes a 0x1800
+C 0x495E b4 funcion 0x14: 0x1E0 bytes a 0x1920
+C 0x496C b2 funcion 7: 0x80 bytes a 0x1C00
+C 0x497A b2 funcion 8: 0x380 bytes a 0x1C80
+C 0x4988 b2 funcion 0x0D: 0x40 bytes a 0x1BC0
+L 0x499F patrones_grupo  los patrones del grupo 0xE05A: de b6 (0xC1) los 0-8 y de b5 (0xB4) desde el 9; 0x68 bytes a cada tercio
+C 0x499F 0xE05A >= 9: tabla de b5 funcion 0x14, indice 0xE05A - 9
+C 0x49B2 si no, tabla de b6 funcion 1
+C 0x49BA 4 bytes por grupo: patrones y colores
+C 0x49C7 los patrones 0x80-0x8C de los tres tercios (0x0400, 0x0C00, 0x1400)
+C 0x49E6 los colores a 0x2400, 0x2C00 y 0x3400
+L 0x4A09 sprites_b4_12  b4 funcion 0x12 (0x92): la palabra DE de su tabla, 0x60 bytes a los sprites 0x1800; y b4 funcion 3
+L 0x4A27 sprites_b4_11  igual con b4 funcion 0x11 y b4 funcion 4
+L 0x4A45 nuevo_objeto  A = tipo: lo pone en el primer objeto libre si hay menos de 6 (0xE047) y 0xE01B < 0x1B (sube 2)
+C 0x4A46 0xE047 = cuantos hay: 6 como mucho
+C 0x4A4C 0xE01B < 0x1B
+C 0x4A52 0xE01B += 2
+C 0x4A57 uno mas
+C 0x4A5B HL = el libre
+C 0x4A62 su tipo
+L 0x4A66 sale_enemigo  si 0xE053 & 0x0F no es 0, el tipo de la tabla b7:4A78 en esa posicion - 1
+D 0x4A78 0x4A7F tipos_4A78  7 tipos de objeto por 0xE053 & 0x0F (1-7)
+L 0x4A7F baja_objetos  resta 8 a la Y de los objetos 1-27 (0xD032, ...)
+L 0x4A8F sale_enemigo_2  con el 0xE053 de antes (0xE06A): el tipo de b7:4AA9 en esa posicion - 1
+D 0x4AA9 0x4AB8 tipos_4AA9  15 tipos de objeto por 0xE06A & 0x0F
+L 0x4AB8 sale_tipo_3  un objeto de tipo 3 con +0x1A = A en una casilla libre al azar del mapa de casillas de 0xEE00 (12x12); Z: +8 = 4, NZ: +8 = 0x44
+C 0x4AB9 hasta 6 objetos (0xE047) y 0xE01B < 0x1B
+C 0x4ACE HL = un objeto libre, en IY
+C 0x4AE4 tipo 3
+C 0x4AE8 una casilla al azar de las 0x80 desde 0xEE08...
+C 0x4AF7 ...la primera desde ahi con un valor < 0x11 (libre); al final de la tabla vuelve a 0xEE00
+C 0x4B0C L = la casilla (0xEE00 + n); n / 12 = la fila, n % 12 la columna
+C 0x4B1B Y = (12 - fila) * 16 + 16
+C 0x4B27 X = columna * 16
+L 0x4B30 cambia_pantalla  el paso de una pantalla a la de al lado: lee la de ahora, prepara la nueva y la desplaza 0x18 pasos (0xE013) en la direccion 0xE012
+C 0x4B30 b7:4CB4
+C 0x4B33 los objetos 2-27 fuera
+C 0x4B36 la pantalla de ahora a la RAM de (0xE00E)
+C 0x4B39 0xE0A5 = un numero al azar
+C 0x4B3F a cero: 0xE048, 0xE049, 0xE04D, 0xE09D-0xE09F, 0xE0A7, 0xE04C, 0xE054
+C 0x4B5B 0xE00B = 0x0C
+C 0x4B63 b4 funcion 0x0E y b2 funcion 0
+C 0x4B6D cada paso: un cuadro
+C 0x4B73 0xE013 < 0x17: b4 funcion 3 y b7:5384
+C 0x4B85 A' = 0xE012 (la direccion)
+C 0x4B89 un paso menos; con 0 se acaba
+C 0x4B92 vuelve a b7:4B6D despues de mover segun 0xE012 (tabla b7:4B9D)
+D 0x4B9D 0x4BA7 dir_scroll  0 nada (b7:4BA7), 1 b7:4BBE, 2 b7:4BE2, 3 b7:4C2B, 4 b7:4C36
+L 0x4BA7 fin_scroll  quita la vuelta de la pila
+L 0x4BA9 scroll_hecho  0xE012 = 0 y cambia las pantallas de 0xE00E y 0xE010; pinta (b7:4C8B)
+L 0x4BBE scroll_1  pinta 24 - paso filas de la nueva (0xE010) y paso filas de la vieja: la pantalla entra por arriba
+L 0x4BE2 scroll_2  igual, la nueva por abajo
+L 0x4C0A pinta_filas  A filas de 24 casillas de la RAM DE a la VRAM HL (una fila = 0x20)
+L 0x4C21 por_24  DE = A * 24
+L 0x4C2B scroll_3  de lado: la vieja (0xE00E) y la nueva (0xE010)
+L 0x4C36 scroll_4  de lado, al reves
+L 0x4C42 scroll_lado  cada fila: B casillas de una pantalla y 24 - B de la otra
+L 0x4C8B pinta_pantalla  las 24x24 casillas de la RAM de (0xE00E) a la zona de juego (0x3800)
+C 0x4C92 24 filas
+C 0x4CA0 24 columnas
+C 0x4CA9 la fila siguiente de la VRAM
+B 0x4CB4 ===== la pantalla del mapa: 12x12 casillas de 16x16 en RLE (b7:4D74), cada una 2x2 patrones (b7:52DD) =====
+L 0x4CB4 abre_pantalla  descomprime la pantalla 0xE017 del mundo (12x12 pantallas) al mapa de casillas 0xEE00 y a los patrones de (0xE010)
+C 0x4CB4 el banco 2 (los mapas, b2 funcion 0x10)
+C 0x4CBC H = fila y L = columna de la pantalla en el mundo
+C 0x4CC0 A = fila * 12 + columna
+C 0x4CC6 0xE043 = el numero de pantalla (0-0x8F)
+C 0x4CCB HL = su puntero en la tabla de 0xE200 (b7:4706)
+C 0x4CD6 sin repeticion pendiente
+C 0x4CDB las casillas, a 0xEE00
+C 0x4CDF 0x90 = 12x12 casillas
+C 0x4CE2 una casilla (descompresor RLE)
+C 0x4CEC 0xE01E: los jefes vencidos (bit n = jefe n, b7:593D)
+C 0x4CF1 jefe 1 sin vencer y pantalla 0x50: la casilla 6 cerrada (0x1E)
+C 0x4D00 jefe 2 sin vencer y pantalla 0x20: la casilla 0x41 cerrada (0x16)
+C 0x4D0D de casillas a patrones: 12 filas de 12
+C 0x4D1C la casilla 0 se pinta como la 0x1E
+C 0x4D23 las casillas 8 y 9 son 0x11 (cerradas) hasta vencer al jefe 0
+C 0x4D3D HL = 0x52DD + casilla * 4
+C 0x4D46 los dos patrones de arriba...
+C 0x4D4C ...y los dos de abajo (+24)
+C 0x4D62 la fila de casillas siguiente (2 filas de 24)
+C 0x4D6B deja el banco 4
+L 0x4D74 rle  la casilla siguiente: (0xE019) repeticiones pendientes de (0xE01A); si no, el byte: casilla en los 5 bits bajos y repeticiones de mas en los 3 altos (7: la cuenta en el byte siguiente)
+C 0x4D76 quedan repeticiones?
+C 0x4D7D una menos: la misma casilla
+C 0x4D86 el byte
+C 0x4D89 la casilla
+C 0x4D8B sin repeticiones: tal cual
+C 0x4D8E apuntada para repetir
+C 0x4D91 los 3 bits altos: cuantas mas
+C 0x4D97 7: la cuenta va en el byte siguiente (total = ese byte)
+C 0x4D9E 0xE019 = las que quedan
+L 0x4DA3 pinta_marco  el marco del marcador (columnas 0x18-0x1F, patrones 4 y 5 de los lados) y sus textos (b7:4DD4)
+C 0x4DA6 desde la columna 0x18 de la fila 1
+C 0x4DA9 22 filas
+C 0x4DB6 el borde izquierdo (4), 6 en blanco (0) y el derecho (5)
+D 0x4DD4 0x4E37 txt_marcador  los textos del marcador: [VRAM][patrones..0xFF]..., 0xFFFF acaba
+L 0x4E37 pinta_texto  [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL (vector 0x4022)
+C 0x4E3E la direccion en la VRAM
+C 0x4E42 0xFFFF: se acabo
+C 0x4E4E los caracteres hasta 0xFF
+L 0x4E5A pinta_objetos  el recuadro ITEM: un icono de 2x2 por cada cosa que se tiene (0xE020, 0xE01F, 0xE021, bits de 0xE01D, 0xE0A4 veces el 0x0C); los huecos que quedan, en blanco
+C 0x4E5A 0xE03F = -1: ningun hueco usado
+C 0x4E5F 0xE020: 0 -> icono 2, 2 -> 3, otro -> 4
+C 0x4E76 0xE01F (1-3): icono 0, 1 o 1
+C 0x4E85 0xE021: icono 0xE021 + 4
+C 0x4E90 0xE01D bit 0: icono 7
+C 0x4E9C bit 1: icono 9
+C 0x4EA8 bit 2: icono 8
+C 0x4EB4 0xE0A4 veces el icono 0x0C
+C 0x4EC4 el hueco siguiente (si no son los 9) en blanco
+L 0x4EEA pon_icono  A = icono: en el hueco siguiente (0xE03F) los patrones 0xC0 + icono*4 .. +3, en 2x2
+C 0x4EEB el hueco siguiente
+C 0x4F01 el primer patron: 0xC0 + icono * 4
+C 0x4F0F la fila de abajo
+L 0x4F23 dir_hueco  HL = la VRAM del hueco A (tabla b7:4F30)
+D 0x4F30 0x4F42 huecos_item  la VRAM de los 9 huecos del recuadro ITEM (3x3, 2x2 patrones cada uno)
+F 0x4F30 w3
+L 0x4F42 vida_maxima  0xE022 = (bits puestos de 0xE061-0xE062 + 2) * 16 (como mucho 15*16): la vida maxima, y la barra POWER
+C 0x4F42 los bits de 0xE061 y 0xE062...
+C 0x4F4F ...como mucho 13
+C 0x4F55 + 2, por 16
+L 0x4F5E pinta_power  la barra POWER: 0xE03D (la vida) de 0xE022 (la maxima), de 16 en 16, dos patrones por trozo (tabla b7:4FB2)
+C 0x4F61 D = la maxima
+C 0x4F65 E = la que queda
+C 0x4F6B HL = la VRAM del trozo C
+C 0x4F7C el patron de la izquierda: lleno hasta 8
+C 0x4F82 0x1A - lo que hay (0-8)
+C 0x4F8B el de la derecha: 8-16
+C 0x4FA0 16 menos de vida
+C 0x4FA8 16 menos de maxima: con 0 se acaba
+D 0x4FB2 0x4FD0 trozos_power  la VRAM de los 15 trozos de la barra POWER
+F 0x4FB2 w3
+L 0x4FD0 pinta_cifras  HL en decimal en la VRAM DE, 5 cifras y un 0 detras (el dinero se guarda dividido por 10)
+C 0x4FD7 las potencias de 10 (b7:5008)
+C 0x4FE0 4 cifras restando
+C 0x4FEB cuantas veces cabe
+C 0x4FF2 la cifra (0x30 = '0', +1 de la cuenta)
+C 0x4FFA las unidades
+C 0x5001 y el 0 de detras
+D 0x5008 0x5010 potencias  10000, 1000, 100, 10
+F 0x5008 w4
+L 0x5010 cuenta_bits  A = cuantos bits puestos tiene A
+L 0x501B find_max  0xE04E = el maximo de dinero por los bits de 0xE063-0xE064 (tabla b7:5048), pintado en FIND MAX
+C 0x5028 la entrada (bits * 2)
+C 0x5038 en la VRAM 0x3939
+L 0x503E pinta_find  el dinero (0xE050) en la VRAM 0x3979
+D 0x5048 0x5066 tope_find  el maximo de dinero por bolsas: 100, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000 (x10 en pantalla)
+F 0x5048 w5
+L 0x5066 pinta_cristales  "CRYSTAL" y un patron 0xF8 por cada bit de 0xE05F (7 cristales)
+C 0x5069 "CRYSTAL" en 0x39B8
+C 0x5075 C = los cristales
+C 0x507E un bit cada uno
+C 0x5084 el patron del cristal
+D 0x5091 0x5098 txt_crystal  "CRYSTAL"
+L 0x5098 a_cueva  (vector 0x401C) entra en una sala cerrada: pantalla apagada, los graficos del grupo 0xE094 (b3 funcion 1), sala vacia con marco, y a la funcion que se empujo en A
+C 0x509B 0xE054 = 0, 0xE0A3 = 1
+C 0x50A3 b3 funcion 1 (0x61) por 0x472A: tabla de 4 bytes por 0xE094
+C 0x50B1 los patrones (0x100 bytes) a los tres tercios: 0x0300, 0x0B00, 0x1300
+C 0x50D7 los colores a 0x2300, 0x2B00, 0x3300
+C 0x50FA sin objetos ni sprites
+C 0x5109 la zona de juego a espacios
+C 0x510C la fila 0: los patrones 0x60, 0x61 doce veces (24 columnas)
+C 0x5126 la fila 1: 0x62, 0x63
+C 0x513C 11 parejas de filas: los lados con 0x60-0x63 en las columnas 0-1 y 22-23
+C 0x518B b4 funcion 0x13 (0x93): 0x440 bytes de sprites a 0x1800
+C 0x5199 A = la funcion empujada por quien llamo (ld a,n / push af / jp 0x401C)
+L 0x519D game_over  silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen del jugador 0x100 cuadros, la mitad del dinero, b1 funcion 6 y espera el disparo para volver al titulo
+C 0x51A2 POWER a 0
+C 0x51B2 sonido 0x2D
+C 0x51B7 la posicion del jugador
+C 0x51C2 16 objetos de tipo 0x40 en ella, cada uno con su numero en +0x1B
+C 0x51DC 0x100 cuadros moviendo los objetos
+C 0x51EF 0xE0A2 = 0: borra el centro del marcador (6 filas de 12)
+C 0x520C "GAME OVER" (b7:524E) en 0x3987
+C 0x5218 el dinero a la mitad
+C 0x5225 b1 funcion 6
+C 0x522A 0xE075 = 5 y sonido 5
+C 0x5238 espera el disparo (soltado antes)
+C 0x524B al titulo
+D 0x524E 0x5258 txt_game_over  "GAME  OVER" en los patrones del juego
+B 0x5258 ===== la interrupcion (H.KEYI -> aqui): cuenta el cuadro, los sprites, el sonido; sale sin pasar por la BIOS =====
+L 0x5258 interrupcion  quita la vuelta a la BIOS, lee S#0, sube 0xE002, vuelca los sprites (b7:527E), el sonido (b1 funcion 1) y sale con los pops de la BIOS, SIN `ei` (lo pone b1:8030)
+C 0x5258 la vuelta a la BIOS fuera: se sale por aqui
+C 0x5259 RDVDP: borra la peticion
+C 0x525D un cuadro mas (b7:42B6 lo espera)
+C 0x5264 los atributos de sprite a la VRAM
+C 0x5267 b1 funcion 1: el sonido de este cuadro (vuelve con el banco que habia)
+C 0x526F los registros como los guardo la BIOS en 0x0038...
+C 0x527D ...y vuelve al programa
+L 0x527E vuelca_sprites  0xE00B bytes de atributos de la RAM 0xE00C00 a la VRAM 0x3B00 y un 0xD0 detras; con 16 o mas sprites, un cuadro si y otro no al reves (parpadeo en vez de desaparecer)
+C 0x527E 0xE00B = los bytes de atributos (4 por sprite); 0: nada
+C 0x5284 bit 6 (16 sprites o mas)...
+C 0x5288 ...0xE00D cuenta los cuadros: los impares al reves
+C 0x529A B = los bytes
+C 0x529E HL = 0xE00C * 256: la lista en RAM
+C 0x52A3 en orden
+C 0x52AB al reves: del ultimo sprite al primero, de 4 en 4
+C 0x52B6 B = los sprites
+C 0x52BC HL = el ultimo
+C 0x52C6 sus 4 bytes
+C 0x52D0 el anterior
+C 0x52D8 0xD0: no hay mas sprites
+D 0x52DD 0x535D casillas  los 32 tipos de casilla del mapa: 4 patrones cada uno (arriba izquierda, arriba derecha, abajo izquierda, abajo derecha)
+F 0x52DD 4
+B 0x535D ===== los objetos: 28 fichas de 0x30 bytes en 0xD000; +0 el tipo (0 libre) elige la rutina en b7:7F03 =====
+L 0x535D mueve_objetos  la rutina de cada objeto por su tipo (b7:7F03), con IX en la ficha; y cambia las listas de sprites
+C 0x535D 28 objetos
+C 0x5364 el tipo: 0 libre
+C 0x536B HL = la rutina del tipo
+C 0x5377 vuelve a b7:537C
+C 0x537C la ficha siguiente
+L 0x5384 cambia_sprites  0xE009-0xE00A <-> 0xE00B-0xE00C: la lista que se acaba de llenar pasa a la que vuelca la interrupcion
+L 0x539A mueve  segun los bits de +8: 3 (b7:5445), 4 (b7:546E), 7 lo quita, 0 mueve en Y, 1 en X, 2 (b7:5403)
+C 0x53A8 bit 7: fuera
+C 0x53B0 bit 0: Y += velocidad
+C 0x53B5 bit 1: X += velocidad
+C 0x53BA bit 2
+L 0x53C0 mueve_y  Y.fraccion (+1, +5) += (+0x0A, +0x0B); fuera de 0-0xCF lo quita salvo que +7 bit 3
+L 0x53E3 mueve_x  X.fraccion (+2, +6) += (+0x0C, +0x0D); de 0xB9 en adelante lo quita salvo que +7 bit 3
+L 0x5403 anima  cada (+0x0F) cuadros (cuenta en +0x0E) el paso siguiente de la animacion: patron (+3) y color (+4, si no es 0) de la tabla (+0x12) en el indice +0x10 (de 2 en 2 hasta +0x11)
+C 0x5407 recarga la cuenta
+C 0x540D HL = tabla + indice
+C 0x5419 el patron
+C 0x541E el color, si no es 0
+C 0x5425 el paso siguiente; al llegar a +0x11, al principio
+L 0x5433 copia_ficha  (SIN USO) 16 bytes de HL a +8..+0x17 de la ficha IX y +7 bit 7
+L 0x5445 acelera_y  (+9) veces: la velocidad en Y (+0x0A, +0x0B) sube o baja en +0x16 hacia el destino Y (+0x14)
+L 0x546E acelera_x  igual en X: velocidad (+0x0C, +0x0D), destino +0x15, paso +0x17
+L 0x5499 hacia_jugador  E = la direccion (0-15) del objeto IX hacia Kelesis (0xD001, 0xD002)
+L 0x54A5 hacia  E = la direccion (0-15) del objeto IX hacia (0xE003, 0xE004)
+C 0x54A5 0xE005: los signos y cual es mayor
+C 0x54AD dY; negativo: bit 2
+C 0x54C1 dX; negativo: bit 3
+C 0x54D4 el menor en C; si dX >= dY, bit 4
+C 0x54DF L = menor * 256 / mayor (division de 8 pasos)
+C 0x5534 el sector (0-3) por la tabla b7:5582
+C 0x5540 + los signos: la direccion de b7:5585
+L 0x554D velocidad_al_jugador  la velocidad hacia Kelesis
+L 0x5550 velocidad  E = direccion: la velocidad de b7:55A5 por (+9) en +0x0A-0x0D
+C 0x5559 DE = el paso en X, BC = el paso en Y
+C 0x5568 (+9) veces
+C 0x5572 la velocidad en X
+C 0x557A y en Y
+D 0x5582 0x5585 sectores  los limites de la pendiente (0x32, 0x6A, 0xAB: 11,25, 22,5... grados)
+D 0x5585 0x55A5 direcciones  la direccion 0-15 por sector y signos
+D 0x55A5 0x55E5 vectores  las 16 direcciones: paso en X y en Y (con signo, 128 = 1 pixel por cuadro)
+F 0x55A5 w2
+L 0x55E5 sprite_espejo  un sprite del objeto con el patron de (DE) + (+8 & 0x40) y su color
+L 0x55F2 sprite  un sprite del objeto: Y - 16, X, el patron y el color de (DE), en la lista de (0xE009)
+L 0x5600 sprite_yx  Y - 16 y X de la ficha IX a la lista de sprites (0xE009)
+L 0x5612 pon_lista  (SIN USO) (0xE009) = DE
+L 0x5617 velocidad_angulo  A = angulo (0-0x7F; bit 7 el signo): velocidad en Y y X (+0x0A-0x0D) por la tabla del seno b7:566C
+C 0x5619 0-0x3F o 0x40-0x7F: el cuadrante
+C 0x5626 el seno (palabra) del angulo...
+C 0x5638 ...y el coseno, desde el final de la tabla
+C 0x5648 bit 7: Y negativa
+C 0x5652 A + 0x40: la mitad de la X
+D 0x566C 0x56EE seno  el seno de 0 a 90 grados en 65 palabras (0x100 = 1)
+F 0x566C w8
+L 0x56EE sprite_sombra  el sprite del objeto y otro detras con el patron + 4 y color 1 (negro)
+L 0x5712 sprite_sombra_a  igual con color 0x0A
+L 0x5736 quita  quita el objeto salvo que +8 bit 5 lo proteja
+L 0x573B quita_ya  libera la ficha: tipo 0, Y 0xF0, sin velocidad, y devuelve sus sprites (+0x19) a 0xE01B
+L 0x575A hijo  A = tipo: un objeto nuevo en la posicion de IX si 0xE01B < 0x1C; acarreo si no cabe
+C 0x5769 el tipo
+C 0x576B la Y y la X de IX
+C 0x5775 uno mas en 0xE01B
+L 0x5778 hijo_c  como hijo, con +0x1A = C
+L 0x5784 cuenta_objeto  (SIN USO) si 0xE01B < 0x1C sube; si no, quita IX
+L 0x5797 salidas  si IX esta en una casilla entera (Y, X multiplos de 16): C = los lados libres (bits 0 der, 1 abajo, 2 izq, 3 arriba; casilla < 0x11) en 0xEE00; acarreo si no
+C 0x5797 Y y X multiplos de 16?
+C 0x57A9 fila = (Y - 16) / 16
+C 0x57B3 columna = X / 16
+C 0x57B9 HL = 0xEE00 + fila * 12 + columna
+C 0x57C6 la de la izquierda
+C 0x57CE la de la derecha
+C 0x57D7 la de arriba (-12)
+C 0x57E2 la de abajo (+12)
+L 0x57EE bit_c  A = C rotado B + 1 veces
+L 0x57F6 rodea  elige el lado libre (b7:5797) mas cercano a la direccion de Kelesis, girando (+0x1C = +1 o -1); sin salida, parado
+C 0x57F6 Kelesis por encima o por debajo: arriba (1) o abajo (3), y el sentido de giro
+C 0x5815 a la misma altura: izquierda o derecha
+C 0x583C prueba los 4 lados girando
+C 0x584D ninguno libre: parado
+C 0x5855 +0x1B = el lado; la velocidad de esa direccion (lado * 4)
+L 0x585F mueve_y_pinta  mueve, el sprite y el choque con Kelesis y la espada (b7:59F3)
+L 0x5868 bala_escudo_1  una bala: si toca y hay escudo (0xE01F), +0x18 = 0 (rebota); sin escudo, hiere
+L 0x5878 bala_escudo_2  igual, solo la para el escudo 2 o 3
+L 0x5887 rebota  +0x18 = 0: la bala sale hacia el lado contrario a Kelesis como tipo 0x15 y sonido 0x36; si no, hiere (b7:5A32) y se quita
+L 0x58AD enemigo_herido  si +0x22 cuenta (aturdido tras un golpe), solo se pinta
+L 0x58BD uno_menos  0xE047 - 1
+L 0x58C2 enemigo  se mueve; si lo quitan, uno menos; se pinta con sombra y mira el golpe
+L 0x58D1 golpe  si le da la espada: +0x20 (vida) -= 0xE020 + 1; queda aturdido 10 cuadros (sonido 0x29) o pasa a tipo 5 (muere)
+L 0x58F1 b4_05  b4 funcion 5 (la rutina de un tipo de objeto en el banco 4)
+L 0x58F6 b4_06  b4 funcion 6
+L 0x58FB b4_07  b4 funcion 7
+L 0x5900 b4_08  b4 funcion 8
+L 0x5905 b4_09  b4 funcion 9
+L 0x590A b4_0a  b4 funcion 0x0A
+L 0x590F b4_0b  b4 funcion 0x0B
+L 0x5914 b4_0c  b4 funcion 0x0C
+L 0x5919 golpe_jefe  (vector 0x4097) si +0x22 cuenta, espera; si la espada le da: sonido 0x29, aturdido 10, vida (+0x20) -= 0xE020 + 1; sin vida: el bit (tipo - 0x20) en 0xE01E (jefe vencido) y tipo 0x48
+C 0x593D C = tipo - 0x1F (1-8)
+C 0x5944 sube el bit del jefe...
+C 0x594A ...lo pone...
+C 0x594D ...y lo devuelve a su sitio: bit (tipo - 0x20)
+C 0x5953 tipo 0x48: el jefe vencido
+L 0x595C pon_vida  +0x20 = B (vida), +0x21 = C, +0x23 = D, +4 = E (color)
+L 0x5969 altura_fondo  (b7:70D9) busca hacia abajo el patron 0x80 en el mapa de 0xD980 y llama a b7:70FB con la fila
+L 0x599D golpeado  si la espada le da, resta vida (0xE020 + 1); si queda, aturdido 10 y sonido 0x29, y no vuelve a quien llamo
+L 0x59BA choca_espada  choque con Kelesis (0xD000, si +0x1A = 0) y con la espada (0xD030); acarreo si toca
+L 0x59D4 choca_ambos  choque con Kelesis o con la espada
+L 0x59E1 choca_jugador  choque con Kelesis (si +0x1A = 0): le hiere (b7:5A32)
+L 0x5A11 caja  la caja de choque de IX por su forma (+0x29, tabla b7:5AA7): B-C las Y, B'-C' las X
+C 0x5A1D Y + desde, + alto
+C 0x5A27 X + desde, + ancho
+L 0x5A32 hiere  IY recibe el dano de IX (+0x21 a +0x18 de IY), 0x20 cuadros sin poder ser herido (+0x1A) y sonido 0x3A
+L 0x5A43 caja_casilla  la caja de la casilla de IX (+0x1B, +0x1C en celdas de 8) y si toca a Kelesis le hiere; si no, mira la espada
+L 0x5A7E toca  acarreo si la caja B-C / B'-C' se cruza con la de IY (+0x2A-0x2D), solo si IY tiene +7 bit 7
+D 0x5AA7 0x5AD7 cajas  las formas de choque: Y desde, alto, X desde, ancho
+F 0x5AA7 4
+L 0x5AD7 aparece  el tipo 3: la nube de la que sale un enemigo (animacion de b7:5B3F, 0x14 pasos, sonido 0x3F) y al acabar pasa al tipo de +0x1A
+C 0x5ADD acabada la animacion: el tipo de +0x1A, moviendose en Y y X
+C 0x5AF9 mientras sale: si la tocan, se va
+C 0x5B0B la primera vez: 2 sprites; sin tipo en +0x1A se va
+D 0x5B3F 0x5B4F anim_nube  la animacion de la nube: parejas patron, color
+F 0x5B3F 2
+L 0x5B4F muere  el tipo 5: la primera vez da su dinero (+0x23, hasta el tope 0xE04E), sube 0xE049 (enemigos vencidos) y sale disparado al azar con sonido 0x39; 1 de 16 veces deja un objeto 0x61
+C 0x5B55 acabada la animacion (12 pasos): fuera
+C 0x5B60 al salir por el lado (X >= 0xC9) rebota en el centro (+0x1B, +0x1C)
+C 0x5B96 el sprite y su reflejo respecto al centro
+C 0x5BCA la primera vez: el dinero
+C 0x5BD4 como mucho el tope
+C 0x5BEB el centro del estallido
+C 0x5BF7 una direccion al azar
+C 0x5C05 mueve en X e Y y anima (b7:5C49)
+C 0x5C25 0xE049 + 1 (hasta 0xFF)
+C 0x5C33 1 de 16 (R): un objeto 0x61 donde murio
+D 0x5C49 0x5C59 anim_muere  la animacion del estallido
+F 0x5C49 2
+L 0x5C59 tipo_15  la bala rebotada: +0x1B cuadros moviendose y se va
+L 0x5C65 tipo_40  los 16 trozos de GAME OVER: salen del jugador en su direccion (+0x1B - 1) con la animacion de b7:5CB3; al acabar, sin sprites
+D 0x5CB3 0x5CC7 anim_trozos  la animacion de los trozos
+F 0x5CB3 2
+L 0x5CC7 jefe_estalla  16 trozos (tipo 0x4A) desde el centro, sonido 0x38; la vida y el dinero AL MAXIMO; 0xE0AA = 0, 0xE0A0 = 2
+C 0x5CC7 el centro: +0x1B, +0x1C en celdas de 8
+C 0x5CE9 16 objetos de tipo 0x4A, cada uno con su direccion en +0x1B
+C 0x5D0F la vida al maximo
+C 0x5D15 el dinero al tope
+L 0x5D2D tipo_48  el jefe vencido: cuenta +0x1F; cada 8 cuadros (de 0x11 en adelante) un estallido (tipo 0x49) en un sitio del jefe; parpadea con b5 funciones 0x0B / 4; al acabar, b7:5CC7
+L 0x5D83 tipo_49  un estallido: cerca del sitio (+-0x20 al azar), sonido 0x39, 12 pasos de animacion con colores al azar
+L 0x5DE2 tipo_4a  un trozo del estallido final: como los de GAME OVER (b7:5C87)
+L 0x5DFD tipo_61  lo que deja un enemigo: parpadea +0x1B cuadros; si Kelesis lo coge, sonido 0x2E y +0x1D de vida (hasta el maximo)
+C 0x5E09 cada 4 cuadros cambia de color
+C 0x5E30 la vida + 0x1D, como mucho 0xE022
+L 0x5E49 tipo_61_sale  +0x1D = 8 de vida, color 7
+L 0x5E51 cae  el objeto que cae: patron 0x78, forma 7; en el mapa (0xD000 tipo 0x1C) baja en Y a 0x80, si no se queda
+L 0x5E88 tipo_67  como el 0x61 con 0x20 de vida y color 0x0A
+L 0x5E96 jefe  los tipos 0x20-0x27, los 8 jefes: b5 funciones 12-19 (A = tipo + 0x8C)
+L 0x5E9E tipo_65  la roca que se rompe en las cuevas de lado: 5 golpes (+0x20); al romperse, sube 16, borra sus casillas del mapa de 0xD900 (4 filas de b7:5EE6) y b5 funcion 7 repinta
+C 0x5EA4 fuera por la derecha: se va
+C 0x5EB6 la espada?
+C 0x5EBA un golpe menos; quedan: aturdida 10 cuadros, sonido 0x29
+C 0x5EC8 rota
+C 0x5ED3 las casillas de sustitucion
+C 0x5EDE b5 funcion 7: repinta
+D 0x5EE6 0x5EF2 roca_rota  4 filas de 3 casillas que quedan al romper la roca
+F 0x5EE6 3
+L 0x5EF2 roca_pon  la roca: color 0, forma 0, 5 golpes, X 0xB8, Y 0x30
+L 0x5F13 dir_d900  sonido 0x3D; DE = la casilla de la posicion de IX en el mapa de lado de 0xD900 (0xE058 = la columna del desplazamiento)
+L 0x5F41 copia_3  3 casillas de HL' a la fila DE' del mapa de lado (la columna da la vuelta en 32) y baja una fila
+L 0x5F5B columna_32  E = la columna de E con los bits de fila de A (vuelta en 32)
+L 0x5F64 tipo_66  la roca con algo dentro: al golpearla pone sus 3 filas de casillas (+0x1B, +0x1C) y queda como tipo 0x67 (lo que deja, 0x20 de vida)
+C 0x5F97 la primera vez: las casillas de b7:5FD9
+L 0x5F9A roca_con  HL = sus casillas; tipo 0x66, colocada en el suelo (b7:5969), 5 golpes
+L 0x5FC0 tipo_68  roca con las casillas de b7:5FE2
+L 0x5FC5 tipo_69  roca con las casillas de b7:5FEB
+L 0x5FCA tipo_6a  roca con las casillas de b7:5FF4
+L 0x5FCF tipo_6b  roca con las casillas de b7:5FFD
+L 0x5FD4 tipo_6c  roca con las casillas de b7:6006
+D 0x5FD9 0x600F rocas  6 juegos de 3x3 casillas que deja cada roca al romperse (tipos 0x66, 0x68-0x6C)
+F 0x5FD9 3
+L 0x600F se_va  uno menos y fuera
+L 0x6015 tipo_04  un enemigo que va por las casillas libres: 3 de 4 veces hacia Kelesis, 1 al azar; anima segun el lado
+C 0x6057 la primera vez: vida 1, dano 3, dinero 1, color 8
+C 0x605D sus datos (b7:595C)
+L 0x609F tipo_06  un enemigo que cada 0x80 cuadros suelta un tipo 0x16; se mueve como el 4
+C 0x60CE la primera vez: vida 0x32, dano 0x63, dinero 0x32, color 8
+D 0x6097 0x609F anim_04  las animaciones del tipo 4 (patron, color)
+F 0x6097 2
+C 0x43BE el indice por 2
+C 0x43C2 HL = la entrada
+C 0x43C3 la palabra...
+C 0x43C6 ...en HL
+C 0x43C8 al destino, con A = 0 (or a: sin acarreo)
+C 0x43EE C = el puerto del VDP
+C 0x43F2 los patrones 0x3A, 0x3B y 0x3C seguidos
+C 0x4449 un byte de la VRAM
+C 0x444B hasta BC
+C 0x46BE B * 4...
+C 0x46C1 ...* 3 = B * 12
+C 0x46C3 + C
+C 0x46C7 + 0xEE00
+C 0x46CD C * 2
+C 0x46D0 de 0x40 en 0x40 (dos filas)
+C 0x46E3 tipo 0: libre
+C 0x46E6 la siguiente ficha
+C 0x46E9 ninguna libre: acarreo
+C 0x46EE cuenta 0x20 cuadros
+C 0x46F2 alterna 0 / 1
+C 0x46FD el tipo de 0xE044 o 0xE045
+C 0x4768 24 filas
+C 0x476F desde la fila 0
+C 0x477A 24 espacios por fila
+C 0x477E espera para el VDP
+C 0x4784 la fila siguiente
+C 0x4A87 la Y de la ficha
+C 0x4A88 8 menos
+C 0x4A8B la ficha siguiente
+C 0x4A92 B = el anterior
+C 0x4A96 y se apunta el de ahora
+C 0x4A9A sin tipo (0): nada
+C 0x4AA1 la tabla b7:4AA9
+C 0x4AF8 < 0x11: libre
+C 0x4AFC la siguiente...
+C 0x4AFD ...mientras no pase de 0xEE90
+C 0x4B07 y vuelta al principio
+C 0x4C12 un byte
+C 0x4C14 espera para el VDP
+C 0x4C18 la fila siguiente de la VRAM
+C 0x4C21 A * 2 + H...
+C 0x4C24 ...* 2 * 4 = A * 24 (H = A)
+C 0x4C46 B = 24 - paso
+C 0x4C4E desde 0x3800
+C 0x4C53 24 filas
+C 0x4C57 SETWRT en la fila
+C 0x4C5F de la una, desde la columna B...
+C 0x4C64 ...hasta el final de su fila
+C 0x4C6C la fila siguiente de la una
+C 0x4C74 de la otra, el principio
+C 0x4C7B la fila siguiente de la otra
+C 0x4C80 la fila siguiente de la VRAM
+C 0x4C87 hasta las 24
+C 0x4DBB espera para el VDP
+C 0x4DBF 6 en blanco
+C 0x4DC4 el borde derecho
+C 0x4DC8 la fila siguiente
+C 0x4DCE los textos del marcador
+C 0x4F24 hueco * 2
+C 0x4F27 la tabla b7:4F30
+C 0x4F2B HL = la palabra
+C 0x4FE3 DE = la potencia de 10
+C 0x4FEA A cuenta cuantas veces se resta
+C 0x5130 espera para el VDP
+C 0x5132 0x62 y 0x63 alternos
+C 0x5139 la pareja otra vez
+C 0x513E desde la fila 2
+C 0x52C8 un byte del atributo
+C 0x52CB espera para el VDP
+C 0x52CE los 4
+C 0x52D5 hasta el primero
+C 0x5433 DE = IX + 8
+C 0x543B 16 bytes
+C 0x5440 preparado
+C 0x54E0 L = el cociente; A:L = mayor << 8
+C 0x54E2 E = el menor
+C 0x54E4 un bit del cociente: desplaza...
+C 0x54E8 ...prueba con 1...
+C 0x54E9 ...resta el divisor...
+C 0x54EC ...no cabe: deshace y deja el 0
+C 0x54EE bit 2 del cociente
+C 0x54F8 bit 3
+C 0x5502 bit 4
+C 0x550C bit 5
+C 0x5516 bit 6
+C 0x5520 bit 7
+C 0x552A bit 8
+C 0x5602 DE = IX + 1: la Y
+C 0x5607 Y - 16
+C 0x560D la X
+C 0x562A el angulo * 2
+C 0x562E E', D' = el seno
+C 0x563B el coseno: la entrada simetrica
+C 0x5640 L', H' = el coseno
+C 0x564C HL negativo
+C 0x5659 DE negativo
+C 0x565F la velocidad en Y...
+C 0x5665 ...y en X
+C 0x5787 0xE01B
+C 0x5788 < 0x1C?
+C 0x578C lleno: quita la ficha...
+C 0x5791 ...y cuenta
+C 0x5793 uno mas
+C 0x596C 10 - B filas...
+C 0x5976 ...por 0x40 bytes
+C 0x5978 desde 0xD980
+C 0x597C la columna del desplazamiento - 3 (vuelta en 32)
+C 0x5987 de fila en fila (0x40)
+C 0x598A la casilla 0x80 (vacia) mas abajo
+C 0x5992 no la hay: fila 1
+C 0x5997 la fila (13 - B)
+C 0x5F5C la columna de E (vuelta en 32)...
+C 0x5F61 ...con los bits altos de A
+C 0x62A0 los lados libres repetidos en los 4 bits altos
+C 0x62A5 ninguno: sigue igual
+C 0x62A9 desde un lado al azar (0-3)
+C 0x62B2 gira hasta el lado elegido
+C 0x62B7 el primer lado libre desde ahi
+C 0x62BD la direccion de ese lado (lado * 4)
+C 0x6552 A & 6: la entrada (palabras)
+C 0x6554 la tabla b7:6560
+C 0x655B HL = la palabra
+C 0x6679 cada (+0x1C) cuadros gira
+C 0x6681 la direccion contraria a Kelesis
+C 0x6687 +0x1D += +0x1B (el giro), en 16 direcciones
+C 0x6692 cuanto le falta para mirar a Kelesis
+C 0x6695 en valor absoluto
+C 0x6D0E 4 sprites en cuadro de 2x2: Y, X, patron, color (1)...
+C 0x6D16 ...el de la derecha: patron + 4
+C 0x6D22 ...el de abajo (Y + 16): patron + 8
+C 0x6D30 ...el de abajo a la derecha: patron + 12
+C 0x6D3F HL apunta detras
+C 0x6D5F +0x1C cuenta atras...
+C 0x6D69 ...cada 8 cuadros...
+C 0x6D6D ...hasta 7 pasos (+0x1D)...
+C 0x6D77 ...el paso (+0x1D) por la tabla b7:6D81, y vuelve a b7:6D8F
+C 0x6F53 en pantalla (X < 0xC0)?
+C 0x6F57 un sprite (b7:7026)
+C 0x6F5B Y + 16
+C 0x6F5F X + 16
+C 0x6F63 los B
+C 0x7029 los B sprites de una tira: Y (C), X (E), patron (D), color (A')
+C 0x7034 el siguiente 16 mas a la derecha...
+C 0x7038 ...con el patron + 4
+C 0x70D9 la columna del desplazamiento de lado - 3 (vuelta en 32)
+C 0x70E3 desde la fila 1 del mapa de lado (0xD940)
+C 0x70E7 fila a fila (0x40)
+C 0x70EA 10 filas
+C 0x70EC la casilla 0x80 (vacia)?
+C 0x70F1 la de abajo
+C 0x70F4 ninguna: 1
+C 0x7530 un sprite (b7:7026)
+C 0x7535 Y + 16
+C 0x7539 X + 16
+C 0x753D los B
+C 0x7757 cada 4 cuadros (+0x1D)
+C 0x7760 en el paso 1...
+C 0x7764 ...+0x1C - 1; por debajo de 0x14...
+C 0x776E ...+0x1B = 2
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x4010 vdp_sin_irq: R1 = 0xC2
+C 0x4013 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4016 borra_nombres: la tabla de nombres
+C 0x4019 vdp_con_irq: R1 = 0xE2
+C 0x401c a_cueva
+C 0x401f despacha: salta a la palabra A de la tabla HL
+C 0x4022 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
+C 0x4025 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
+C 0x4028 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x402b velocidad: E = direccion
+C 0x402e pinta_power: la barra POWER
+C 0x4031 find_max: 0xE04E = el maximo de dinero por los bits de 0xE063-0xE064
+C 0x4034 pinta_find: el dinero
+C 0x4037 pinta_objetos: el recuadro ITEM
+C 0x403a en_la_zona: la zona
+C 0x403d pinta_pantalla: las 24x24 casillas de la RAM de
+C 0x4040 borra_objetos: los 32 objetos de 0xD000 a cero
+C 0x4043 oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
+C 0x4046 llama: como salta, pero vuelve con el banco que habia
+C 0x4049 salta: busca y salta a la funcion
+C 0x404c sonido: pide el sonido A
+C 0x404f graficos_a: los patrones de sprite y del fondo del grupo 0xE05A y los sprites de b
+C 0x4052 limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
+C 0x4055 pantalla_off: R1 = 0x80
+C 0x4058 bucle_cueva: como el de la zona, contando en 0xE042 y con 0xE05B
+C 0x405b lee_pantalla: copia de la VRAM las 24x24 casillas de la zona de juego
+C 0x405e a_la_sala_del_jefe: si 0xE05A < 9
+C 0x4061 dir_nombre: HL = 0x3800 + B*0x20 + C
+C 0x4067 pinta_cifras: HL en decimal en la VRAM DE, 5 cifras y un 0 detras
+C 0x406a pon_vdp: pantalla apagada, sonido 0 y los 8 registros del VDP de b7
+C 0x406d vida_maxima: 0xE022 =
+C 0x4070 graficos_b: como graficos_a con otro juego
+C 0x4073 bucle_jefe: el bucle con 0xE05B y la cuenta de 0xE042 por la velocidad de 0xD00C-0
+C 0x4076 dir_nombre_2: HL = 0x3800 + B*0x40 + C*2
+C 0x4079 sprite: un sprite del objeto
+C 0x407c mueve: segun los bits de +8
+C 0x407f dir_ee00: HL = 0xEE00 + B*12 + C
+C 0x4082 sprites_b4_12: b4 funcion 0x12
+C 0x4085 sprites_b4_11: igual con b4 funcion 0x11 y b4 funcion 4
+C 0x4088 cambia_pantalla: el paso de una pantalla a la de al lado
+C 0x408b pinta_marco: el marco del marcador
+C 0x408e cambia_sprites: 0xE009-0xE00A <-> 0xE00B-0xE00C
+C 0x4091 borra_objetos_2: los objetos 2-27
+C 0x4094 hijo: A = tipo
+C 0x4097 golpe_jefe
+C 0x409a hacia_jugador: E = la direccion
+C 0x409d hijo_c: como hijo, con +0x1A = C
+C 0x40a0 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x40a3 hacia: E = la direccion
+C 0x40a6 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x40a9 pinta_cristales: "CRYSTAL" y un patron 0xF8 por cada bit de 0xE05F
+C 0x40ac pon_2_cifras: A
+C 0x40af de_vram: copia BC bytes de la VRAM HL a DE
+C 0x40b2 tabla_e200: 0x90 punteros en 0xE200
+C 0x40b5 abre_pantalla: descomprime la pantalla 0xE017 del mundo
+C 0x40e2 b1 funcion 0x02
+C 0x40e7 b4 funcion 0x1B
+C 0x40f0 presenta: "COMPILE PRESENTS"
+C 0x40f6 vdp_sin_irq: R1 = 0xC2
+C 0x40f9 borra_nombres: la tabla de nombres
+C 0x40fe b4 funcion 0x17
+C 0x4103 b4 funcion 0x1A
+C 0x4106 pinta_marco: el marco del marcador
+C 0x4109 vida_maxima: 0xE022 =
+C 0x410f 0xE03D vida (b7:4F65)
+C 0x4112 pinta_power: la barra POWER
+C 0x4115 find_max: 0xE04E = el maximo de dinero por los bits de 0xE063-0xE064
+C 0x4118 pinta_find: el dinero
+C 0x411b pinta_objetos: el recuadro ITEM
+C 0x411e pinta_cristales: "CRYSTAL" y un patron 0xF8 por cada bit de 0xE05F
+C 0x4127 pantalla_off: R1 = 0x80
+C 0x412a limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
+C 0x4136 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4139 vdp_con_irq: R1 = 0xE2
+C 0x413c pon_marcador: los patrones del marcador
+C 0x4141 sonido 0x24
+C 0x4147 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x414f 0xE05A grupo de graficos (b7:499F)
+C 0x4154 0xE06B jefe de la sala (b7:4834)
+C 0x4159 b5 funcion 0x0A
+C 0x4162 0xE022 vida maxima (b7:4F5B)
+C 0x4165 0xE03D vida (b7:4F65)
+C 0x4168 0xE04E tope de dinero (b7:5034)
+C 0x416b 0xE050 dinero (b7:503E)
+C 0x416e pinta_power: la barra POWER
+C 0x4171 pinta_find: el dinero
+C 0x4177 limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
+C 0x417c b3 funcion 0x00
+C 0x4182 pon_marcador: los patrones del marcador
+C 0x4191 +0x01 Y
+C 0x4195 +0x02 X
+C 0x4199 +0x00 tipo
+C 0x41a0 pon_marcador: los patrones del marcador
+C 0x41c4 b5 funcion 0x15
+C 0x41ca parpadeo: cada 0x20 cuadros
+C 0x41cf b4 funcion 0x00
+C 0x41d6 game_over: silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen 
+C 0x41db espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x41e0 b5 funcion 0x15
+C 0x41eb mueve_objetos: la rutina de cada objeto por su tipo
+C 0x41ee 0xE06C Kelesis ha muerto (b7:41D2)
+C 0x41f2 game_over: silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen 
+C 0x4206 b5 funcion 0x03
+C 0x420d b5 funcion 0x01
+C 0x4210 sale_enemigo: si 0xE053 & 0x0F no es 0, el tipo de la tabla b7
+C 0x4215 b5 funcion 0x02
+C 0x421a b4 funcion 0x0D
+C 0x4221 b1 funcion 0x09
+C 0x4226 b4 funcion 0x0F
+C 0x4229 a_la_sala_del_jefe: si 0xE05A < 9
+C 0x422c espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x4231 b5 funcion 0x15
+C 0x423c mueve_objetos: la rutina de cada objeto por su tipo
+C 0x423f 0xE06C Kelesis ha muerto (b7:41D2)
+C 0x4243 game_over: silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen 
+C 0x426e b5 funcion 0x09
+C 0x4271 baja_objetos: resta 8 a la Y de los objetos 1-27
+C 0x4278 b5 funcion 0x08
+C 0x427b baja_objetos: resta 8 a la Y de los objetos 1-27
+C 0x427e sale_enemigo_2: con el 0xE053 de antes
+C 0x4283 b5 funcion 0x07
+C 0x428a b1 funcion 0x09
+C 0x428f b4 funcion 0x10
+C 0x4292 a_la_sala_del_jefe: si 0xE05A < 9
+C 0x4295 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x429a b5 funcion 0x15
+C 0x429d mueve_objetos: la rutina de cada objeto por su tipo
+C 0x42a0 0xE06C Kelesis ha muerto (b7:41D2)
+C 0x42ab game_over: silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen 
+C 0x42be 0xE002 cuadros de la interrupcion (b7:525D)
+C 0x42c2 vdp_sin_irq: R1 = 0xC2
+C 0x42c7 b1 funcion 0x00
+C 0x42e0 b3 funcion 0x00
+C 0x42e3 vdp_sin_irq: R1 = 0xC2
+C 0x42e8 b2 funcion 0x01 (HL = su puntero)
+C 0x42f1 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x42f4 vdp_con_irq: R1 = 0xE2
+C 0x430a 0xD000 Kelesis (objeto 0)
+C 0x4320 0xE01B sprites en uso (b7:575B)
+C 0x4323 0xE047 enemigos en pantalla (b7:4A46)
+C 0x4328 0xE00B bytes de sprites a volcar (b7:527E)
+C 0x432b vdp_sin_irq: R1 = 0xC2
+C 0x4336 vdp_con_irq: R1 = 0xE2
+C 0x43bb vdp_con_irq: R1 = 0xE2
+C 0x4411 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x441b 0xE006 semilla del azar (b7:4419)
+C 0x4427 0xE006 semilla del azar (b7:4419)
+C 0x4492 b1 funcion 0x02
+C 0x449d sonido 0x04
+C 0x44b0 b0 funcion 0x02: pinta_titulo
+C 0x44b3 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x44b8 b4 funcion 0x19
+C 0x44bb lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
+C 0x44c5 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x44e0 vdp_con_irq: R1 = 0xE2
+C 0x44e3 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x44e6 vdp_sin_irq: R1 = 0xC2
+C 0x44eb b3 funcion 0x06 (HL = su puntero)
+C 0x44f4 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x44f7 vdp_con_irq: R1 = 0xE2
+C 0x44fa espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x44fd vdp_sin_irq: R1 = 0xC2
+C 0x4502 b3 funcion 0x07 (HL = su puntero)
+C 0x450b a_vram: copia BC bytes de HL a la VRAM DE
+C 0x450e vdp_con_irq: R1 = 0xE2
+C 0x4511 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x4517 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
+C 0x451c 0xE075 el disparo se ha soltado (b7:451A)
+C 0x451f espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x4522 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
+C 0x452e 0xE078 opcion del menu 1 (b7:451F)
+C 0x453b 0xE078 opcion del menu 1 (b7:451F)
+C 0x4549 0xE075 el disparo se ha soltado (b7:451A)
+C 0x454c vdp_sin_irq: R1 = 0xC2
+C 0x4552 pon_flecha: A = 0
+C 0x4555 menu_1: NEW GAME o CONTINUE
+C 0x455f 0xE075 el disparo se ha soltado (b7:451A)
+C 0x456a menu_2: LAST GAME CONTINUE o PASSWORD CONTINUE
+C 0x4570 borra_nombres: la tabla de nombres
+C 0x4573 vdp_con_irq: R1 = 0xE2
+C 0x457a pon_vdp: pantalla apagada, sonido 0 y los 8 registros del VDP de b7
+C 0x45a3 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
+C 0x45a6 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x45a9 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
+C 0x45b5 0xE079 opcion del menu 2 (b7:45A0)
+C 0x45bf 0xE079 opcion del menu 2 (b7:45A0)
+C 0x45cc 0xE075 el disparo se ha soltado (b7:451A)
+C 0x45d7 vdp_sin_irq: R1 = 0xC2
+C 0x45da borra_nombres: la tabla de nombres
+C 0x45dd vdp_con_irq: R1 = 0xE2
+C 0x45e1 0xE06C Kelesis ha muerto (b7:41D2)
+C 0x45f1 b1 funcion 0x07
+C 0x45fa pon_vdp: pantalla apagada, sonido 0 y los 8 registros del VDP de b7
+C 0x45fd vdp_sin_irq: R1 = 0xC2
+C 0x4603 pon_flecha: A = 0
+C 0x4647 vdp_con_irq: R1 = 0xE2
+C 0x465a vdp_con_irq: R1 = 0xE2
+C 0x465d vdp_sin_irq: R1 = 0xC2
+C 0x466c a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4678 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x467b vdp_con_irq: R1 = 0xE2
+C 0x4680 sonido 0x1D
+C 0x4686 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x4689 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
+C 0x4703 sale_tipo_3: un objeto de tipo 3 con +0x1A = A en una casilla libre al azar del map
+C 0x4723 0xE041 banco en 0x8000 (b7:4730)
+C 0x4741 busca: A = bbbiiiii
+C 0x4750 0xE041 banco en 0x8000 (b7:4730)
+C 0x4759 0xE041 banco en 0x8000 (b7:4730)
+C 0x4763 b1 funcion 0x03 (HL = su puntero)
+C 0x478e b4 funcion 0x15 (HL = su puntero)
+C 0x4797 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x479c b4 funcion 0x16 (HL = su puntero)
+C 0x47a5 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x47aa b2 funcion 0x06 (HL = su puntero)
+C 0x47b3 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x47b8 b2 funcion 0x03 (HL = su puntero)
+C 0x47c1 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x47c6 b2 funcion 0x05 (HL = su puntero)
+C 0x47cf a_vram: copia BC bytes de HL a la VRAM DE
+C 0x47d4 b2 funcion 0x0D (HL = su puntero)
+C 0x47dd a_vram: copia BC bytes de HL a la VRAM DE
+C 0x47e2 0xE041 banco en 0x8000 (b7:4730)
+C 0x47e9 vdp_sin_irq: R1 = 0xC2
+C 0x47f5 0xE00E pantalla de ahora en RAM (b7:4C8B)
+C 0x480f vdp_con_irq: R1 = 0xE2
+C 0x481c 0xE050 dinero (b7:503E)
+C 0x481f pinta_find: el dinero
+C 0x4824 b4 funcion 0x1C
+C 0x4829 b1 funcion 0x02
+C 0x482c pantalla_off: R1 = 0x80
+C 0x4831 b3 funcion 0x04 (HL = su puntero)
+C 0x4850 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x485a a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4865 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x486f a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4874 b2 funcion 0x01 (HL = su puntero)
+C 0x487d a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4882 b2 funcion 0x0F (HL = su puntero)
+C 0x488b a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4890 b2 funcion 0x0E (HL = su puntero)
+C 0x4899 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x489e b2 funcion 0x0D (HL = su puntero)
+C 0x48a7 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x48ac b3 funcion 0x05
+C 0x4937 0xD000 Kelesis (objeto 0)
+C 0x494a bucle_espera: solo los objetos hasta que 0xE06C lo corta
+C 0x494d patrones_grupo: los patrones del grupo 0xE05A
+C 0x4952 b4 funcion 0x13 (HL = su puntero)
+C 0x495b a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4960 b4 funcion 0x14 (HL = su puntero)
+C 0x4969 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x496e b2 funcion 0x07 (HL = su puntero)
+C 0x4977 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x497c b2 funcion 0x08 (HL = su puntero)
+C 0x4985 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x498a b2 funcion 0x0D (HL = su puntero)
+C 0x4993 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4998 0xE041 banco en 0x8000 (b7:4730)
+C 0x49a8 b5 funcion 0x14 (HL = su puntero)
+C 0x49ab 0xE05A grupo de graficos (b7:499F)
+C 0x49b4 b6 funcion 0x01 (HL = su puntero)
+C 0x49b7 0xE05A grupo de graficos (b7:499F)
+C 0x49cd a_vram: copia BC bytes de HL a la VRAM DE
+C 0x49d8 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x49e2 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x49f1 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x49fc a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4a06 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4a0b b4 funcion 0x12 (HL = su puntero)
+C 0x4a13 vdp_sin_irq: R1 = 0xC2
+C 0x4a1c a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4a1f vdp_con_irq: R1 = 0xE2
+C 0x4a24 b4 funcion 0x03
+C 0x4a29 b4 funcion 0x11 (HL = su puntero)
+C 0x4a31 vdp_sin_irq: R1 = 0xC2
+C 0x4a3a a_vram: copia BC bytes de HL a la VRAM DE
+C 0x4a3d vdp_con_irq: R1 = 0xE2
+C 0x4a42 b4 funcion 0x04
+C 0x4a54 0xE01B sprites en uso (b7:575B)
+C 0x4a75 nuevo_objeto: A = tipo
+C 0x4aa6 nuevo_objeto: A = tipo
+C 0x4abf 0xE01B sprites en uso (b7:575B)
+C 0x4ac7 0xE01B sprites en uso (b7:575B)
+C 0x4aca 0xE047 enemigos en pantalla (b7:4A46)
+C 0x4ad7 IY +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x4add IY +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x4ae1 IY +0x1A cuadros sin poder ser herido / tipo que sale
+C 0x4b24 IY +0x01 Y
+C 0x4b2c IY +0x02 X
+C 0x4b43 0xE049 enemigos vencidos (b7:5C25)
+C 0x4b5d 0xE00B bytes de sprites a volcar (b7:527E)
+C 0x4b60 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x4b65 b4 funcion 0x0E
+C 0x4b6a b2 funcion 0x00
+C 0x4b70 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x4b7c b4 funcion 0x03
+C 0x4b7f cambia_sprites: 0xE009-0xE00A <-> 0xE00B-0xE00C
+C 0x4b82 vdp_sin_irq: R1 = 0xC2
+C 0x4b8d 0xE013 pasos del cambio de pantalla (b7:4B89)
+C 0x4b9a despacha: salta a la palabra A de la tabla HL
+C 0x4baa 0xE012 direccion del cambio de pantalla (b7:4B85)
+C 0x4bad 0xE010 pantalla nueva en RAM (b7:4BA9)
+C 0x4bb1 0xE00E pantalla de ahora en RAM (b7:4C8B)
+C 0x4bb4 0xE010 pantalla nueva en RAM (b7:4BA9)
+C 0x4bb7 0xE00E pantalla de ahora en RAM (b7:4C8B)
+C 0x4bbb pinta_pantalla: las 24x24 casillas de la RAM de
+C 0x4bc2 por_24: DE = A * 24
+C 0x4bc5 0xE010 pantalla nueva en RAM (b7:4BA9)
+C 0x4bd7 pinta_filas: A filas de 24 casillas de la RAM DE a la VRAM HL
+C 0x4bda 0xE00E pantalla de ahora en RAM (b7:4C8B)
+C 0x4bdf pinta_filas: A filas de 24 casillas de la RAM DE a la VRAM HL
+C 0x4bea por_24: DE = A * 24
+C 0x4bed 0xE00E pantalla de ahora en RAM (b7:4C8B)
+C 0x4bff pinta_filas: A filas de 24 casillas de la RAM DE a la VRAM HL
+C 0x4c02 0xE010 pantalla nueva en RAM (b7:4BA9)
+C 0x4c07 pinta_filas: A filas de 24 casillas de la RAM DE a la VRAM HL
+C 0x4c2c 0xE00E pantalla de ahora en RAM (b7:4C8B)
+C 0x4c30 0xE010 pantalla nueva en RAM (b7:4BA9)
+C 0x4c33 scroll_lado: cada fila
+C 0x4c3b 0xE010 pantalla nueva en RAM (b7:4BA9)
+C 0x4c3f 0xE00E pantalla de ahora en RAM (b7:4C8B)
+C 0x4c8b vdp_sin_irq: R1 = 0xC2
+C 0x4c97 0xE00E pantalla de ahora en RAM (b7:4C8B)
+C 0x4cb1 vdp_con_irq: R1 = 0xE2
+C 0x4cb9 0xE041 banco en 0x8000 (b7:4730)
+C 0x4cd7 0xE019 repeticiones pendientes del RLE (b7:4D74)
+C 0x4d11 0xE010 pantalla nueva en RAM (b7:4BA9)
+C 0x4d2c 0xE01E jefes vencidos (b7:593D)
+C 0x4d6d 0xE041 banco en 0x8000 (b7:4730)
+C 0x4d7e 0xE01A casilla que se repite (b7:4D8E)
+C 0x4da3 vdp_sin_irq: R1 = 0xC2
+C 0x4dd1 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
+C 0x4e37 vdp_sin_irq: R1 = 0xC2
+C 0x4e46 vdp_con_irq: R1 = 0xE2
+C 0x4e5c 0xE03F hueco de ITEM (b7:4EEB)
+C 0x4e73 pon_icono: A = icono
+C 0x4e82 pon_icono: A = icono
+C 0x4e8d pon_icono: A = icono
+C 0x4e99 pon_icono: A = icono
+C 0x4ea5 pon_icono: A = icono
+C 0x4eb1 pon_icono: A = icono
+C 0x4ebe pon_icono: A = icono
+C 0x4ecb dir_hueco: HL = la VRAM del hueco A
+C 0x4ece vdp_sin_irq: R1 = 0xC2
+C 0x4ee7 vdp_con_irq: R1 = 0xE2
+C 0x4eef 0xE03F hueco de ITEM (b7:4EEB)
+C 0x4ef2 dir_hueco: HL = la VRAM del hueco A
+C 0x4ef6 vdp_sin_irq: R1 = 0xC2
+C 0x4f46 cuenta_bits: A = cuantos bits puestos tiene A
+C 0x4f4b cuenta_bits: A = cuantos bits puestos tiene A
+C 0x4f5b 0xE022 vida maxima (b7:4F5B)
+C 0x4f5e vdp_sin_irq: R1 = 0xC2
+C 0x4fab vdp_con_irq: R1 = 0xE2
+C 0x4fd0 vdp_sin_irq: R1 = 0xC2
+C 0x5005 vdp_con_irq: R1 = 0xE2
+C 0x501b 0xE063 bolsas de dinero: bits (b7:501B)
+C 0x501f cuenta_bits: A = cuantos bits puestos tiene A
+C 0x5024 cuenta_bits: A = cuantos bits puestos tiene A
+C 0x5034 0xE04E tope de dinero (b7:5034)
+C 0x503b pinta_cifras: HL en decimal en la VRAM DE, 5 cifras y un 0 detras
+C 0x503e 0xE050 dinero (b7:503E)
+C 0x5045 pinta_cifras: HL en decimal en la VRAM DE, 5 cifras y un 0 detras
+C 0x5066 vdp_sin_irq: R1 = 0xC2
+C 0x5072 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x508e vdp_con_irq: R1 = 0xE2
+C 0x5098 pantalla_off: R1 = 0x80
+C 0x50a5 b3 funcion 0x01 (HL = su puntero)
+C 0x50be a_vram: copia BC bytes de HL a la VRAM DE
+C 0x50c9 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x50d3 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x50e2 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x50ed a_vram: copia BC bytes de HL a la VRAM DE
+C 0x50f7 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x50fe 0xE00B bytes de sprites a volcar (b7:527E)
+C 0x518d b4 funcion 0x13 (HL = su puntero)
+C 0x5196 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x519a salta: busca y salta a la funcion
+C 0x519f b1 funcion 0x02
+C 0x51a3 0xE03D vida (b7:4F65)
+C 0x51a6 pinta_power: la barra POWER
+C 0x51ac espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x51b4 sonido 0x2D
+C 0x51bb borra_objetos: los 32 objetos de 0xD000 a cero
+C 0x51be oculta_sprites: 0xE00B = 0 y Y = 0xD0 en el primer atributo
+C 0x51cb +0x01 Y
+C 0x51ce +0x02 X
+C 0x51d1 +0x00 tipo
+C 0x51e0 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x51e3 mueve_objetos: la rutina de cada objeto por su tipo
+C 0x51ec vdp_sin_irq: R1 = 0xC2
+C 0x5215 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x521f 0xE050 dinero (b7:503E)
+C 0x5222 pinta_find: el dinero
+C 0x5227 b1 funcion 0x06
+C 0x522c 0xE075 el disparo se ha soltado (b7:451A)
+C 0x522f sonido: pide el sonido A
+C 0x5232 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
+C 0x5235 lee_mando: 0xE000 = mandos 1 y 2 + cursores y espacio
+C 0x5240 0xE075 el disparo se ha soltado (b7:451A)
+C 0x5245 0xE075 el disparo se ha soltado (b7:451A)
+C 0x5261 vdp_sin_irq: R1 = 0xC2
+C 0x5269 b1 funcion 0x01
+C 0x526c vdp_con_irq: R1 = 0xE2
+C 0x52b1 0xE00B bytes de sprites a volcar (b7:527E)
+C 0x535f 0xD000 Kelesis (objeto 0)
+C 0x5384 vdp_sin_irq: R1 = 0xC2
+C 0x5387 0xE009 lista de sprites que se llena (b7:5384)
+C 0x538a 0xE00B bytes de sprites a volcar (b7:527E)
+C 0x5390 0xE009 lista de sprites que se llena (b7:5384)
+C 0x5394 0xE00B bytes de sprites a volcar (b7:527E)
+C 0x5397 vdp_con_irq: R1 = 0xE2
+C 0x539a +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x539e acelera_y
+C 0x53a1 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x53a5 acelera_x: igual en X
+C 0x53ad quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x53b2 mueve_y: Y.fraccion
+C 0x53b7 mueve_x: X.fraccion
+C 0x53bd anima: cada
+C 0x53c0 +0x01 Y
+C 0x53c3 +0x05 fraccion de la Y
+C 0x53c6 +0x0B velocidad Y (baja)
+C 0x53c9 +0x0A velocidad Y (alta)
+C 0x53cd +0x01 Y
+C 0x53d0 +0x05 fraccion de la Y
+C 0x53da +0x07 estado (bit 7: ya preparado)
+C 0x53e0 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x53e3 +0x02 X
+C 0x53e6 +0x06 fraccion de la X
+C 0x53e9 +0x0D velocidad X (baja)
+C 0x53ec +0x0C velocidad X (alta)
+C 0x53f0 +0x02 X
+C 0x53f3 +0x06 fraccion de la X
+C 0x53fa +0x07 estado (bit 7: ya preparado)
+C 0x5400 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x5403 +0x0E cuenta de la animacion
+C 0x540a +0x0E cuenta de la animacion
+C 0x5412 +0x12 tabla de animacion (baja)
+C 0x5415 +0x13 tabla de animacion (alta)
+C 0x541a +0x03 patron del sprite
+C 0x5422 +0x04 color del sprite
+C 0x5428 +0x11 fin de la animacion
+C 0x542f +0x10 paso de la animacion
+C 0x5445 +0x09 pasos de aceleracion por cuadro
+C 0x5448 +0x14 destino Y
+C 0x544b +0x0B velocidad Y (baja)
+C 0x544e +0x0A velocidad Y (alta)
+C 0x5454 +0x16 aceleracion Y
+C 0x5457 +0x01 Y
+C 0x5460 +0x0B velocidad Y (baja)
+C 0x5463 +0x0A velocidad Y (alta)
+C 0x546e +0x09 pasos de aceleracion por cuadro
+C 0x5471 +0x15 destino X
+C 0x5474 +0x0C velocidad X (alta)
+C 0x5477 +0x0D velocidad X (baja)
+C 0x547d +0x17 aceleracion X
+C 0x5480 +0x02 X
+C 0x5489 +0x0C velocidad X (alta)
+C 0x548c +0x0D velocidad X (baja)
+C 0x5499 0xD001 Y de Kelesis
+C 0x549f 0xD002 X de Kelesis
+C 0x54a9 IY +0x00 tipo
+C 0x54b0 +0x01 Y
+C 0x54b8 IY +0x00 tipo
+C 0x54c4 +0x02 X
+C 0x54cc IY +0x00 tipo
+C 0x54db IY +0x00 tipo
+C 0x5541 IY +0x00 tipo
+C 0x554d hacia_jugador: E = la direccion
+C 0x5575 +0x0C velocidad X (alta)
+C 0x557d +0x0A velocidad Y (alta)
+C 0x55e5 sprite_yx: Y - 16 y X de la ficha IX a la lista de sprites
+C 0x55e8 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x55f2 sprite_yx: Y - 16 y X de la ficha IX a la lista de sprites
+C 0x55fc 0xE009 lista de sprites que se llena (b7:5384)
+C 0x5604 0xE009 lista de sprites que se llena (b7:5384)
+C 0x5612 0xE009 lista de sprites que se llena (b7:5384)
+C 0x5662 +0x0A velocidad Y (alta)
+C 0x5668 +0x0C velocidad X (alta)
+C 0x56f2 0xE009 lista de sprites que se llena (b7:5384)
+C 0x5700 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x570e 0xE009 lista de sprites que se llena (b7:5384)
+C 0x5716 0xE009 lista de sprites que se llena (b7:5384)
+C 0x5724 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x5732 0xE009 lista de sprites que se llena (b7:5384)
+C 0x5736 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x573c +0x07 estado (bit 7: ya preparado)
+C 0x573f +0x00 tipo
+C 0x5742 +0x0B velocidad Y (baja)
+C 0x5745 +0x0D velocidad X (baja)
+C 0x5748 +0x01 Y
+C 0x574c 0xE01B sprites en uso (b7:575B)
+C 0x574f +0x19 sprites que gasta
+C 0x5752 0xE01B sprites en uso (b7:575B)
+C 0x5756 +0x19 sprites que gasta
+C 0x575b 0xE01B sprites en uso (b7:575B)
+C 0x5764 objeto_libre: HL = el primer objeto libre
+C 0x5770 +0x02 X
+C 0x5778 hijo: A = tipo
+C 0x5784 0xE01B sprites en uso (b7:575B)
+C 0x578d +0x00 tipo
+C 0x579f +0x02 X
+C 0x57fb +0x01 Y
+C 0x5818 +0x01 Y
+C 0x581f 0xD002 X de Kelesis
+C 0x5822 +0x02 X
+C 0x582d 0xD002 X de Kelesis
+C 0x5830 +0x02 X
+C 0x583e bit_c: A = C rotado B + 1 veces
+C 0x584e +0x0A velocidad Y (alta)
+C 0x5851 +0x0C velocidad X (alta)
+C 0x585c velocidad: E = direccion
+C 0x585f mueve: segun los bits de +8
+C 0x5862 sprite: un sprite del objeto
+C 0x5868 mueve_y_pinta: mueve, el sprite y el choque con Kelesis y la espada
+C 0x586c 0xE01F escudo (b7:5868)
+C 0x5872 +0x18 dano recibido
+C 0x5878 mueve_y_pinta: mueve, el sprite y el choque con Kelesis y la espada
+C 0x587c 0xE01F escudo (b7:5868)
+C 0x5883 +0x18 dano recibido
+C 0x5887 +0x18 dano recibido
+C 0x588d hacia_jugador: E = la direccion
+C 0x5896 velocidad: E = direccion
+C 0x589b sonido 0x36
+C 0x589e +0x00 tipo
+C 0x58a7 hiere: IY recibe el dano de IX
+C 0x58aa quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x58ad +0x22 cuadros aturdido
+C 0x58b3 +0x22 cuadros aturdido
+C 0x58b6 sprite_espejo: un sprite del objeto con el patron de
+C 0x58b9 sprite_sombra: el sprite del objeto y otro detras con el patron + 4 y color 1
+C 0x58bd 0xE047 enemigos en pantalla (b7:4A46)
+C 0x58c2 mueve: segun los bits de +8
+C 0x58c5 +0x00 tipo
+C 0x58cb sprite_espejo: un sprite del objeto con el patron de
+C 0x58ce sprite_sombra: el sprite del objeto y otro detras con el patron + 4 y color 1
+C 0x58d1 choca_espada: choque con Kelesis
+C 0x58d5 0xE020 espada: fuerza - 1 (b7:58D5)
+C 0x58d9 +0x20 vida
+C 0x58dc +0x20 vida
+C 0x58e3 +0x22 cuadros aturdido
+C 0x58e9 sonido 0x29
+C 0x58ec +0x00 tipo
+C 0x58f3 b4 funcion 0x05
+C 0x58f8 b4 funcion 0x06
+C 0x58fd b4 funcion 0x07
+C 0x5902 b4 funcion 0x08
+C 0x5907 b4 funcion 0x09
+C 0x590c b4 funcion 0x0A
+C 0x5911 b4 funcion 0x0B
+C 0x5916 b4 funcion 0x0C
+C 0x5919 +0x22 cuadros aturdido
+C 0x591f +0x22 cuadros aturdido
+C 0x5923 caja_casilla: la caja de la casilla de IX
+C 0x5929 sonido 0x29
+C 0x592c +0x22 cuadros aturdido
+C 0x5930 0xE020 espada: fuerza - 1 (b7:58D5)
+C 0x5934 +0x20 vida
+C 0x5937 +0x20 vida
+C 0x5950 0xE01E jefes vencidos (b7:593D)
+C 0x5957 +0x07 estado (bit 7: ya preparado)
+C 0x595c +0x20 vida
+C 0x595f +0x21 dano que hace
+C 0x5962 +0x23 dinero que deja
+C 0x5965 +0x04 color del sprite
+C 0x599d choca_espada: choque con Kelesis
+C 0x59a4 0xE020 espada: fuerza - 1 (b7:58D5)
+C 0x59a8 +0x20 vida
+C 0x59ab +0x20 vida
+C 0x59b0 +0x22 cuadros aturdido
+C 0x59b7 sonido 0x29
+C 0x59ba caja: la caja de choque de IX por su forma
+C 0x59bd 0xD000 Kelesis (objeto 0)
+C 0x59c1 IY +0x1A cuadros sin poder ser herido / tipo que sale
+C 0x59c7 toca: acarreo si la caja B-C / B'-C' se cruza con la de IY
+C 0x59cc 0xD030 la espada (objeto 1)
+C 0x59d0 toca: acarreo si la caja B-C / B'-C' se cruza con la de IY
+C 0x59d4 caja: la caja de choque de IX por su forma
+C 0x59d7 0xD000 Kelesis (objeto 0)
+C 0x59db toca: acarreo si la caja B-C / B'-C' se cruza con la de IY
+C 0x59e1 0xD000 Kelesis (objeto 0)
+C 0x59e5 IY +0x1A cuadros sin poder ser herido / tipo que sale
+C 0x59ea caja: la caja de choque de IX por su forma
+C 0x59ed toca: acarreo si la caja B-C / B'-C' se cruza con la de IY
+C 0x59f3 caja: la caja de choque de IX por su forma
+C 0x59f6 0xD000 Kelesis (objeto 0)
+C 0x59fa IY +0x1A cuadros sin poder ser herido / tipo que sale
+C 0x5a00 toca: acarreo si la caja B-C / B'-C' se cruza con la de IY
+C 0x5a05 +0x18 dano recibido
+C 0x5a0a 0xD030 la espada (objeto 1)
+C 0x5a0e toca: acarreo si la caja B-C / B'-C' se cruza con la de IY
+C 0x5a11 +0x29 forma de choque
+C 0x5a32 +0x21 dano que hace
+C 0x5a35 IY +0x18 dano recibido
+C 0x5a38 IY +0x1A cuadros sin poder ser herido / tipo que sale
+C 0x5a3e sonido 0x3A
+C 0x5a43 +0x01 Y
+C 0x5a56 +0x02 X
+C 0x5a6a 0xD000 Kelesis (objeto 0)
+C 0x5a6e IY +0x1A cuadros sin poder ser herido / tipo que sale
+C 0x5a75 toca: acarreo si la caja B-C / B'-C' se cruza con la de IY
+C 0x5a7b hiere: IY recibe el dano de IX
+C 0x5a7f IY +0x07 estado (bit 7: ya preparado)
+C 0x5a84 IY +0x2A caja: Y desde
+C 0x5a8b IY +0x2B caja: Y hasta
+C 0x5a95 IY +0x2C caja: X desde
+C 0x5a9d IY +0x2D caja: X hasta
+C 0x5ad7 +0x07 estado (bit 7: ya preparado)
+C 0x5ae4 +0x1A cuadros sin poder ser herido / tipo que sale
+C 0x5ae7 +0x00 tipo
+C 0x5aea +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x5aef +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x5af2 +0x07 estado (bit 7: ya preparado)
+C 0x5af6 sprite: un sprite del objeto
+C 0x5afc choca_ambos: choque con Kelesis o con la espada
+C 0x5b01 sprite: un sprite del objeto
+C 0x5b04 0xE047 enemigos en pantalla (b7:4A46)
+C 0x5b08 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x5b0f +0x1A cuadros sin poder ser herido / tipo que sale
+C 0x5b15 +0x03 patron del sprite
+C 0x5b19 +0x04 color del sprite
+C 0x5b1d +0x12 tabla de animacion (baja)
+C 0x5b21 +0x13 tabla de animacion (alta)
+C 0x5b25 +0x0E cuenta de la animacion
+C 0x5b29 +0x0F cuadros por paso de animacion
+C 0x5b2d +0x10 paso de la animacion
+C 0x5b31 +0x11 fin de la animacion
+C 0x5b37 sonido 0x3F
+C 0x5b3a +0x07 estado (bit 7: ya preparado)
+C 0x5b4f +0x07 estado (bit 7: ya preparado)
+C 0x5b5a quita_ya: libera la ficha
+C 0x5b5d mueve: segun los bits de +8
+C 0x5b6d +0x02 X
+C 0x5b74 +0x01 Y
+C 0x5b77 +0x01 Y
+C 0x5b7b +0x0B velocidad Y (baja)
+C 0x5b7e +0x0B velocidad Y (baja)
+C 0x5b82 +0x0A velocidad Y (alta)
+C 0x5b85 +0x0A velocidad Y (alta)
+C 0x5b89 +0x0D velocidad X (baja)
+C 0x5b8c +0x0D velocidad X (baja)
+C 0x5b90 +0x0C velocidad X (alta)
+C 0x5b93 +0x0C velocidad X (alta)
+C 0x5b9d +0x02 X
+C 0x5ba7 0xE009 lista de sprites que se llena (b7:5384)
+C 0x5bc5 0xE009 lista de sprites que se llena (b7:5384)
+C 0x5bcf 0xE050 dinero (b7:503E)
+C 0x5bdc 0xE04E tope de dinero (b7:5034)
+C 0x5be0 0xE050 dinero (b7:503E)
+C 0x5be4 pinta_find: el dinero
+C 0x5be7 0xE047 enemigos en pantalla (b7:4A46)
+C 0x5bf1 +0x02 X
+C 0x5bfe +0x09 pasos de aceleracion por cuadro
+C 0x5c02 velocidad: E = direccion
+C 0x5c09 +0x0E cuenta de la animacion
+C 0x5c0d +0x0F cuadros por paso de animacion
+C 0x5c11 +0x10 paso de la animacion
+C 0x5c15 +0x11 fin de la animacion
+C 0x5c19 +0x12 tabla de animacion (baja)
+C 0x5c1d +0x13 tabla de animacion (alta)
+C 0x5c21 +0x07 estado (bit 7: ya preparado)
+C 0x5c2b 0xE049 enemigos vencidos (b7:5C25)
+C 0x5c30 sonido 0x39
+C 0x5c38 objeto_libre: HL = el primer objeto libre
+C 0x5c5c quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x5c5f mueve: segun los bits de +8
+C 0x5c62 sprite: un sprite del objeto
+C 0x5c65 +0x07 estado (bit 7: ya preparado)
+C 0x5c6b mueve: segun los bits de +8
+C 0x5c6e +0x10 paso de la animacion
+C 0x5c73 sprite: un sprite del objeto
+C 0x5c76 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x5c79 vdp_sin_irq: R1 = 0xC2
+C 0x5c84 vdp_con_irq: R1 = 0xE2
+C 0x5c87 +0x12 tabla de animacion (baja)
+C 0x5c8b +0x13 tabla de animacion (alta)
+C 0x5c8f +0x10 paso de la animacion
+C 0x5c93 +0x11 fin de la animacion
+C 0x5c97 +0x0F cuadros por paso de animacion
+C 0x5c9b +0x0E cuenta de la animacion
+C 0x5c9f +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x5ca3 +0x09 pasos de aceleracion por cuadro
+C 0x5cab velocidad: E = direccion
+C 0x5cae +0x07 estado (bit 7: ya preparado)
+C 0x5ccf +0x01 Y
+C 0x5ce0 +0x02 X
+C 0x5cec objeto_libre: HL = el primer objeto libre
+C 0x5cf3 IY +0x00 tipo
+C 0x5cff IY +0x01 Y
+C 0x5d05 IY +0x02 X
+C 0x5d0c sonido 0x38
+C 0x5d12 0xE03D vida (b7:4F65)
+C 0x5d18 0xE050 dinero (b7:503E)
+C 0x5d24 pinta_power: la barra POWER
+C 0x5d27 pinta_find: el dinero
+C 0x5d2a quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x5d2d +0x07 estado (bit 7: ya preparado)
+C 0x5d43 objeto_libre: HL = el primer objeto libre
+C 0x5d53 +0x01 Y
+C 0x5d63 +0x02 X
+C 0x5d72 b5 funcion 0x0B
+C 0x5d77 b5 funcion 0x04
+C 0x5d7e +0x07 estado (bit 7: ya preparado)
+C 0x5d83 +0x07 estado (bit 7: ya preparado)
+C 0x5d89 mueve: segun los bits de +8
+C 0x5d90 +0x04 color del sprite
+C 0x5d93 +0x10 paso de la animacion
+C 0x5d98 sprite: un sprite del objeto
+C 0x5d9b quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x5da0 sonido 0x39
+C 0x5da3 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x5dab +0x01 Y
+C 0x5dae +0x01 Y
+C 0x5db6 +0x02 X
+C 0x5dbb quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x5dbe +0x02 X
+C 0x5dc1 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x5dc5 +0x11 fin de la animacion
+C 0x5dc9 +0x10 paso de la animacion
+C 0x5dcd +0x0F cuadros por paso de animacion
+C 0x5dd1 +0x0E cuenta de la animacion
+C 0x5dd5 +0x12 tabla de animacion (baja)
+C 0x5dd9 +0x13 tabla de animacion (alta)
+C 0x5ddd +0x07 estado (bit 7: ya preparado)
+C 0x5de2 +0x07 estado (bit 7: ya preparado)
+C 0x5de9 mueve: segun los bits de +8
+C 0x5dec +0x10 paso de la animacion
+C 0x5df1 sprite: un sprite del objeto
+C 0x5df4 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x5dfd +0x07 estado (bit 7: ya preparado)
+C 0x5e06 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x5e12 +0x04 color del sprite
+C 0x5e17 +0x04 color del sprite
+C 0x5e1a mueve: segun los bits de +8
+C 0x5e1d sprite: un sprite del objeto
+C 0x5e20 caja: la caja de choque de IX por su forma
+C 0x5e23 0xD000 Kelesis (objeto 0)
+C 0x5e27 toca: acarreo si la caja B-C / B'-C' se cruza con la de IY
+C 0x5e2d sonido 0x2E
+C 0x5e34 0xE03D vida (b7:4F65)
+C 0x5e40 0xE03D vida (b7:4F65)
+C 0x5e43 pinta_power: la barra POWER
+C 0x5e46 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x5e4d +0x04 color del sprite
+C 0x5e51 +0x03 patron del sprite
+C 0x5e56 +0x19 sprites que gasta
+C 0x5e60 +0x29 forma de choque
+C 0x5e64 +0x07 estado (bit 7: ya preparado)
+C 0x5e68 0xD000 Kelesis (objeto 0)
+C 0x5e6f +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x5e74 +0x0C velocidad X (alta)
+C 0x5e77 +0x0D velocidad X (baja)
+C 0x5e7c +0x0A velocidad Y (alta)
+C 0x5e80 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x5e83 +0x0B velocidad Y (baja)
+C 0x5e88 +0x04 color del sprite
+C 0x5e90 +0x00 tipo
+C 0x5e96 +0x00 tipo
+C 0x5e9b salta: busca y salta a la funcion
+C 0x5e9e +0x07 estado (bit 7: ya preparado)
+C 0x5ea9 se_va: uno menos y fuera
+C 0x5eac +0x22 cuadros aturdido
+C 0x5eb2 +0x22 cuadros aturdido
+C 0x5ebf +0x22 cuadros aturdido
+C 0x5ec5 sonido 0x29
+C 0x5ecd +0x01 Y
+C 0x5ed0 dir_d900: sonido 0x3D
+C 0x5ed9 copia_3: 3 casillas de HL' a la fila DE' del mapa de lado
+C 0x5ee0 b5 funcion 0x07
+C 0x5ee3 se_va: uno menos y fuera
+C 0x5ef2 +0x04 color del sprite
+C 0x5ef6 +0x29 forma de choque
+C 0x5efa +0x20 vida
+C 0x5efe +0x02 X
+C 0x5f02 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x5f06 +0x01 Y
+C 0x5f0a +0x19 sprites que gasta
+C 0x5f0e +0x07 estado (bit 7: ya preparado)
+C 0x5f15 sonido 0x3D
+C 0x5f18 vdp_sin_irq: R1 = 0xC2
+C 0x5f21 +0x01 Y
+C 0x5f32 +0x02 X
+C 0x5f48 columna_32: E = la columna de E con los bits de fila de A
+C 0x5f4f columna_32: E = la columna de E con los bits de fila de A
+C 0x5f64 +0x07 estado (bit 7: ya preparado)
+C 0x5f6a +0x02 X
+C 0x5f6f se_va: uno menos y fuera
+C 0x5f72 choca_espada: choque con Kelesis
+C 0x5f76 dir_d900: sonido 0x3D
+C 0x5f82 copia_3: 3 casillas de HL' a la fila DE' del mapa de lado
+C 0x5f89 b5 funcion 0x07
+C 0x5f8c +0x07 estado (bit 7: ya preparado)
+C 0x5f90 +0x00 tipo
+C 0x5f94 uno_menos: 0xE047 - 1
+C 0x5fa0 +0x00 tipo
+C 0x5fa4 altura_fondo
+C 0x5fa7 +0x04 color del sprite
+C 0x5fab +0x29 forma de choque
+C 0x5faf +0x20 vida
+C 0x5fb3 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x5fb7 +0x19 sprites que gasta
+C 0x5fbb +0x07 estado (bit 7: ya preparado)
+C 0x600f uno_menos: 0xE047 - 1
+C 0x6012 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x6015 +0x07 estado (bit 7: ya preparado)
+C 0x601b salidas: si IX esta en una casilla entera
+C 0x6026 rodea: elige el lado libre
+C 0x602b azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x603a enemigo_herido: si +0x22 cuenta
+C 0x6041 +0x12 tabla de animacion (baja)
+C 0x6045 +0x13 tabla de animacion (alta)
+C 0x6049 enemigo_herido: si +0x22 cuenta
+C 0x604c +0x12 tabla de animacion (baja)
+C 0x6050 +0x13 tabla de animacion (alta)
+C 0x6054 enemigo_herido: si +0x22 cuenta
+C 0x6060 +0x00 tipo
+C 0x6064 +0x03 patron del sprite
+C 0x6068 +0x12 tabla de animacion (baja)
+C 0x606c +0x13 tabla de animacion (alta)
+C 0x6071 +0x10 paso de la animacion
+C 0x6074 +0x0A velocidad Y (alta)
+C 0x6077 +0x0C velocidad X (alta)
+C 0x607a +0x11 fin de la animacion
+C 0x607e +0x09 pasos de aceleracion por cuadro
+C 0x6082 +0x0E cuenta de la animacion
+C 0x6086 +0x0F cuadros por paso de animacion
+C 0x608e +0x29 forma de choque
+C 0x6092 +0x07 estado (bit 7: ya preparado)
+C 0x609f +0x07 estado (bit 7: ya preparado)
+C 0x60b0 hijo: A = tipo
+C 0x60bb azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x60c5 enemigo_herido: si +0x22 cuenta
+C 0x60c8 rodea: elige el lado libre
+C 0x60cb enemigo_herido: si +0x22 cuenta
+C 0x60d4 pon_vida: +0x20 = B
+C 0x60d7 +0x03 patron del sprite
+C 0x60db +0x12 tabla de animacion (baja)
+C 0x60df +0x13 tabla de animacion (alta)
+C 0x60e4 +0x10 paso de la animacion
+C 0x60e7 +0x0A velocidad Y (alta)
+C 0x60ea +0x0C velocidad X (alta)
+C 0x60ed +0x11 fin de la animacion
+C 0x60f1 +0x09 pasos de aceleracion por cuadro
+C 0x60f5 +0x0E cuenta de la animacion
+C 0x60f9 +0x0F cuadros por paso de animacion
+C 0x6105 +0x29 forma de choque
+C 0x6109 +0x07 estado (bit 7: ya preparado)
+C 0x6112 +0x07 estado (bit 7: ya preparado)
+C 0x6118 0xD001 Y de Kelesis
+C 0x611b +0x14 destino Y
+C 0x611e 0xD002 X de Kelesis
+C 0x6121 +0x15 destino X
+C 0x6124 enemigo_herido: si +0x22 cuenta
+C 0x612d pon_vida: +0x20 = B
+C 0x6130 +0x00 tipo
+C 0x6134 +0x03 patron del sprite
+C 0x6138 +0x12 tabla de animacion (baja)
+C 0x613c +0x13 tabla de animacion (alta)
+C 0x6141 +0x10 paso de la animacion
+C 0x6144 +0x0A velocidad Y (alta)
+C 0x6147 +0x0C velocidad X (alta)
+C 0x614a +0x11 fin de la animacion
+C 0x614e +0x09 pasos de aceleracion por cuadro
+C 0x6152 +0x0E cuenta de la animacion
+C 0x6156 +0x0F cuadros por paso de animacion
+C 0x615c +0x16 aceleracion Y
+C 0x615f +0x17 aceleracion X
+C 0x6166 +0x29 forma de choque
+C 0x616a +0x07 estado (bit 7: ya preparado)
+C 0x616e +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6172 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x617b +0x07 estado (bit 7: ya preparado)
+C 0x618f velocidad: E = direccion
+C 0x6192 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6196 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x619f +0x03 patron del sprite
+C 0x61a2 enemigo_herido: si +0x22 cuenta
+C 0x61a9 enemigo_herido: si +0x22 cuenta
+C 0x61af enemigo_herido: si +0x22 cuenta
+C 0x61bd +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x61c1 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x61c5 enemigo_herido: si +0x22 cuenta
+C 0x61d0 +0x03 patron del sprite
+C 0x61e1 velocidad: E = direccion
+C 0x61e4 enemigo_herido: si +0x22 cuenta
+C 0x61ed pon_vida: +0x20 = B
+C 0x61f0 +0x00 tipo
+C 0x61f4 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x61f9 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x61fd +0x0A velocidad Y (alta)
+C 0x6216 +0x03 patron del sprite
+C 0x6219 +0x09 pasos de aceleracion por cuadro
+C 0x621d +0x29 forma de choque
+C 0x6221 +0x07 estado (bit 7: ya preparado)
+C 0x6226 +0x07 estado (bit 7: ya preparado)
+C 0x622c enemigo_herido: si +0x22 cuenta
+C 0x6235 pon_vida: +0x20 = B
+C 0x6238 +0x00 tipo
+C 0x623d +0x10 paso de la animacion
+C 0x6240 +0x11 fin de la animacion
+C 0x6244 +0x09 pasos de aceleracion por cuadro
+C 0x6248 +0x0E cuenta de la animacion
+C 0x624c +0x0F cuadros por paso de animacion
+C 0x6250 +0x29 forma de choque
+C 0x6254 +0x07 estado (bit 7: ya preparado)
+C 0x6258 hacia_jugador: E = la direccion
+C 0x6264 +0x03 patron del sprite
+C 0x6268 +0x12 tabla de animacion (baja)
+C 0x626c +0x13 tabla de animacion (alta)
+C 0x6270 velocidad: E = direccion
+C 0x6273 +0x03 patron del sprite
+C 0x6277 +0x12 tabla de animacion (baja)
+C 0x627b +0x13 tabla de animacion (alta)
+C 0x627f velocidad: E = direccion
+C 0x628a +0x07 estado (bit 7: ya preparado)
+C 0x6297 hijo: A = tipo
+C 0x629a salidas: si IX esta en una casilla entera
+C 0x62c3 velocidad: E = direccion
+C 0x62c8 enemigo_herido: si +0x22 cuenta
+C 0x62d1 pon_vida: +0x20 = B
+C 0x62d4 +0x00 tipo
+C 0x62d8 +0x03 patron del sprite
+C 0x62dc +0x12 tabla de animacion (baja)
+C 0x62e0 +0x13 tabla de animacion (alta)
+C 0x62e5 +0x10 paso de la animacion
+C 0x62e8 +0x0A velocidad Y (alta)
+C 0x62eb +0x0D velocidad X (baja)
+C 0x62ee +0x0C velocidad X (alta)
+C 0x62f1 +0x0B velocidad Y (baja)
+C 0x62f4 +0x11 fin de la animacion
+C 0x62f8 +0x09 pasos de aceleracion por cuadro
+C 0x62fc +0x0E cuenta de la animacion
+C 0x6300 +0x0F cuadros por paso de animacion
+C 0x6308 +0x29 forma de choque
+C 0x630c +0x07 estado (bit 7: ya preparado)
+C 0x6315 +0x07 estado (bit 7: ya preparado)
+C 0x631b salidas: si IX esta en una casilla entera
+C 0x6320 rodea: elige el lado libre
+C 0x6328 enemigo_herido: si +0x22 cuenta
+C 0x632f +0x12 tabla de animacion (baja)
+C 0x6333 +0x13 tabla de animacion (alta)
+C 0x6337 enemigo_herido: si +0x22 cuenta
+C 0x633a +0x12 tabla de animacion (baja)
+C 0x633e +0x13 tabla de animacion (alta)
+C 0x6342 enemigo_herido: si +0x22 cuenta
+C 0x634b pon_vida: +0x20 = B
+C 0x634e +0x00 tipo
+C 0x6352 +0x03 patron del sprite
+C 0x6356 +0x12 tabla de animacion (baja)
+C 0x635a +0x13 tabla de animacion (alta)
+C 0x635f +0x10 paso de la animacion
+C 0x6362 +0x0A velocidad Y (alta)
+C 0x6365 +0x0C velocidad X (alta)
+C 0x6368 +0x11 fin de la animacion
+C 0x636c +0x09 pasos de aceleracion por cuadro
+C 0x6370 +0x0E cuenta de la animacion
+C 0x6374 +0x0F cuadros por paso de animacion
+C 0x637c +0x29 forma de choque
+C 0x6380 +0x07 estado (bit 7: ya preparado)
+C 0x638d +0x07 estado (bit 7: ya preparado)
+C 0x6393 salidas: si IX esta en una casilla entera
+C 0x6398 rodea: elige el lado libre
+C 0x63a6 +0x12 tabla de animacion (baja)
+C 0x63aa +0x13 tabla de animacion (alta)
+C 0x63b0 +0x12 tabla de animacion (baja)
+C 0x63b4 +0x13 tabla de animacion (alta)
+C 0x63c3 enemigo_herido: si +0x22 cuenta
+C 0x63c6 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x63cb +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x63ce enemigo_herido: si +0x22 cuenta
+C 0x63d6 enemigo_herido: si +0x22 cuenta
+C 0x63dd +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x63e2 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x63e5 enemigo_herido: si +0x22 cuenta
+C 0x63ee pon_vida: +0x20 = B
+C 0x63f1 +0x00 tipo
+C 0x63f5 +0x03 patron del sprite
+C 0x63f9 +0x12 tabla de animacion (baja)
+C 0x63fd +0x13 tabla de animacion (alta)
+C 0x6402 +0x10 paso de la animacion
+C 0x6405 +0x0A velocidad Y (alta)
+C 0x6408 +0x0C velocidad X (alta)
+C 0x640b +0x11 fin de la animacion
+C 0x640f +0x09 pasos de aceleracion por cuadro
+C 0x6413 +0x0E cuenta de la animacion
+C 0x6417 +0x0F cuadros por paso de animacion
+C 0x6423 +0x29 forma de choque
+C 0x6427 +0x07 estado (bit 7: ya preparado)
+C 0x6434 +0x07 estado (bit 7: ya preparado)
+C 0x643a salidas: si IX esta en una casilla entera
+C 0x645d rodea: elige el lado libre
+C 0x6462 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x6471 enemigo_herido: si +0x22 cuenta
+C 0x6478 +0x12 tabla de animacion (baja)
+C 0x647c +0x13 tabla de animacion (alta)
+C 0x6480 enemigo_herido: si +0x22 cuenta
+C 0x6483 +0x12 tabla de animacion (baja)
+C 0x6487 +0x13 tabla de animacion (alta)
+C 0x648b enemigo_herido: si +0x22 cuenta
+C 0x6494 pon_vida: +0x20 = B
+C 0x6497 +0x00 tipo
+C 0x649b +0x03 patron del sprite
+C 0x649f +0x12 tabla de animacion (baja)
+C 0x64a3 +0x13 tabla de animacion (alta)
+C 0x64a8 +0x10 paso de la animacion
+C 0x64ab +0x0A velocidad Y (alta)
+C 0x64ae +0x0C velocidad X (alta)
+C 0x64b1 +0x11 fin de la animacion
+C 0x64b5 +0x09 pasos de aceleracion por cuadro
+C 0x64b9 +0x0E cuenta de la animacion
+C 0x64bd +0x0F cuadros por paso de animacion
+C 0x64c5 +0x29 forma de choque
+C 0x64c9 +0x07 estado (bit 7: ya preparado)
+C 0x64d6 +0x07 estado (bit 7: ya preparado)
+C 0x64dd salidas: si IX esta en una casilla entera
+C 0x64e8 rodea: elige el lado libre
+C 0x64ed azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x64fd +0x12 tabla de animacion (baja)
+C 0x6500 +0x13 tabla de animacion (alta)
+C 0x650e enemigo_herido: si +0x22 cuenta
+C 0x6511 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6516 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6519 hacia_jugador: E = la direccion
+C 0x6529 +0x03 patron del sprite
+C 0x652c enemigo_herido: si +0x22 cuenta
+C 0x6536 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x653b +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x653e enemigo_herido: si +0x22 cuenta
+C 0x6543 enemigo_herido: si +0x22 cuenta
+C 0x654e hijo_c: como hijo, con +0x1A = C
+C 0x656e pon_vida: +0x20 = B
+C 0x6571 +0x00 tipo
+C 0x6575 +0x03 patron del sprite
+C 0x6579 +0x12 tabla de animacion (baja)
+C 0x657d +0x13 tabla de animacion (alta)
+C 0x6582 +0x10 paso de la animacion
+C 0x6585 +0x0A velocidad Y (alta)
+C 0x6588 +0x0C velocidad X (alta)
+C 0x658b +0x11 fin de la animacion
+C 0x658f +0x09 pasos de aceleracion por cuadro
+C 0x6593 +0x0E cuenta de la animacion
+C 0x6597 +0x0F cuadros por paso de animacion
+C 0x65a3 +0x29 forma de choque
+C 0x65a7 +0x07 estado (bit 7: ya preparado)
+C 0x65bc +0x07 estado (bit 7: ya preparado)
+C 0x65c9 hijo: A = tipo
+C 0x65cc salidas: si IX esta en una casilla entera
+C 0x65d7 rodea: elige el lado libre
+C 0x65da +0x09 pasos de aceleracion por cuadro
+C 0x65e2 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x65e9 +0x09 pasos de aceleracion por cuadro
+C 0x65f2 +0x0E cuenta de la animacion
+C 0x65f6 +0x0F cuadros por paso de animacion
+C 0x65fe enemigo_herido: si +0x22 cuenta
+C 0x6605 +0x12 tabla de animacion (baja)
+C 0x6609 +0x13 tabla de animacion (alta)
+C 0x660d enemigo_herido: si +0x22 cuenta
+C 0x6610 +0x12 tabla de animacion (baja)
+C 0x6614 +0x13 tabla de animacion (alta)
+C 0x6618 enemigo_herido: si +0x22 cuenta
+C 0x6621 pon_vida: +0x20 = B
+C 0x6624 +0x00 tipo
+C 0x6628 +0x03 patron del sprite
+C 0x662c +0x12 tabla de animacion (baja)
+C 0x6630 +0x13 tabla de animacion (alta)
+C 0x6635 +0x10 paso de la animacion
+C 0x6638 +0x0A velocidad Y (alta)
+C 0x663b +0x0C velocidad X (alta)
+C 0x663e +0x11 fin de la animacion
+C 0x6642 +0x09 pasos de aceleracion por cuadro
+C 0x6648 +0x0E cuenta de la animacion
+C 0x664c +0x0F cuadros por paso de animacion
+C 0x6658 +0x29 forma de choque
+C 0x665c +0x07 estado (bit 7: ya preparado)
+C 0x6669 +0x07 estado (bit 7: ya preparado)
+C 0x6676 hijo: A = tipo
+C 0x667e hacia_jugador: E = la direccion
+C 0x66b0 +0x12 tabla de animacion (baja)
+C 0x66b4 +0x13 tabla de animacion (alta)
+C 0x66ba +0x12 tabla de animacion (baja)
+C 0x66be +0x13 tabla de animacion (alta)
+C 0x66c2 velocidad: E = direccion
+C 0x66c5 enemigo_herido: si +0x22 cuenta
+C 0x66ce pon_vida: +0x20 = B
+C 0x66d1 +0x00 tipo
+C 0x66d5 +0x03 patron del sprite
+C 0x66d9 +0x12 tabla de animacion (baja)
+C 0x66dd +0x13 tabla de animacion (alta)
+C 0x66e2 +0x10 paso de la animacion
+C 0x66e5 +0x0A velocidad Y (alta)
+C 0x66e8 +0x0C velocidad X (alta)
+C 0x66eb +0x11 fin de la animacion
+C 0x66ef +0x09 pasos de aceleracion por cuadro
+C 0x66f5 +0x0E cuenta de la animacion
+C 0x66f9 +0x0F cuadros por paso de animacion
+C 0x6709 hacia_jugador: E = la direccion
+C 0x6713 +0x29 forma de choque
+C 0x6717 +0x07 estado (bit 7: ya preparado)
+C 0x6724 +0x07 estado (bit 7: ya preparado)
+C 0x6734 hijo_c: como hijo, con +0x1A = C
+C 0x6737 salidas: si IX esta en una casilla entera
+C 0x6754 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x676a +0x12 tabla de animacion (baja)
+C 0x676f +0x13 tabla de animacion (alta)
+C 0x6772 enemigo_herido: si +0x22 cuenta
+C 0x6783 pon_vida: +0x20 = B
+C 0x6786 +0x03 patron del sprite
+C 0x678a +0x12 tabla de animacion (baja)
+C 0x678e +0x13 tabla de animacion (alta)
+C 0x6793 +0x10 paso de la animacion
+C 0x6796 +0x0A velocidad Y (alta)
+C 0x6799 +0x0C velocidad X (alta)
+C 0x679c +0x11 fin de la animacion
+C 0x67a0 +0x09 pasos de aceleracion por cuadro
+C 0x67a4 +0x0E cuenta de la animacion
+C 0x67a8 +0x0F cuadros por paso de animacion
+C 0x67b0 +0x29 forma de choque
+C 0x67b4 +0x07 estado (bit 7: ya preparado)
+C 0x67c9 +0x07 estado (bit 7: ya preparado)
+C 0x67cf salidas: si IX esta en una casilla entera
+C 0x67d4 0xD001 Y de Kelesis
+C 0x67d7 +0x01 Y
+C 0x67e0 +0x09 pasos de aceleracion por cuadro
+C 0x67e8 +0x09 pasos de aceleracion por cuadro
+C 0x67ee +0x0E cuenta de la animacion
+C 0x67f2 +0x0F cuadros por paso de animacion
+C 0x67f5 rodea: elige el lado libre
+C 0x67fd enemigo_herido: si +0x22 cuenta
+C 0x6804 +0x12 tabla de animacion (baja)
+C 0x6808 +0x13 tabla de animacion (alta)
+C 0x680c enemigo_herido: si +0x22 cuenta
+C 0x680f +0x12 tabla de animacion (baja)
+C 0x6813 +0x13 tabla de animacion (alta)
+C 0x6817 enemigo_herido: si +0x22 cuenta
+C 0x6820 pon_vida: +0x20 = B
+C 0x6823 +0x00 tipo
+C 0x6827 +0x03 patron del sprite
+C 0x682b +0x12 tabla de animacion (baja)
+C 0x682f +0x13 tabla de animacion (alta)
+C 0x6834 +0x10 paso de la animacion
+C 0x6837 +0x0A velocidad Y (alta)
+C 0x683a +0x0C velocidad X (alta)
+C 0x683d +0x11 fin de la animacion
+C 0x6841 +0x09 pasos de aceleracion por cuadro
+C 0x6847 +0x0E cuenta de la animacion
+C 0x684b +0x0F cuadros por paso de animacion
+C 0x6853 +0x29 forma de choque
+C 0x6857 +0x07 estado (bit 7: ya preparado)
+C 0x6864 +0x07 estado (bit 7: ya preparado)
+C 0x687a enemigo_herido: si +0x22 cuenta
+C 0x6882 hijo_c: como hijo, con +0x1A = C
+C 0x6887 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6896 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x689a enemigo_herido: si +0x22 cuenta
+C 0x68a6 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x68ae +0x14 destino Y
+C 0x68b6 +0x15 destino X
+C 0x68b9 0xD001 Y de Kelesis
+C 0x68bc +0x01 Y
+C 0x68c1 +0x12 tabla de animacion (baja)
+C 0x68c5 +0x13 tabla de animacion (alta)
+C 0x68cd enemigo_herido: si +0x22 cuenta
+C 0x68d0 +0x12 tabla de animacion (baja)
+C 0x68d4 +0x13 tabla de animacion (alta)
+C 0x68dc enemigo_herido: si +0x22 cuenta
+C 0x68e5 pon_vida: +0x20 = B
+C 0x68e8 +0x00 tipo
+C 0x68ec +0x03 patron del sprite
+C 0x68f0 +0x12 tabla de animacion (baja)
+C 0x68f4 +0x13 tabla de animacion (alta)
+C 0x68f9 +0x10 paso de la animacion
+C 0x68fc +0x0A velocidad Y (alta)
+C 0x68ff +0x0C velocidad X (alta)
+C 0x6902 +0x11 fin de la animacion
+C 0x6906 +0x09 pasos de aceleracion por cuadro
+C 0x690a +0x0E cuenta de la animacion
+C 0x690e +0x0F cuadros por paso de animacion
+C 0x6914 +0x16 aceleracion Y
+C 0x6917 +0x17 aceleracion X
+C 0x6922 +0x29 forma de choque
+C 0x6926 +0x07 estado (bit 7: ya preparado)
+C 0x692a +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x69fd +0x07 estado (bit 7: ya preparado)
+C 0x6a03 0xD002 X de Kelesis
+C 0x6a06 +0x15 destino X
+C 0x6a09 0xD001 Y de Kelesis
+C 0x6a0c +0x14 destino Y
+C 0x6a0f +0x01 Y
+C 0x6a14 +0x16 aceleracion Y
+C 0x6a18 enemigo_herido: si +0x22 cuenta
+C 0x6a1b +0x16 aceleracion Y
+C 0x6a1f enemigo_herido: si +0x22 cuenta
+C 0x6a22 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x6a2a +0x02 X
+C 0x6a2f +0x01 Y
+C 0x6a32 +0x0A velocidad Y (alta)
+C 0x6a35 +0x0C velocidad X (alta)
+C 0x6a38 +0x17 aceleracion X
+C 0x6a3c +0x12 tabla de animacion (baja)
+C 0x6a40 +0x13 tabla de animacion (alta)
+C 0x6a44 +0x10 paso de la animacion
+C 0x6a48 +0x11 fin de la animacion
+C 0x6a4c +0x0E cuenta de la animacion
+C 0x6a50 +0x0F cuadros por paso de animacion
+C 0x6a54 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6a58 +0x09 pasos de aceleracion por cuadro
+C 0x6a5c +0x19 sprites que gasta
+C 0x6a60 +0x29 forma de choque
+C 0x6a64 +0x20 vida
+C 0x6a68 +0x21 dano que hace
+C 0x6a6c +0x23 dinero que deja
+C 0x6a70 +0x07 estado (bit 7: ya preparado)
+C 0x6a79 +0x07 estado (bit 7: ya preparado)
+C 0x6a7f enemigo_herido: si +0x22 cuenta
+C 0x6a82 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x6a8a +0x02 X
+C 0x6a92 +0x15 destino X
+C 0x6a96 +0x0C velocidad X (alta)
+C 0x6a99 +0x01 Y
+C 0x6a9d +0x0A velocidad Y (alta)
+C 0x6aa0 +0x17 aceleracion X
+C 0x6aa4 +0x12 tabla de animacion (baja)
+C 0x6aa8 +0x13 tabla de animacion (alta)
+C 0x6aac +0x10 paso de la animacion
+C 0x6ab0 +0x11 fin de la animacion
+C 0x6ab4 +0x0E cuenta de la animacion
+C 0x6ab8 +0x0F cuadros por paso de animacion
+C 0x6abc +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6ac0 +0x09 pasos de aceleracion por cuadro
+C 0x6ac4 +0x19 sprites que gasta
+C 0x6ac8 +0x29 forma de choque
+C 0x6acc +0x20 vida
+C 0x6ad0 +0x21 dano que hace
+C 0x6ad4 +0x23 dinero que deja
+C 0x6ad8 +0x07 estado (bit 7: ya preparado)
+C 0x6ae1 +0x07 estado (bit 7: ya preparado)
+C 0x6b04 velocidad: E = direccion
+C 0x6b07 +0x01 Y
+C 0x6b0b +0x01 Y
+C 0x6b0e enemigo_herido: si +0x22 cuenta
+C 0x6b11 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x6b17 +0x02 X
+C 0x6b32 +0x02 X
+C 0x6b37 +0x02 X
+C 0x6b3b +0x01 Y
+C 0x6b3e +0x12 tabla de animacion (baja)
+C 0x6b42 +0x13 tabla de animacion (alta)
+C 0x6b46 +0x10 paso de la animacion
+C 0x6b4a +0x11 fin de la animacion
+C 0x6b4e +0x0E cuenta de la animacion
+C 0x6b52 +0x0F cuadros por paso de animacion
+C 0x6b56 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6b5a +0x09 pasos de aceleracion por cuadro
+C 0x6b5e +0x19 sprites que gasta
+C 0x6b62 +0x29 forma de choque
+C 0x6b66 +0x20 vida
+C 0x6b6a +0x21 dano que hace
+C 0x6b6e +0x23 dinero que deja
+C 0x6b72 +0x07 estado (bit 7: ya preparado)
+C 0x6b7b +0x07 estado (bit 7: ya preparado)
+C 0x6b81 0xD002 X de Kelesis
+C 0x6b84 +0x02 X
+C 0x6b89 +0x0C velocidad X (alta)
+C 0x6b8d +0x0D velocidad X (baja)
+C 0x6b93 +0x0C velocidad X (alta)
+C 0x6b97 +0x0D velocidad X (baja)
+C 0x6b9b enemigo_herido: si +0x22 cuenta
+C 0x6b9e azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x6ba6 +0x02 X
+C 0x6baa +0x01 Y
+C 0x6bad +0x12 tabla de animacion (baja)
+C 0x6bb1 +0x13 tabla de animacion (alta)
+C 0x6bb5 +0x0B velocidad Y (baja)
+C 0x6bb8 +0x0A velocidad Y (alta)
+C 0x6bbc +0x10 paso de la animacion
+C 0x6bc0 +0x11 fin de la animacion
+C 0x6bc4 +0x0E cuenta de la animacion
+C 0x6bc8 +0x0F cuadros por paso de animacion
+C 0x6bcc +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6bd0 +0x09 pasos de aceleracion por cuadro
+C 0x6bd4 +0x19 sprites que gasta
+C 0x6bd8 +0x29 forma de choque
+C 0x6bdc +0x20 vida
+C 0x6be0 +0x21 dano que hace
+C 0x6be4 +0x23 dinero que deja
+C 0x6be8 +0x07 estado (bit 7: ya preparado)
+C 0x6bf1 +0x07 estado (bit 7: ya preparado)
+C 0x6bfe +0x0A velocidad Y (alta)
+C 0x6c04 +0x14 destino Y
+C 0x6c17 hijo: A = tipo
+C 0x6c1a +0x22 cuadros aturdido
+C 0x6c20 +0x22 cuadros aturdido
+C 0x6c25 mueve: segun los bits de +8
+C 0x6c2b golpeado: si la espada le da, resta vida
+C 0x6c31 0xE009 lista de sprites que se llena (b7:5384)
+C 0x6c34 +0x02 X
+C 0x6c37 +0x03 patron del sprite
+C 0x6c3a +0x01 Y
+C 0x6c50 0xE009 lista de sprites que se llena (b7:5384)
+C 0x6c54 uno_menos: 0xE047 - 1
+C 0x6c57 +0x07 estado (bit 7: ya preparado)
+C 0x6c5b +0x00 tipo
+C 0x6c62 +0x01 Y
+C 0x6c67 +0x01 Y
+C 0x6c6d +0x02 X
+C 0x6c72 +0x02 X
+C 0x6c78 +0x01 Y
+C 0x6c7d +0x01 Y
+C 0x6c82 sonido 0x37
+C 0x6c88 objeto_libre: HL = el primer objeto libre
+C 0x6c8e IY +0x00 tipo
+C 0x6c99 +0x01 Y
+C 0x6c9c IY +0x01 Y
+C 0x6c9f +0x02 X
+C 0x6ca2 IY +0x02 X
+C 0x6ca9 +0x01 Y
+C 0x6cad azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x6cb5 +0x02 X
+C 0x6cc0 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6cc4 +0x10 paso de la animacion
+C 0x6cc8 +0x11 fin de la animacion
+C 0x6ccc +0x0E cuenta de la animacion
+C 0x6cd0 +0x0F cuadros por paso de animacion
+C 0x6cd4 +0x12 tabla de animacion (baja)
+C 0x6cd8 +0x13 tabla de animacion (alta)
+C 0x6cdc +0x0C velocidad X (alta)
+C 0x6ce0 +0x0A velocidad Y (alta)
+C 0x6ce4 +0x0C velocidad X (alta)
+C 0x6ce8 +0x16 aceleracion Y
+C 0x6cec +0x17 aceleracion X
+C 0x6cf0 +0x14 destino Y
+C 0x6cf4 +0x15 destino X
+C 0x6cf8 +0x09 pasos de aceleracion por cuadro
+C 0x6cfc +0x29 forma de choque
+C 0x6d06 pon_vida: +0x20 = B
+C 0x6d09 +0x07 estado (bit 7: ya preparado)
+C 0x6d44 +0x07 estado (bit 7: ya preparado)
+C 0x6d51 +0x0A velocidad Y (alta)
+C 0x6d5b +0x14 destino Y
+C 0x6d7e despacha: salta a la palabra A de la tabla HL
+C 0x6d9a hijo: A = tipo
+C 0x6da6 hijo: A = tipo
+C 0x6db0 +0x03 patron del sprite
+C 0x6dba +0x03 patron del sprite
+C 0x6dbe +0x22 cuadros aturdido
+C 0x6dc4 +0x22 cuadros aturdido
+C 0x6dc8 mueve: segun los bits de +8
+C 0x6dce golpeado: si la espada le da, resta vida
+C 0x6de0 +0x02 X
+C 0x6de5 +0x01 Y
+C 0x6de9 sprite: un sprite del objeto
+C 0x6ded IY +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6df1 IY +0x12 tabla de animacion (baja)
+C 0x6df4 IY +0x13 tabla de animacion (alta)
+C 0x6df7 IY +0x10 paso de la animacion
+C 0x6dfb IY +0x11 fin de la animacion
+C 0x6dff IY +0x0E cuenta de la animacion
+C 0x6e03 IY +0x0F cuadros por paso de animacion
+C 0x6e07 objeto_libre: HL = el primer objeto libre
+C 0x6e0d IY +0x00 tipo
+C 0x6e29 IY +0x03 patron del sprite
+C 0x6e2d IY +0x04 color del sprite
+C 0x6e31 IY +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6e42 +0x07 estado (bit 7: ya preparado)
+C 0x6e45 +0x00 tipo
+C 0x6e56 sonido 0x37
+C 0x6e59 +0x01 Y
+C 0x6e5d azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x6e65 +0x02 X
+C 0x6e68 +0x0A velocidad Y (alta)
+C 0x6e6c +0x0C velocidad X (alta)
+C 0x6e70 +0x14 destino Y
+C 0x6e74 +0x15 destino X
+C 0x6e78 +0x16 aceleracion Y
+C 0x6e7c +0x17 aceleracion X
+C 0x6e80 +0x19 sprites que gasta
+C 0x6e94 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6e98 +0x03 patron del sprite
+C 0x6e9c +0x09 pasos de aceleracion por cuadro
+C 0x6ea0 +0x29 forma de choque
+C 0x6eaa pon_vida: +0x20 = B
+C 0x6ead +0x07 estado (bit 7: ya preparado)
+C 0x6eb2 +0x07 estado (bit 7: ya preparado)
+C 0x6ec7 +0x01 Y
+C 0x6ecc +0x02 X
+C 0x6ecf mueve: segun los bits de +8
+C 0x6ed2 sprite: un sprite del objeto
+C 0x6ed5 choca_jugador: choque con Kelesis
+C 0x6eda +0x07 estado (bit 7: ya preparado)
+C 0x6edd +0x00 tipo
+C 0x6ee9 +0x29 forma de choque
+C 0x6eed +0x21 dano que hace
+C 0x6ef1 +0x19 sprites que gasta
+C 0x6ef5 +0x07 estado (bit 7: ya preparado)
+C 0x6f02 +0x07 estado (bit 7: ya preparado)
+C 0x6f0f +0x0A velocidad Y (alta)
+C 0x6f15 +0x14 destino Y
+C 0x6f28 hijo: A = tipo
+C 0x6f2b +0x22 cuadros aturdido
+C 0x6f31 +0x22 cuadros aturdido
+C 0x6f36 mueve: segun los bits de +8
+C 0x6f3c golpeado: si la espada le da, resta vida
+C 0x6f45 0xE009 lista de sprites que se llena (b7:5384)
+C 0x6f48 +0x02 X
+C 0x6f4b +0x03 patron del sprite
+C 0x6f4e +0x01 Y
+C 0x6f65 0xE009 lista de sprites que se llena (b7:5384)
+C 0x6f69 +0x07 estado (bit 7: ya preparado)
+C 0x6f6d +0x00 tipo
+C 0x6f73 +0x02 X
+C 0x6f76 +0x01 Y
+C 0x6f7e objeto_libre: HL = el primer objeto libre
+C 0x6f84 IY +0x00 tipo
+C 0x6f92 IY +0x01 Y
+C 0x6f95 IY +0x02 X
+C 0x6fa7 sonido 0x37
+C 0x6faa +0x01 Y
+C 0x6fae azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x6fb6 +0x02 X
+C 0x6fc1 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x6fc5 +0x10 paso de la animacion
+C 0x6fc9 +0x11 fin de la animacion
+C 0x6fcd +0x0E cuenta de la animacion
+C 0x6fd1 +0x0F cuadros por paso de animacion
+C 0x6fd5 +0x12 tabla de animacion (baja)
+C 0x6fd9 +0x13 tabla de animacion (alta)
+C 0x6fdd +0x0C velocidad X (alta)
+C 0x6fe1 +0x0A velocidad Y (alta)
+C 0x6fe5 +0x0C velocidad X (alta)
+C 0x6fe9 +0x16 aceleracion Y
+C 0x6fed +0x17 aceleracion X
+C 0x6ff1 +0x14 destino Y
+C 0x6ff5 +0x15 destino X
+C 0x6ff9 +0x19 sprites que gasta
+C 0x6ffd +0x29 forma de choque
+C 0x7007 pon_vida: +0x20 = B
+C 0x700a +0x09 pasos de aceleracion por cuadro
+C 0x700e +0x07 estado (bit 7: ya preparado)
+C 0x7012 vdp_sin_irq: R1 = 0xC2
+C 0x7017 b2 funcion 0x04 (HL = su puntero)
+C 0x7020 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x7023 vdp_con_irq: R1 = 0xE2
+C 0x7045 +0x07 estado (bit 7: ya preparado)
+C 0x704b +0x02 X
+C 0x7057 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x705b +0x0A velocidad Y (alta)
+C 0x7060 enemigo_herido: si +0x22 cuenta
+C 0x7063 +0x0A velocidad Y (alta)
+C 0x7067 +0x0B velocidad Y (baja)
+C 0x706b enemigo_herido: si +0x22 cuenta
+C 0x706e +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7073 +0x0A velocidad Y (alta)
+C 0x7076 +0x0B velocidad Y (baja)
+C 0x7079 +0x01 Y
+C 0x707e +0x01 Y
+C 0x7081 enemigo_herido: si +0x22 cuenta
+C 0x7087 +0x12 tabla de animacion (baja)
+C 0x708b +0x13 tabla de animacion (alta)
+C 0x708f +0x10 paso de la animacion
+C 0x7093 +0x11 fin de la animacion
+C 0x7097 +0x0E cuenta de la animacion
+C 0x709b +0x0F cuadros por paso de animacion
+C 0x709f +0x19 sprites que gasta
+C 0x70a3 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x70a7 +0x29 forma de choque
+C 0x70ab +0x20 vida
+C 0x70af +0x21 dano que hace
+C 0x70b3 +0x23 dinero que deja
+C 0x70b8 +0x0A velocidad Y (alta)
+C 0x70bb +0x0B velocidad Y (baja)
+C 0x70be +0x0C velocidad X (alta)
+C 0x70c1 +0x0D velocidad X (baja)
+C 0x70c4 +0x14 destino Y
+C 0x70c8 +0x09 pasos de aceleracion por cuadro
+C 0x70cc +0x16 aceleracion Y
+C 0x70d0 +0x07 estado (bit 7: ya preparado)
+C 0x70ff +0x01 Y
+C 0x7102 +0x02 X
+C 0x7107 +0x01 Y
+C 0x7110 +0x02 X
+C 0x7119 dir_nombre: HL = 0x3800 + B*0x20 + C
+C 0x711c vdp_sin_irq: R1 = 0xC2
+C 0x7136 +0x02 X
+C 0x7145 vdp_con_irq: R1 = 0xE2
+C 0x714a vdp_con_irq: R1 = 0xE2
+C 0x714f +0x07 estado (bit 7: ya preparado)
+C 0x7156 +0x02 X
+C 0x715b enemigo_herido: si +0x22 cuenta
+C 0x7169 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x716d +0x0A velocidad Y (alta)
+C 0x7172 enemigo_herido: si +0x22 cuenta
+C 0x7175 +0x0A velocidad Y (alta)
+C 0x7179 +0x0B velocidad Y (baja)
+C 0x717d enemigo_herido: si +0x22 cuenta
+C 0x7184 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7188 +0x0B velocidad Y (baja)
+C 0x718c +0x0A velocidad Y (alta)
+C 0x7190 +0x03 patron del sprite
+C 0x7194 +0x01 Y
+C 0x7199 +0x01 Y
+C 0x719c enemigo_herido: si +0x22 cuenta
+C 0x719f +0x01 Y
+C 0x71ab +0x02 X
+C 0x71b4 dir_nombre: HL = 0x3800 + B*0x20 + C
+C 0x71b7 vdp_sin_irq: R1 = 0xC2
+C 0x71d1 +0x02 X
+C 0x71e0 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x71e4 enemigo_herido: si +0x22 cuenta
+C 0x71eb +0x0A velocidad Y (alta)
+C 0x71ee +0x0B velocidad Y (baja)
+C 0x71f1 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x71f5 +0x03 patron del sprite
+C 0x71f9 +0x01 Y
+C 0x7200 +0x01 Y
+C 0x721d +0x03 patron del sprite
+C 0x7221 +0x04 color del sprite
+C 0x7225 +0x19 sprites que gasta
+C 0x7229 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x722d +0x29 forma de choque
+C 0x7231 +0x20 vida
+C 0x7235 +0x21 dano que hace
+C 0x7239 +0x23 dinero que deja
+C 0x7241 +0x0A velocidad Y (alta)
+C 0x7244 +0x0B velocidad Y (baja)
+C 0x7247 +0x0C velocidad X (alta)
+C 0x724a +0x0D velocidad X (baja)
+C 0x724d +0x14 destino Y
+C 0x7251 +0x09 pasos de aceleracion por cuadro
+C 0x7255 +0x16 aceleracion Y
+C 0x7259 +0x07 estado (bit 7: ya preparado)
+C 0x725e +0x07 estado (bit 7: ya preparado)
+C 0x7262 enemigo_herido: si +0x22 cuenta
+C 0x7265 azar: un numero al azar en 0xE006-0xE007, revuelto con R
+C 0x726d +0x01 Y
+C 0x7272 +0x14 destino Y
+C 0x7275 +0x02 X
+C 0x7279 +0x12 tabla de animacion (baja)
+C 0x727d +0x13 tabla de animacion (alta)
+C 0x7281 +0x10 paso de la animacion
+C 0x7285 +0x11 fin de la animacion
+C 0x7289 +0x0E cuenta de la animacion
+C 0x728d +0x0F cuadros por paso de animacion
+C 0x7291 +0x19 sprites que gasta
+C 0x7295 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7299 +0x29 forma de choque
+C 0x729d +0x20 vida
+C 0x72a1 +0x21 dano que hace
+C 0x72a5 +0x23 dinero que deja
+C 0x72aa +0x0A velocidad Y (alta)
+C 0x72ad +0x0B velocidad Y (baja)
+C 0x72b0 +0x0C velocidad X (alta)
+C 0x72b4 +0x0D velocidad X (baja)
+C 0x72b7 +0x09 pasos de aceleracion por cuadro
+C 0x72bb +0x16 aceleracion Y
+C 0x72bf +0x07 estado (bit 7: ya preparado)
+C 0x72c8 +0x07 estado (bit 7: ya preparado)
+C 0x72cf +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x72d3 +0x02 X
+C 0x72d8 enemigo_herido: si +0x22 cuenta
+C 0x72e0 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x72e4 +0x0A velocidad Y (alta)
+C 0x72eb +0x0A velocidad Y (alta)
+C 0x72ef +0x0B velocidad Y (baja)
+C 0x72f5 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x72fa +0x0A velocidad Y (alta)
+C 0x72fd +0x0B velocidad Y (baja)
+C 0x7300 +0x01 Y
+C 0x7305 +0x01 Y
+C 0x7308 +0x02 X
+C 0x730e enemigo_herido: si +0x22 cuenta
+C 0x7311 +0x0C velocidad X (alta)
+C 0x731c enemigo_herido: si +0x22 cuenta
+C 0x731f +0x0C velocidad X (alta)
+C 0x7323 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7327 enemigo_herido: si +0x22 cuenta
+C 0x7330 enemigo_herido: si +0x22 cuenta
+C 0x7333 +0x0C velocidad X (alta)
+C 0x7337 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x733b enemigo_herido: si +0x22 cuenta
+C 0x7341 +0x12 tabla de animacion (baja)
+C 0x7345 +0x13 tabla de animacion (alta)
+C 0x7349 +0x10 paso de la animacion
+C 0x734d +0x11 fin de la animacion
+C 0x7351 +0x0E cuenta de la animacion
+C 0x7355 +0x0F cuadros por paso de animacion
+C 0x7359 +0x19 sprites que gasta
+C 0x735d +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7361 +0x29 forma de choque
+C 0x7365 +0x20 vida
+C 0x7369 +0x21 dano que hace
+C 0x736d +0x23 dinero que deja
+C 0x7372 +0x0A velocidad Y (alta)
+C 0x7375 +0x0B velocidad Y (baja)
+C 0x7378 +0x0C velocidad X (alta)
+C 0x737c +0x0D velocidad X (baja)
+C 0x7380 +0x14 destino Y
+C 0x7384 +0x09 pasos de aceleracion por cuadro
+C 0x7388 +0x16 aceleracion Y
+C 0x738c +0x07 estado (bit 7: ya preparado)
+C 0x7396 +0x01 Y
+C 0x73a8 dir_nombre: HL = 0x3800 + B*0x20 + C
+C 0x73ab vdp_sin_irq: R1 = 0xC2
+C 0x73bd vdp_con_irq: R1 = 0xE2
+C 0x73c2 vdp_con_irq: R1 = 0xE2
+C 0x73c7 +0x07 estado (bit 7: ya preparado)
+C 0x73e0 hijo: A = tipo
+C 0x73e3 +0x22 cuadros aturdido
+C 0x73e9 +0x22 cuadros aturdido
+C 0x73ef mueve: segun los bits de +8
+C 0x73f2 +0x00 tipo
+C 0x73f7 uno_menos: 0xE047 - 1
+C 0x73fa +0x01 Y
+C 0x7401 +0x01 Y
+C 0x7405 +0x05 fraccion de la Y
+C 0x7409 +0x0A velocidad Y (alta)
+C 0x740d +0x0B velocidad Y (baja)
+C 0x7411 +0x0A velocidad Y (alta)
+C 0x741c +0x0A velocidad Y (alta)
+C 0x7420 +0x0B velocidad Y (baja)
+C 0x7427 golpeado: si la espada le da, resta vida
+C 0x742d 0xE009 lista de sprites que se llena (b7:5384)
+C 0x7430 +0x02 X
+C 0x7433 +0x03 patron del sprite
+C 0x7436 +0x01 Y
+C 0x7449 0xE009 lista de sprites que se llena (b7:5384)
+C 0x744d +0x02 X
+C 0x7457 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x745c +0x01 Y
+C 0x7460 +0x02 X
+C 0x7464 +0x12 tabla de animacion (baja)
+C 0x7468 +0x13 tabla de animacion (alta)
+C 0x746c +0x10 paso de la animacion
+C 0x7470 +0x11 fin de la animacion
+C 0x7474 +0x0E cuenta de la animacion
+C 0x7478 +0x0F cuadros por paso de animacion
+C 0x747c +0x19 sprites que gasta
+C 0x7480 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7484 +0x29 forma de choque
+C 0x7489 +0x0A velocidad Y (alta)
+C 0x748c +0x0B velocidad Y (baja)
+C 0x748f +0x0C velocidad X (alta)
+C 0x7492 +0x0D velocidad X (baja)
+C 0x7495 +0x14 destino Y
+C 0x7499 +0x09 pasos de aceleracion por cuadro
+C 0x749d +0x16 aceleracion Y
+C 0x74ae pon_vida: +0x20 = B
+C 0x74b1 +0x07 estado (bit 7: ya preparado)
+C 0x74ba +0x07 estado (bit 7: ya preparado)
+C 0x74c8 +0x02 X
+C 0x74d0 +0x22 cuadros aturdido
+C 0x74d6 +0x22 cuadros aturdido
+C 0x74db mueve: segun los bits de +8
+C 0x74de +0x01 Y
+C 0x74e5 +0x01 Y
+C 0x74e9 +0x05 fraccion de la Y
+C 0x74ed +0x0A velocidad Y (alta)
+C 0x74f1 +0x0B velocidad Y (baja)
+C 0x74f5 +0x0A velocidad Y (alta)
+C 0x7500 +0x0A velocidad Y (alta)
+C 0x7504 +0x0B velocidad Y (baja)
+C 0x7513 hijo: A = tipo
+C 0x7519 golpeado: si la espada le da, resta vida
+C 0x751f 0xE009 lista de sprites que se llena (b7:5384)
+C 0x7522 +0x02 X
+C 0x7525 +0x03 patron del sprite
+C 0x7528 +0x01 Y
+C 0x753f 0xE009 lista de sprites que se llena (b7:5384)
+C 0x7543 +0x02 X
+C 0x754d +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7558 uno_menos: 0xE047 - 1
+C 0x755b vdp_sin_irq: R1 = 0xC2
+C 0x7560 b2 funcion 0x07 (HL = su puntero)
+C 0x7569 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x756e b2 funcion 0x08 (HL = su puntero)
+C 0x7577 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x757a vdp_con_irq: R1 = 0xE2
+C 0x7580 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x7583 vdp_sin_irq: R1 = 0xC2
+C 0x7588 b2 funcion 0x0A (HL = su puntero)
+C 0x7591 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x7594 vdp_con_irq: R1 = 0xE2
+C 0x7597 +0x01 Y
+C 0x759b +0x02 X
+C 0x759f +0x12 tabla de animacion (baja)
+C 0x75a3 +0x13 tabla de animacion (alta)
+C 0x75a7 +0x10 paso de la animacion
+C 0x75ab +0x11 fin de la animacion
+C 0x75af +0x0E cuenta de la animacion
+C 0x75b3 +0x0F cuadros por paso de animacion
+C 0x75b7 +0x19 sprites que gasta
+C 0x75bb +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x75bf +0x29 forma de choque
+C 0x75c4 +0x0A velocidad Y (alta)
+C 0x75c7 +0x0B velocidad Y (baja)
+C 0x75ca +0x14 destino Y
+C 0x75ce +0x09 pasos de aceleracion por cuadro
+C 0x75d2 +0x16 aceleracion Y
+C 0x75e3 pon_vida: +0x20 = B
+C 0x75e6 +0x07 estado (bit 7: ya preparado)
+C 0x75ef +0x07 estado (bit 7: ya preparado)
+C 0x75f5 +0x02 X
+C 0x7602 0xD001 Y de Kelesis
+C 0x7605 +0x01 Y
+C 0x7608 +0x22 cuadros aturdido
+C 0x760e +0x22 cuadros aturdido
+C 0x7611 sprite: un sprite del objeto
+C 0x7614 mueve: segun los bits de +8
+C 0x7617 sprite: un sprite del objeto
+C 0x761a golpeado: si la espada le da, resta vida
+C 0x761d uno_menos: 0xE047 - 1
+C 0x7631 hijo: A = tipo
+C 0x763a objeto_libre: HL = el primer objeto libre
+C 0x764e vdp_sin_irq: R1 = 0xC2
+C 0x7653 b2 funcion 0x0B (HL = su puntero)
+C 0x765c a_vram: copia BC bytes de HL a la VRAM DE
+C 0x765f vdp_con_irq: R1 = 0xE2
+C 0x7662 +0x01 Y
+C 0x7666 +0x02 X
+C 0x766a +0x03 patron del sprite
+C 0x766e +0x19 sprites que gasta
+C 0x7673 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7676 +0x0A velocidad Y (alta)
+C 0x7679 +0x0B velocidad Y (baja)
+C 0x767c +0x0C velocidad X (alta)
+C 0x767f +0x0D velocidad X (baja)
+C 0x768e +0x09 pasos de aceleracion por cuadro
+C 0x7692 +0x29 forma de choque
+C 0x769c pon_vida: +0x20 = B
+C 0x769f +0x07 estado (bit 7: ya preparado)
+C 0x76a4 +0x07 estado (bit 7: ya preparado)
+C 0x76ae IY +0x00 tipo
+C 0x76bf velocidad_angulo: A = angulo
+C 0x76c2 +0x0C velocidad X (alta)
+C 0x76c5 +0x0D velocidad X (baja)
+C 0x76c9 +0x0A velocidad Y (alta)
+C 0x76cc +0x0B velocidad Y (baja)
+C 0x76da IY +0x05 fraccion de la Y
+C 0x76dd IY +0x01 Y
+C 0x76e1 +0x05 fraccion de la Y
+C 0x76e4 +0x01 Y
+C 0x76e8 IY +0x06 fraccion de la X
+C 0x76eb IY +0x02 X
+C 0x76ef +0x02 X
+C 0x76f2 +0x06 fraccion de la X
+C 0x76f5 sprite: un sprite del objeto
+C 0x76f8 choca_jugador: choque con Kelesis
+C 0x76fb +0x03 patron del sprite
+C 0x76ff +0x04 color del sprite
+C 0x7703 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7707 +0x19 sprites que gasta
+C 0x770b +0x07 estado (bit 7: ya preparado)
+C 0x770f +0x29 forma de choque
+C 0x7713 +0x21 dano que hace
+C 0x7728 +0x07 estado (bit 7: ya preparado)
+C 0x772f +0x02 X
+C 0x773c +0x02 X
+C 0x7740 +0x0B velocidad Y (baja)
+C 0x7743 +0x0A velocidad Y (alta)
+C 0x7782 velocidad_angulo: A = angulo
+C 0x7787 +0x0B velocidad Y (baja)
+C 0x778a +0x0A velocidad Y (alta)
+C 0x7790 sprite: un sprite del objeto
+C 0x7793 choca_jugador: choque con Kelesis
+C 0x7797 +0x02 X
+C 0x779d +0x06 fraccion de la X
+C 0x77a0 +0x0D velocidad X (baja)
+C 0x77a3 +0x0C velocidad X (alta)
+C 0x77aa +0x01 Y
+C 0x77ad +0x05 fraccion de la Y
+C 0x77b0 +0x0B velocidad Y (baja)
+C 0x77b3 +0x0A velocidad Y (alta)
+C 0x77bd IY +0x01 Y
+C 0x77c2 IY +0x02 X
+C 0x77cb vdp_sin_irq: R1 = 0xC2
+C 0x77d0 b2 funcion 0x0C (HL = su puntero)
+C 0x77d9 a_vram: copia BC bytes de HL a la VRAM DE
+C 0x77dc vdp_con_irq: R1 = 0xE2
+C 0x77df +0x01 Y
+C 0x77e3 +0x02 X
+C 0x77e7 +0x03 patron del sprite
+C 0x77eb +0x04 color del sprite
+C 0x77ef +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x77f3 +0x12 tabla de animacion (baja)
+C 0x77f7 +0x13 tabla de animacion (alta)
+C 0x77fb +0x10 paso de la animacion
+C 0x77ff +0x11 fin de la animacion
+C 0x7803 +0x0E cuenta de la animacion
+C 0x7807 +0x0F cuadros por paso de animacion
+C 0x7817 +0x0B velocidad Y (baja)
+C 0x781a +0x0A velocidad Y (alta)
+C 0x781d +0x0D velocidad X (baja)
+C 0x7820 +0x0C velocidad X (alta)
+C 0x7823 +0x21 dano que hace
+C 0x7827 +0x29 forma de choque
+C 0x782b +0x19 sprites que gasta
+C 0x7838 IY +0x00 tipo
+C 0x7844 IY +0x00 tipo
+C 0x7854 +0x07 estado (bit 7: ya preparado)
+C 0x785d +0x07 estado (bit 7: ya preparado)
+C 0x7863 sprite: un sprite del objeto
+C 0x7866 choca_jugador: choque con Kelesis
+C 0x7869 +0x07 estado (bit 7: ya preparado)
+C 0x786d +0x29 forma de choque
+C 0x7871 +0x20 vida
+C 0x7875 +0x19 sprites que gasta
+C 0x787f +0x03 patron del sprite
+C 0x7883 +0x04 color del sprite
+C 0x7888 +0x03 patron del sprite
+C 0x788c +0x04 color del sprite
+C 0x7891 +0x07 estado (bit 7: ya preparado)
+C 0x7898 +0x02 X
+C 0x789d +0x02 X
+C 0x78a0 sprite: un sprite del objeto
+C 0x78ae hijo: A = tipo
+C 0x78b1 +0x22 cuadros aturdido
+C 0x78b7 +0x22 cuadros aturdido
+C 0x78bb golpeado: si la espada le da, resta vida
+C 0x78be uno_menos: 0xE047 - 1
+C 0x78ca IY +0x07 estado (bit 7: ya preparado)
+C 0x78d5 IY +0x00 tipo
+C 0x78df sonido 0x37
+C 0x78e2 +0x03 patron del sprite
+C 0x78e6 +0x29 forma de choque
+C 0x78ea +0x19 sprites que gasta
+C 0x78f8 pon_vida: +0x20 = B
+C 0x78fb +0x07 estado (bit 7: ya preparado)
+C 0x7900 +0x07 estado (bit 7: ya preparado)
+C 0x7906 +0x04 color del sprite
+C 0x790b +0x04 color del sprite
+C 0x790e bala_escudo_1: una bala
+C 0x7911 +0x21 dano que hace
+C 0x7915 +0x09 pasos de aceleracion por cuadro
+C 0x7919 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x791d +0x03 patron del sprite
+C 0x7921 +0x04 color del sprite
+C 0x7925 +0x18 dano recibido
+C 0x7929 +0x19 sprites que gasta
+C 0x792d +0x29 forma de choque
+C 0x7931 velocidad_al_jugador: la velocidad hacia Kelesis
+C 0x7934 +0x07 estado (bit 7: ya preparado)
+C 0x7939 +0x07 estado (bit 7: ya preparado)
+C 0x793f +0x04 color del sprite
+C 0x7944 +0x04 color del sprite
+C 0x7947 bala_escudo_2: igual, solo la para el escudo 2 o 3
+C 0x794a +0x21 dano que hace
+C 0x794e +0x09 pasos de aceleracion por cuadro
+C 0x7952 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7956 +0x03 patron del sprite
+C 0x795a +0x04 color del sprite
+C 0x795e +0x18 dano recibido
+C 0x7962 +0x19 sprites que gasta
+C 0x7966 +0x29 forma de choque
+C 0x796a velocidad_al_jugador: la velocidad hacia Kelesis
+C 0x796d +0x07 estado (bit 7: ya preparado)
+C 0x7972 +0x07 estado (bit 7: ya preparado)
+C 0x7978 bala_escudo_1: una bala
+C 0x797b +0x21 dano que hace
+C 0x797f +0x09 pasos de aceleracion por cuadro
+C 0x7983 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7987 +0x03 patron del sprite
+C 0x798b +0x04 color del sprite
+C 0x798f +0x18 dano recibido
+C 0x7993 +0x19 sprites que gasta
+C 0x7997 +0x29 forma de choque
+C 0x799b velocidad_al_jugador: la velocidad hacia Kelesis
+C 0x799e +0x07 estado (bit 7: ya preparado)
+C 0x79a3 +0x07 estado (bit 7: ya preparado)
+C 0x79a9 bala_escudo_2: igual, solo la para el escudo 2 o 3
+C 0x79ac +0x21 dano que hace
+C 0x79b0 +0x09 pasos de aceleracion por cuadro
+C 0x79b4 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x79b8 +0x04 color del sprite
+C 0x79bc +0x19 sprites que gasta
+C 0x79c0 +0x18 dano recibido
+C 0x79cc +0x03 patron del sprite
+C 0x79cf +0x29 forma de choque
+C 0x79d3 velocidad: E = direccion
+C 0x79d6 +0x07 estado (bit 7: ya preparado)
+C 0x79db +0x07 estado (bit 7: ya preparado)
+C 0x79e1 bala_escudo_2: igual, solo la para el escudo 2 o 3
+C 0x79e4 +0x21 dano que hace
+C 0x79e8 +0x09 pasos de aceleracion por cuadro
+C 0x79ec +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x79f0 +0x03 patron del sprite
+C 0x79f4 +0x04 color del sprite
+C 0x79f8 +0x18 dano recibido
+C 0x79fc +0x12 tabla de animacion (baja)
+C 0x7a00 +0x13 tabla de animacion (alta)
+C 0x7a04 +0x11 fin de la animacion
+C 0x7a08 +0x10 paso de la animacion
+C 0x7a0c +0x0E cuenta de la animacion
+C 0x7a10 +0x0F cuadros por paso de animacion
+C 0x7a14 +0x19 sprites que gasta
+C 0x7a18 +0x29 forma de choque
+C 0x7a1c velocidad_al_jugador: la velocidad hacia Kelesis
+C 0x7a1f +0x07 estado (bit 7: ya preparado)
+C 0x7a2c +0x07 estado (bit 7: ya preparado)
+C 0x7a35 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x7a38 bala_escudo_2: igual, solo la para el escudo 2 o 3
+C 0x7a3b +0x18 dano recibido
+C 0x7a40 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x7a43 +0x21 dano que hace
+C 0x7a47 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7a4b +0x18 dano recibido
+C 0x7a4f +0x19 sprites que gasta
+C 0x7a53 +0x0E cuenta de la animacion
+C 0x7a57 +0x0F cuadros por paso de animacion
+C 0x7a5b +0x10 paso de la animacion
+C 0x7a5f +0x11 fin de la animacion
+C 0x7a6a +0x12 tabla de animacion (baja)
+C 0x7a6e +0x13 tabla de animacion (alta)
+C 0x7a72 +0x01 Y
+C 0x7a77 +0x01 Y
+C 0x7a7c +0x12 tabla de animacion (baja)
+C 0x7a80 +0x13 tabla de animacion (alta)
+C 0x7a84 +0x01 Y
+C 0x7a89 +0x01 Y
+C 0x7a90 +0x07 estado (bit 7: ya preparado)
+C 0x7a94 +0x29 forma de choque
+C 0x7aa1 +0x07 estado (bit 7: ya preparado)
+C 0x7aa7 bala_escudo_2: igual, solo la para el escudo 2 o 3
+C 0x7aaa +0x21 dano que hace
+C 0x7aae +0x09 pasos de aceleracion por cuadro
+C 0x7ab2 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7ab6 +0x03 patron del sprite
+C 0x7aba +0x04 color del sprite
+C 0x7abe +0x19 sprites que gasta
+C 0x7ac2 +0x18 dano recibido
+C 0x7acc velocidad: E = direccion
+C 0x7acf +0x29 forma de choque
+C 0x7ad3 +0x07 estado (bit 7: ya preparado)
+C 0x7ad8 +0x07 estado (bit 7: ya preparado)
+C 0x7ae2 +0x04 color del sprite
+C 0x7ae5 bala_escudo_2: igual, solo la para el escudo 2 o 3
+C 0x7ae8 +0x01 Y
+C 0x7aed +0x01 Y
+C 0x7af0 +0x02 X
+C 0x7af5 +0x02 X
+C 0x7af8 +0x21 dano que hace
+C 0x7afc +0x09 pasos de aceleracion por cuadro
+C 0x7b00 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7b04 +0x03 patron del sprite
+C 0x7b08 +0x04 color del sprite
+C 0x7b0c +0x18 dano recibido
+C 0x7b10 +0x19 sprites que gasta
+C 0x7b14 +0x29 forma de choque
+C 0x7b18 velocidad_al_jugador: la velocidad hacia Kelesis
+C 0x7b1b +0x07 estado (bit 7: ya preparado)
+C 0x7b20 +0x07 estado (bit 7: ya preparado)
+C 0x7b26 mueve: segun los bits de +8
+C 0x7b29 +0x0A velocidad Y (alta)
+C 0x7b2d quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x7b30 +0x04 color del sprite
+C 0x7b35 +0x04 color del sprite
+C 0x7b38 sprite: un sprite del objeto
+C 0x7b3f rebota: +0x18 = 0
+C 0x7b42 +0x21 dano que hace
+C 0x7b46 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7b4a +0x03 patron del sprite
+C 0x7b4e +0x04 color del sprite
+C 0x7b52 +0x18 dano recibido
+C 0x7b56 +0x19 sprites que gasta
+C 0x7b5a +0x14 destino Y
+C 0x7b5e +0x0A velocidad Y (alta)
+C 0x7b62 +0x0B velocidad Y (baja)
+C 0x7b66 +0x16 aceleracion Y
+C 0x7b6a +0x09 pasos de aceleracion por cuadro
+C 0x7b6e +0x29 forma de choque
+C 0x7b72 +0x07 estado (bit 7: ya preparado)
+C 0x7b77 +0x00 tipo
+C 0x7b7b +0x01 Y
+C 0x7b80 +0x01 Y
+C 0x7b83 +0x02 X
+C 0x7b88 +0x02 X
+C 0x7b8e +0x00 tipo
+C 0x7b95 +0x07 estado (bit 7: ya preparado)
+C 0x7ba8 sonido 0x34
+C 0x7bab mueve: segun los bits de +8
+C 0x7bae sprite: un sprite del objeto
+C 0x7bb1 sprite_sombra_a: igual con color 0x0A
+C 0x7bb4 choca_jugador: choque con Kelesis
+C 0x7bb7 +0x01 Y
+C 0x7bbc +0x01 Y
+C 0x7bbf +0x02 X
+C 0x7bc6 +0x02 X
+C 0x7bcd +0x03 patron del sprite
+C 0x7bd1 +0x04 color del sprite
+C 0x7bd5 +0x09 pasos de aceleracion por cuadro
+C 0x7bd9 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7bdd +0x19 sprites que gasta
+C 0x7be1 velocidad_al_jugador: la velocidad hacia Kelesis
+C 0x7be4 +0x29 forma de choque
+C 0x7be8 +0x07 estado (bit 7: ya preparado)
+C 0x7bed +0x07 estado (bit 7: ya preparado)
+C 0x7bf3 mueve: segun los bits de +8
+C 0x7bf6 sprite: un sprite del objeto
+C 0x7bf9 sprite_sombra_a: igual con color 0x0A
+C 0x7bfc choca_jugador: choque con Kelesis
+C 0x7bff +0x01 Y
+C 0x7c06 +0x01 Y
+C 0x7c09 +0x02 X
+C 0x7c10 +0x02 X
+C 0x7c13 +0x21 dano que hace
+C 0x7c17 +0x09 pasos de aceleracion por cuadro
+C 0x7c1b +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7c1f +0x03 patron del sprite
+C 0x7c23 +0x04 color del sprite
+C 0x7c27 +0x19 sprites que gasta
+C 0x7c2b +0x18 dano recibido
+C 0x7c2f +0x29 forma de choque
+C 0x7c39 velocidad: E = direccion
+C 0x7c3c +0x07 estado (bit 7: ya preparado)
+C 0x7c41 +0x07 estado (bit 7: ya preparado)
+C 0x7c52 +0x14 destino Y
+C 0x7c56 +0x15 destino X
+C 0x7c5a 0xD001 Y de Kelesis
+C 0x7c5d +0x14 destino Y
+C 0x7c60 0xD002 X de Kelesis
+C 0x7c63 +0x15 destino X
+C 0x7c66 mueve: segun los bits de +8
+C 0x7c69 sprite: un sprite del objeto
+C 0x7c6c sprite_sombra_a: igual con color 0x0A
+C 0x7c6f choca_espada: choque con Kelesis
+C 0x7c75 sonido 0x28
+C 0x7c78 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x7c7b +0x01 Y
+C 0x7c82 +0x01 Y
+C 0x7c85 +0x02 X
+C 0x7c8c +0x02 X
+C 0x7c8f +0x21 dano que hace
+C 0x7c93 +0x09 pasos de aceleracion por cuadro
+C 0x7c97 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7c9b +0x03 patron del sprite
+C 0x7c9f +0x04 color del sprite
+C 0x7ca3 +0x19 sprites que gasta
+C 0x7ca7 +0x18 dano recibido
+C 0x7caf +0x16 aceleracion Y
+C 0x7cb3 +0x17 aceleracion X
+C 0x7cbc velocidad: E = direccion
+C 0x7cbf +0x29 forma de choque
+C 0x7cc3 +0x07 estado (bit 7: ya preparado)
+C 0x7cc8 +0x07 estado (bit 7: ya preparado)
+C 0x7cd2 +0x04 color del sprite
+C 0x7cd5 mueve: segun los bits de +8
+C 0x7cd8 sprite: un sprite del objeto
+C 0x7cdb choca_jugador: choque con Kelesis
+C 0x7cde +0x01 Y
+C 0x7ce5 +0x01 Y
+C 0x7ce8 +0x02 X
+C 0x7cef +0x02 X
+C 0x7cf2 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7cf6 +0x03 patron del sprite
+C 0x7cfa +0x0A velocidad Y (alta)
+C 0x7cfe +0x19 sprites que gasta
+C 0x7d02 +0x29 forma de choque
+C 0x7d06 +0x07 estado (bit 7: ya preparado)
+C 0x7d0c sonido 0x40
+C 0x7d0f +0x07 estado (bit 7: ya preparado)
+C 0x7d18 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x7d1f +0x04 color del sprite
+C 0x7d2b hacia_jugador: E = la direccion
+C 0x7d4b velocidad: E = direccion
+C 0x7d4e mueve: segun los bits de +8
+C 0x7d51 sprite: un sprite del objeto
+C 0x7d54 choca_jugador: choque con Kelesis
+C 0x7d57 +0x01 Y
+C 0x7d5e +0x01 Y
+C 0x7d61 +0x02 X
+C 0x7d68 +0x02 X
+C 0x7d6b +0x03 patron del sprite
+C 0x7d6f +0x09 pasos de aceleracion por cuadro
+C 0x7d82 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7d86 +0x19 sprites que gasta
+C 0x7d8a +0x29 forma de choque
+C 0x7d8e +0x21 dano que hace
+C 0x7d92 +0x07 estado (bit 7: ya preparado)
+C 0x7d97 +0x07 estado (bit 7: ya preparado)
+C 0x7da2 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7da6 +0x0B velocidad Y (baja)
+C 0x7daa +0x0A velocidad Y (alta)
+C 0x7dae mueve: segun los bits de +8
+C 0x7db1 sprite: un sprite del objeto
+C 0x7db4 sprite_sombra_a: igual con color 0x0A
+C 0x7db7 choca_jugador: choque con Kelesis
+C 0x7dbc sonido 0x33
+C 0x7dbf +0x01 Y
+C 0x7dc6 +0x01 Y
+C 0x7dc9 +0x02 X
+C 0x7dd0 +0x02 X
+C 0x7dd7 +0x03 patron del sprite
+C 0x7ddb +0x04 color del sprite
+C 0x7ddf +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7de3 +0x19 sprites que gasta
+C 0x7de7 +0x29 forma de choque
+C 0x7ded hijo: A = tipo
+C 0x7df0 +0x07 estado (bit 7: ya preparado)
+C 0x7df5 +0x07 estado (bit 7: ya preparado)
+C 0x7e01 mueve: segun los bits de +8
+C 0x7e09 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7e15 +0x01 Y
+C 0x7e1e hijo: A = tipo
+C 0x7e26 quita: quita el objeto salvo que +8 bit 5 lo proteja
+C 0x7e30 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7e34 sprite: un sprite del objeto
+C 0x7e37 sprite_sombra_a: igual con color 0x0A
+C 0x7e3a choca_jugador: choque con Kelesis
+C 0x7e3d +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7e41 +0x0A velocidad Y (alta)
+C 0x7e45 +0x0B velocidad Y (baja)
+C 0x7e49 +0x19 sprites que gasta
+C 0x7e4d +0x03 patron del sprite
+C 0x7e51 +0x04 color del sprite
+C 0x7e5d +0x29 forma de choque
+C 0x7e61 +0x07 estado (bit 7: ya preparado)
+C 0x7e66 +0x07 estado (bit 7: ya preparado)
+C 0x7e6c +0x04 color del sprite
+C 0x7e71 +0x04 color del sprite
+C 0x7e74 mueve: segun los bits de +8
+C 0x7e77 sprite: un sprite del objeto
+C 0x7e7a golpe: si le da la espada
+C 0x7e7d +0x03 patron del sprite
+C 0x7e81 +0x09 pasos de aceleracion por cuadro
+C 0x7e8b +0x01 Y
+C 0x7e8e +0x01 Y
+C 0x7e91 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7e95 +0x19 sprites que gasta
+C 0x7e99 +0x29 forma de choque
+C 0x7e9d +0x21 dano que hace
+C 0x7ea1 +0x07 estado (bit 7: ya preparado)
+C 0x7eab velocidad_al_jugador: la velocidad hacia Kelesis
+C 0x7eae +0x07 estado (bit 7: ya preparado)
+C 0x7eb4 +0x04 color del sprite
+C 0x7eb9 +0x04 color del sprite
+C 0x7ebc mueve: segun los bits de +8
+C 0x7ebf sprite: un sprite del objeto
+C 0x7ec2 choca_jugador: choque con Kelesis
+C 0x7ec5 +0x01 Y
+C 0x7ecc +0x01 Y
+C 0x7ecf +0x02 X
+C 0x7ed6 +0x02 X
+C 0x7ed9 +0x21 dano que hace
+C 0x7edd +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7ee1 +0x03 patron del sprite
+C 0x7ee5 +0x04 color del sprite
+C 0x7ee9 +0x19 sprites que gasta
+C 0x7eed +0x18 dano recibido
+C 0x7ef1 +0x29 forma de choque
+C 0x7ef8 +0x09 pasos de aceleracion por cuadro
+C 0x7efb velocidad_al_jugador: la velocidad hacia Kelesis
+C 0x7efe +0x07 estado (bit 7: ya preparado)

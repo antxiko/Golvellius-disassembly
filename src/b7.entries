@@ -56,3 +56,8 @@
 0x40B2  # vector
 0x40B5  # vector
 0x5258  # H.TIMI: el arranque (b7:40BE-40C6) pone jp 0x5258 en 0xFD9A
+0x4401  # SIN USO: nadie apunta a 0x4401-0x4418 en los 128 KB (barrido de call/jp/ld con esas direcciones); rellena BC bytes de la VRAM con 0x20
+0x4411  # SIN USO (igual): un numero al azar entre 0x24 y 0xA3
+0x5433  # SIN USO: nadie apunta a 0x5433 en los 128 KB; copia 16 bytes de HL a +8..+0x17 de la ficha IX y pone +7 bit 7
+0x5612  # SIN USO: nadie apunta a 0x5612 en los 128 KB; (0xE009) = DE
+0x5784  # SIN USO: nadie apunta a 0x5784 en los 128 KB; cuenta un objeto en 0xE01B o lo quita
