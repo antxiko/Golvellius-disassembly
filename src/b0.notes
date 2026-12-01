@@ -1,0 +1,62 @@
+# Notas del banco 0: el arranque y el dibujo del titulo.
+# Se ejecuta primero en 0x4000 (la BIOS entra por la INIT de la cabecera, 0x400B) y despues en 0x8000; los bytes son
+# los mismos, asi que el listado va con org 0x8000 y las direcciones de 0x4000 se leen restando 0x4000.
+
+B 0x8000 ===== la cabecera del cartucho: "AB", INIT 0x400B y STATEMENT 0x8033 (la funcion 2 del banco, que es
+B 0x8000 la que pide b7:44AE con A = 0x02); "IA862" detras =====
+D 0x8000 0x800B cabecera  "AB", INIT 0x400B, STATEMENT 0x8033, y la marca "IA862"
+L 0x800B arranque  la INIT (corre en 0x400B): la ranura del cartucho tambien en la pagina 2, el banco 0 en 0x8000 y el 7 en 0x4000
+C 0x800B sin interrupciones
+C 0x800C SP en 0xF380, debajo de la zona de trabajo de la BIOS
+C 0x800F RSLREG: las ranuras de las 4 paginas
+C 0x8012 la de la pagina 1 (bits 2-3, la del cartucho) tambien a la pagina 2 (bits 4-5)
+C 0x801A WSLREG
+C 0x801D R1 = 0x01 (pantalla apagada, sprites ampliados)
+C 0x8023 el banco 0 en la ventana de 0x8000...
+C 0x8027 ...y se sigue en su copia de 0x802A, porque lo que viene cambia la ventana de 0x4000
+L 0x802A pon_banco_7  el banco 7 en 0x4000 (la UNICA escritura a 0x6000 del cartucho) y a su INIT, (0x4002) = 0x40B8
+B 0x8033 ===== funcion 2: el dibujo del titulo (la llama b7:44AE con A = 0x02, por el trampolin) =====
+L 0x8033 pinta_titulo  pantalla apagada; nombres 0..0x2FF en orden; patrones, colores, sprites y el atributo del titulo
+C 0x8033 0x4055 -> b7:434D: R1 = 0x80, pantalla apagada
+C 0x8036 la tabla de nombres (0x3800): 0x300 bytes 0, 1, 2... cada tercio con sus 256 patrones en orden
+C 0x804F 0x1800 bytes de patrones a la VRAM 0x0000 (0x4013 -> b7:442B, copia HL -> VRAM DE, BC bytes)
+C 0x805B 0x1800 bytes de colores a la VRAM 0x2000
+C 0x8067 0x140 bytes de patrones de sprite (diez de 16 x 16) a la VRAM 0x1800
+C 0x8073 un atributo de sprite a la VRAM 0x3B00: el destello de arriba
+C 0x807F 0x4019 -> b7:4347: R1 = 0xE2, pantalla encendida
+D 0x8082 0x8086 titulo_sprite  el atributo del sprite del titulo: Y 0x77, X 0xD0, patron 0, color 1; la interrupcion lo mueve
+D 0x8086 0x9886 titulo_patrones  los patrones de SCREEN 2 del titulo (3 tercios x 256 x 8 bytes)
+D 0x9886 0xB086 titulo_colores  los colores de esos patrones (frente en el nibble alto, fondo en el bajo)
+D 0xB086 0xB1C6 titulo_sprites  diez patrones de sprite de 16 x 16 (32 bytes cada uno)
+F 0xB086 32
+D 0xB1C6 0xC000 relleno  0xFF hasta el final del banco (3642 bytes)
+C 0x8014 C = las ranuras como estaban
+C 0x8015 A * 4: los bits 2-3 suben a 4-5
+C 0x8017 solo los de la pagina 2
+C 0x8019 y se juntan con los demas
+C 0x8020 BIOS WRTVDP: R1 = 0x01
+C 0x8024 registro de la ventana 0x8000-0xBFFF del mapper ASCII16
+C 0x802A A = 7, el banco del programa
+C 0x802C registro de la ventana 0x4000-0x7FFF: desde aqui el 7 se queda fijo
+C 0x802F HL = la INIT de la cabecera del banco 7 (0x40B8)
+C 0x8032 al programa
+C 0x803C C = el puerto de datos del VDP (0x98, de la BIOS en 0x0007)
+C 0x8040 DE = 0x300 nombres (los 3 tercios)
+C 0x8043 B = el nombre, de 0 a 0xFF y vuelta a 0 en cada tercio
+C 0x8045 espera para el VDP (dos ex (sp),hl)
+C 0x8047 el nombre a la VRAM
+C 0x8049 el siguiente
+C 0x804A uno menos por escribir
+C 0x804D hasta los 0x300
+C 0x8052 DE = VRAM 0x0000, la tabla de patrones
+C 0x8055 BC = 0x1800 bytes
+C 0x8058 copia a la VRAM (b7:442B)
+C 0x805E DE = VRAM 0x2000, la tabla de colores
+C 0x8061 BC = 0x1800 bytes
+C 0x8064 copia a la VRAM
+C 0x806A DE = VRAM 0x1800, los patrones de sprite (R6 = 3)
+C 0x806D BC = 0x140 bytes
+C 0x8070 copia a la VRAM
+C 0x8076 DE = VRAM 0x3B00, la tabla de atributos (R5 = 0x76)
+C 0x8079 BC = 4 bytes, un sprite
+C 0x807C copia a la VRAM
