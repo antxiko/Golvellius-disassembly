@@ -369,11 +369,19 @@ def pagina_textos(idioma):
     t.append(("Golvellius habla en japon&eacute;s con su propia fuente: 100 dibujos en `b6:BCC2` (hiragana, katakana, "
               "el dakuten y el punto), y los nombres en letras latinas (`tools/textos.py`). Aqu&iacute; est&aacute;n "
               "**todos**: lo que dice cada persona, las **63 pistas** de las casas (cada pantalla dice cu&aacute;l "
-              "se lee en la suya; la 0x3F es una al azar) y el final. Traducidos a mano.") if es else
+              "se lee en la suya; la 0x3F es una al azar) y el final. Traducidos a mano.\n\n"
+              "Tres pistas, la 0x03, la 0x05 y la 0x2D, no las pide ninguna pantalla: solo se leen si las saca la "
+              "casa de la pista al azar (`b4:8358`, `R & 0x3F` sin dejar el 0x3F), y esa casa es una entrada "
+              "escondida de la pantalla 0x34 que pide exactamente 30 espadazos y 500 cuadros quieto sin espada. "
+              "Una de ellas es la que avisa de que WINKLE te da la contrase&ntilde;a.") if es else
              ("Golvellius talks in Japanese with its own font: 100 characters at `b6:BCC2` (hiragana, katakana, the "
               "dakuten and the full stop), and the names in Latin letters (`tools/textos.py`). Here they are, "
               "**all** of them: what each person says, the **63 hints** in the houses (each screen says which one is "
-              "read in its house; 0x3F picks one at random) and the ending. Translated by hand."))
+              "read in its house; 0x3F picks one at random) and the ending. Translated by hand.\n\n"
+              "Three hints, 0x03, 0x05 and 0x2D, are asked for by no screen: they can only be read if the random-hint "
+              "house draws them (`b4:8358`, `R & 0x3F` skipping 0x3F), and that house is a hidden entrance on screen "
+              "0x34 that needs exactly 30 sword swings and 500 frames standing still without the sword. One of them "
+              "is the one telling you that WINKLE gives you the password."))
     ps = pantallas(d)
     t += ["", "| %s | %s | %s | %s |" % ("Qui&eacute;n / pantallas" if es else "Who / screens", "Original",
                                          "Ingl&eacute;s" if es else "English", "Espa&ntilde;ol" if es else "Spanish"),
@@ -383,8 +391,25 @@ def pagina_textos(idioma):
         if quien.startswith("0x"):
             k = int(quien, 16)
             donde = ", ".join("0x%02X" % x["n"] for x in ps if x["sala"] == 4 and x["texto"] == k)
+            if not donde:
+                # ninguna pantalla la pide: solo sale en la casa de la pista al azar (texto 0x3F, b4:8358)
+                azar = ", ".join("0x%02X" % x["n"] for x in ps if x["sala"] == 4 and x["texto"] == 0x3F)
+                donde = ("solo al azar en " if es else "only at random in ") + azar
             quien = "%s %s%s" % ("Pista" if es else "Hint", quien, (" (" + donde + ")") if donde else "")
         t.append("| %s | %s | %s | %s |" % (quien, esc(jp), esc(en.replace(" / ", "\n")), esc(es_.replace(" / ", "\n"))))
+    t += ["", "## " + ("Los r&oacute;tulos de las cuevas" if es else "The cave captions"), ""]
+    t.append(("Al entrar en una cueva (`b4:90C6`) sale *CAVE LEVEL n*, con n = 1 + su jefe, y debajo el nombre del "
+              "jefe (`b4:9162`). Las cuevas 9 y 10, las que no tienen sala de jefe, llevan el jefe 9 (`b4:913D`), "
+              "y su puntero es el de **ANOTHER CAVE**, que se pinta encima de la l&iacute;nea de CAVE LEVEL: en esas "
+              "dos solo se lee *ANOTHER CAVE* (comprobado ejecutando la rutina). La cueva 4, la de entrada, lleva el "
+              "jefe 8, cuyo puntero es 0x0000: pintar&iacute;a desde la BIOS, pero ninguna pantalla del mundo lleva "
+              "a la cueva 4 y la partida entra en ella por otro camino (`b7:4157`).") if es else
+             ("Entering a cave (`b4:90C6`) shows *CAVE LEVEL n*, with n = 1 + its boss, and the boss's name below "
+              "(`b4:9162`). Caves 9 and 10, the ones without a boss room, carry boss 9 (`b4:913D`), whose pointer is "
+              "**ANOTHER CAVE**, painted over the CAVE LEVEL line: in those two only *ANOTHER CAVE* is read (checked "
+              "by running the routine). Cave 4, the entrance one, carries boss 8, whose pointer is 0x0000: it would "
+              "paint from the BIOS, but no screen of the world leads to cave 4 and the game enters it another way "
+              "(`b7:4157`)."))
     t += ["", "## " + ("El final" if es else "The ending"), ""]
     t.append(("Al salir de la sala de un jefe con los ocho vencidos (`b4:A4DE`) el banco 6 escribe el final letra a "
               "letra sobre sus dibujos (`b6:8008`) y se queda para siempre en `b6:8016`.") if es else
@@ -600,6 +625,19 @@ final (JEMINI Hirono, MOO Niitani, HOMME Okazaki, YORIKI, PAC Fujishima).
 
 ![las diez caras]({p}titulo.gif)
 
+**Dos fallos** en esta rutina, comprobados en el emulador:
+
+- **Al encender, la primera palabra solo vale si tiene 8 letras.** El juego pone toda su RAM a cero al arrancar
+  (`b4:B7A7`), as&iacute; que las 8 letras de `0xE080` empiezan a 0, pero las palabras de la tabla van rellenas de
+  **espacios**. Escribir `PAC.` nada m&aacute;s encender no hace nada; a la segunda s&iacute;, porque el punto, acierte o
+  no, deja las 8 letras a espacios (`b4:9A99`). LUNARIAN y MIYAMOTO, que llenan las 8, funcionan a la primera.
+- **El contador de letras es el puntero de la contrase&ntilde;a.** El byte `0xE07D` cuenta las letras del
+  t&iacute;tulo, y la pantalla de la contrase&ntilde;a guarda en `0xE07D-0xE07E` un puntero de dos bytes que sube de
+  `0xE080` a `0xE094` (`b1:B0DE`). Al volver al t&iacute;tulo tras jugar con una contrase&ntilde;a, el contador vale
+  0x94 y el tope (`cp 8`) no lo para: las letras se escriben en `0xE114` y siguientes, y otra vez la primera palabra
+  falla. (Comprobado poniendo en la RAM lo que deja la contrase&ntilde;a; el camino entero contrase&ntilde;a,
+  partida, fin y t&iacute;tulo sale del c&oacute;digo: nadie m&aacute;s escribe `0xE07D`.)
+
 ## La prueba de sonido, en la primera pantalla
 
 La pantalla 0x8E, la de la pir&aacute;mide donde sale Kelesis, es de la clase 7: su entrada lleva a una **prueba
@@ -644,6 +682,18 @@ ending credits (JEMINI Hirono, MOO Niitani, HOMME Okazaki, YORIKI, PAC Fujishima
 **KELESIS, JEMINI, MOO, WAO, LUNARIAN, HOMME, MIYAMOTO, JANUS, YORIKI, PAC**
 
 ![the ten faces]({p}titulo.gif)
+
+**Two bugs** in this routine, checked in the emulator:
+
+- **At power-on, the first word only works if it has 8 letters.** The game clears all its RAM to zero at boot
+  (`b4:B7A7`), so the 8 letters at `0xE080` start at 0, but the words in the table are padded with **spaces**.
+  Typing `PAC.` straight after power-on does nothing; the second time it works, because the full stop, hit or miss,
+  sets the 8 letters to spaces (`b4:9A99`). LUNARIAN and MIYAMOTO, which fill all 8, work the first time.
+- **The letter counter is the password pointer.** The byte `0xE07D` counts the title letters, and the password
+  screen keeps at `0xE07D-0xE07E` a two-byte pointer that goes up from `0xE080` to `0xE094` (`b1:B0DE`). Back on the
+  title after playing with a password, the counter is 0x94 and the limit (`cp 8`) does not stop it: the letters are
+  written at `0xE114` onwards, and again the first word fails. (Checked by putting in RAM what the password leaves;
+  the whole path password, game, game over and title comes from the code: nobody else writes `0xE07D`.)
 
 ## The sound test, on the first screen
 

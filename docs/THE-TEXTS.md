@@ -2,6 +2,8 @@
 
 Golvellius talks in Japanese with its own font: 100 characters at `b6:BCC2` (hiragana, katakana, the dakuten and the full stop), and the names in Latin letters (`tools/textos.py`). Here they are, **all** of them: what each person says, the **63 hints** in the houses (each screen says which one is read in its house; 0x3F picks one at random) and the ending. Translated by hand.
 
+Three hints, 0x03, 0x05 and 0x2D, are asked for by no screen: they can only be read if the random-hint house draws them (`b4:8358`, `R & 0x3F` skipping 0x3F), and that house is a hidden entrance on screen 0x34 that needs exactly 30 sword swings and 500 frames standing still without the sword. One of them is the one telling you that WINKLE gives you the password.
+
 | Who / screens | Original | English | Spanish |
 |---|---|---|---|
 | RANDAR | ぼくは RANDAR。<br>150 FIND くれたら<br>きみの パワー を<br>いっぱいに して<br>あげるよ。 | I'm RANDAR. Give me 150 FIND<br>and I'll fill up<br>your POWER. | Soy RANDAR. Si me das 150 FIND<br>te lleno<br>el POWER. |
@@ -11,9 +13,9 @@ Golvellius talks in Japanese with its own font: 100 characters at `b6:BCC2` (hir
 | Hint 0x00 (0x81) | アイテムを とるには<br>FINDが いる。 | To take an item<br>you need FIND. | Para coger un objeto<br>hace falta FIND. |
 | Hint 0x01 (0x82) | はかばで てきを ころせ。 | Kill the enemies in the graveyard. | Mata a los enemigos del cementerio. |
 | Hint 0x02 (0x83) | どうくつに はいるまえに<br>くつをはいて ゆきなさい。 | Before entering the cave,<br>put your shoes on. | Antes de entrar en la cueva,<br>ponte las botas. |
-| Hint 0x03 | POWERがなくなると<br>RANDARに あえば<br>いいよ。 | When your POWER runs out,<br>go and see<br>RANDAR. | Cuando te quedes sin POWER,<br>ve a ver<br>a RANDAR. |
+| Hint 0x03 (only at random in 0x34) | POWERがなくなると<br>RANDARに あえば<br>いいよ。 | When your POWER runs out,<br>go and see<br>RANDAR. | Cuando te quedes sin POWER,<br>ve a ver<br>a RANDAR. |
 | Hint 0x04 (0x68) | かわを わたりたくば<br>DESVAを たおせ。 | If you want to cross the river,<br>defeat DESVA. | Si quieres cruzar el río,<br>vence a DESVA. |
-| Hint 0x05 | WINKLEに あえば<br>パスワードを おしえて<br>くれるよ。 | If you see WINKLE,<br>she'll tell you<br>your password. | Si ves a WINKLE,<br>te dirá<br>tu contraseña. |
+| Hint 0x05 (only at random in 0x34) | WINKLEに あえば<br>パスワードを おしえて<br>くれるよ。 | If you see WINKLE,<br>she'll tell you<br>your password. | Si ves a WINKLE,<br>te dirá<br>tu contraseña. |
 | Hint 0x06 (0x2E) | れんがに いわのある<br>ところで けんを<br>なんども だせ。 | Where there are rocks<br>among bricks, swing<br>your sword many times. | Donde hay rocas<br>entre ladrillos, da<br>muchos espadazos. |
 | Hint 0x07 (0x53) | ほそい いきどまりの<br>かべをけんで つけ。 | Strike the wall of the<br>narrow dead end with your sword. | Golpea con la espada la pared<br>del callejón estrecho. |
 | Hint 0x08 (0x5F) | つよくなるまで このはしは<br>わたるな。 | Don't cross this bridge<br>until you are strong. | No cruces este puente<br>hasta que seas fuerte. |
@@ -53,7 +55,7 @@ Golvellius talks in Japanese with its own font: 100 characters at `b6:BCC2` (hir
 | Hint 0x2A (0x7A) | このにしで<br>10ひき てきを ころせ。 | West of here,<br>kill 10 enemies. | Al oeste de aquí,<br>mata 10 enemigos. |
 | Hint 0x2B (0x7B) | 7ほん きの ある<br>ところで それを<br>ぜんぶ つけ。 | Where there are 7 trees,<br>strike<br>every one of them. | Donde hay 7 árboles,<br>golpéalos<br>todos. |
 | Hint 0x2C (0x7E) | JESPAの どうくつは<br>うみの むこうの<br>しまに ある。 | JESPA's cave is<br>on the island<br>across the sea. | La cueva de JESPA está<br>en la isla<br>al otro lado del mar. |
-| Hint 0x2D | きたにある レンガが<br>おおきな もりの<br>いりぐち だ。 | The bricks to the north<br>are the entrance to<br>the great forest. | Los ladrillos del norte<br>son la entrada<br>del gran bosque. |
+| Hint 0x2D (only at random in 0x34) | きたにある レンガが<br>おおきな もりの<br>いりぐち だ。 | The bricks to the north<br>are the entrance to<br>the great forest. | Los ladrillos del norte<br>son la entrada<br>del gran bosque. |
 | Hint 0x2E (0x88) | キーで プレイするとは<br>かんしん かんしん | Playing with the keyboard,<br>how admirable, how admirable. | Jugar con el teclado,<br>muy bien, muy bien. |
 | Hint 0x2F (0x8A) | レンガのうえで けんを<br>ださず あるきまわって<br>ごらん。 | Walk around on the bricks<br>without swinging<br>your sword. | Da vueltas por los ladrillos<br>sin sacar<br>la espada. |
 | Hint 0x30 (0x4D) | WALSOの どうくつは<br>なんせいの ほうに<br>ある。 | WALSO's cave is<br>towards the<br>south-west. | La cueva de WALSO está<br>hacia el<br>suroeste. |
@@ -71,6 +73,10 @@ Golvellius talks in Japanese with its own font: 100 characters at `b6:BCC2` (hir
 | Hint 0x3C (0x3F) | くつを とりたければ<br>WALSOを たおしなさい。 | If you want the shoes,<br>defeat WALSO. | Si quieres las botas,<br>vence a WALSO. |
 | Hint 0x3D (0x19) | こんな ところで<br>PAUSE しないの! | Don't go PAUSING<br>in a place like this! | ¡No hagas PAUSE<br>en un sitio como este! |
 | Hint 0x3E (0x87) | FOTHBUSを たおして<br>ここから<br>ひがしに 2<br>きたに 1 | Defeat FOTHBUS,<br>then from here go<br>2 east<br>and 1 north. | Vence a FOTHBUS,<br>y desde aquí ve<br>2 al este<br>y 1 al norte. |
+
+## The cave captions
+
+Entering a cave (`b4:90C6`) shows *CAVE LEVEL n*, with n = 1 + its boss, and the boss's name below (`b4:9162`). Caves 9 and 10, the ones without a boss room, carry boss 9 (`b4:913D`), whose pointer is **ANOTHER CAVE**, painted over the CAVE LEVEL line: in those two only *ANOTHER CAVE* is read (checked by running the routine). Cave 4, the entrance one, carries boss 8, whose pointer is 0x0000: it would paint from the BIOS, but no screen of the world leads to cave 4 and the game enters it another way (`b7:4157`).
 
 ## The ending
 

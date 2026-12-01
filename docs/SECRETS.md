@@ -14,6 +14,18 @@ ending credits (JEMINI Hirono, MOO Niitani, HOMME Okazaki, YORIKI, PAC Fujishima
 
 ![the ten faces](imagenes/titulo.gif)
 
+**Two bugs** in this routine, checked in the emulator:
+
+- **At power-on, the first word only works if it has 8 letters.** The game clears all its RAM to zero at boot
+  (`b4:B7A7`), so the 8 letters at `0xE080` start at 0, but the words in the table are padded with **spaces**.
+  Typing `PAC.` straight after power-on does nothing; the second time it works, because the full stop, hit or miss,
+  sets the 8 letters to spaces (`b4:9A99`). LUNARIAN and MIYAMOTO, which fill all 8, work the first time.
+- **The letter counter is the password pointer.** The byte `0xE07D` counts the title letters, and the password
+  screen keeps at `0xE07D-0xE07E` a two-byte pointer that goes up from `0xE080` to `0xE094` (`b1:B0DE`). Back on the
+  title after playing with a password, the counter is 0x94 and the limit (`cp 8`) does not stop it: the letters are
+  written at `0xE114` onwards, and again the first word fails. (Checked by putting in RAM what the password leaves;
+  the whole path password, game, game over and title comes from the code: nobody else writes `0xE07D`.)
+
 ## The sound test, on the first screen
 
 Screen 0x8E, the pyramid where Kelesis appears, is class 7: its entrance leads to a **sound test** (`b4:9B11`: ESC

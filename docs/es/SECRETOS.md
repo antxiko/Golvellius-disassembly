@@ -14,6 +14,19 @@ final (JEMINI Hirono, MOO Niitani, HOMME Okazaki, YORIKI, PAC Fujishima).
 
 ![las diez caras](../imagenes/titulo.gif)
 
+**Dos fallos** en esta rutina, comprobados en el emulador:
+
+- **Al encender, la primera palabra solo vale si tiene 8 letras.** El juego pone toda su RAM a cero al arrancar
+  (`b4:B7A7`), as&iacute; que las 8 letras de `0xE080` empiezan a 0, pero las palabras de la tabla van rellenas de
+  **espacios**. Escribir `PAC.` nada m&aacute;s encender no hace nada; a la segunda s&iacute;, porque el punto, acierte o
+  no, deja las 8 letras a espacios (`b4:9A99`). LUNARIAN y MIYAMOTO, que llenan las 8, funcionan a la primera.
+- **El contador de letras es el puntero de la contrase&ntilde;a.** El byte `0xE07D` cuenta las letras del
+  t&iacute;tulo, y la pantalla de la contrase&ntilde;a guarda en `0xE07D-0xE07E` un puntero de dos bytes que sube de
+  `0xE080` a `0xE094` (`b1:B0DE`). Al volver al t&iacute;tulo tras jugar con una contrase&ntilde;a, el contador vale
+  0x94 y el tope (`cp 8`) no lo para: las letras se escriben en `0xE114` y siguientes, y otra vez la primera palabra
+  falla. (Comprobado poniendo en la RAM lo que deja la contrase&ntilde;a; el camino entero contrase&ntilde;a,
+  partida, fin y t&iacute;tulo sale del c&oacute;digo: nadie m&aacute;s escribe `0xE07D`.)
+
 ## La prueba de sonido, en la primera pantalla
 
 La pantalla 0x8E, la de la pir&aacute;mide donde sale Kelesis, es de la clase 7: su entrada lleva a una **prueba

@@ -662,7 +662,9 @@ texto_n:		; el texto 0xE097 de la tabla b4:8579 (las pistas)
 	jp empieza_texto		;8576   ; empieza_texto: HL = el texto
 
 ; ----------------------------------------------------------------------
-; DATOS pistas: los punteros a los 63 textos de las casas (0xE097)
+; DATOS pistas: los punteros a los 63 textos de las casas (0xE097); ninguna
+;   pantalla pide la 3, la 5 ni la 0x2D: solo las saca la casa al azar (0x3F,
+;   pantalla 0x34)
 ;   0x8579..0x85f7  (126 bytes)
 DATA_pistas:
 	defw 085f7h,0860dh,0861dh,08639h,08658h,08670h,08691h,086b2h	; 8579
@@ -1348,7 +1350,9 @@ DATA_txt_stage:
 
 ; ----------------------------------------------------------------------
 ; DATOS nombres_jefe: los nombres de los 8 jefes para pinta_texto: DESVA,
-;   CYPA, TALBUR, FOTHBUS, WALSO, JESPA, HAIDEE, GOLVELLIUS
+;   CYPA, TALBUR, FOTHBUS, WALSO, JESPA, HAIDEE, GOLVELLIUS; el 8 (cueva 4) es
+;   0x0000 y el 9 (cuevas 9 y 10) "ANOTHER CAVE", que se pinta encima de CAVE
+;   LEVEL
 ;   0x9162..0x91ef  (141 bytes)
 DATA_nombres_jefe:
 	defb 076h,091h,082h,091h,08dh,091h,09ah,091h,0b4h,091h,0a8h,091h,0c0h,091h,0cdh,091h	; 9162  v...............
@@ -2522,7 +2526,7 @@ ya_bolsa8_b6:		; acarreo si ya se tiene (0xE064 bit 6): no se pone en el mostrad
 	bit 6,a		;9a56
 	jr nz,L_9A31		;9a58
 	ret			;9a5a
-titulo_teclas:		; SECRETO DEL TITULO: lo que se escribe con el teclado va a 0xE080 (8 letras); con "." se busca entre las 10 palabras de b4:9AC1 y la k-esima pone el patron k*4 al sprite 0 (la cara de Kelesis cambia)
+titulo_teclas:		; SECRETO DEL TITULO: lo que se escribe con el teclado va a 0xE080 (8 letras); con "." se busca entre las 10 palabras de b4:9AC1 y la k-esima pone el patron k*4 al sprite 0 (la cara de Kelesis cambia). FALLOS: al encender 0xE080 esta a 0 (borra_ram) y las palabras van con espacios: la primera solo vale si tiene 8 letras; y 0xE07D es tambien el puntero de la contrasena (b1:B0DE): tras una contrasena vale 0x94 y las letras van a 0xE114..
 	ld a,02ah		;9a5b   ; b1 funcion 0x0A: la tecla pulsada (acarreo: ninguna nueva)
 	call 04046h		;9a5d   ; b1 funcion 0x0A: tecla
 	ret c			;9a60

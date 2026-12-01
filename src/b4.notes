@@ -177,7 +177,7 @@ C 0x9B70 disparo?
 C 0x9B85 el sonido elegido
 C 0x9B8D al salir: b4 funcion 0x18
 D 0x9B92 0x9BBB txt_sound_test  "SOUND TEST", "ESC FOR EXIT", "SOUND  1" para pinta_texto
-L 0x9A5B titulo_teclas  SECRETO DEL TITULO: lo que se escribe con el teclado va a 0xE080 (8 letras); con "." se busca entre las 10 palabras de b4:9AC1 y la k-esima pone el patron k*4 al sprite 0 (la cara de Kelesis cambia)
+L 0x9A5B titulo_teclas  SECRETO DEL TITULO: lo que se escribe con el teclado va a 0xE080 (8 letras); con "." se busca entre las 10 palabras de b4:9AC1 y la k-esima pone el patron k*4 al sprite 0 (la cara de Kelesis cambia). FALLOS: al encender 0xE080 esta a 0 (borra_ram) y las palabras van con espacios: la primera solo vale si tiene 8 letras; y 0xE07D es tambien el puntero de la contrasena (b1:B0DE): tras una contrasena vale 0x94 y las letras van a 0xE114..
 C 0x9A5B b1 funcion 0x0A: la tecla pulsada (acarreo: ninguna nueva)
 C 0x9A61 "." acaba la palabra
 C 0x9A66 ya hay 8: no caben mas
@@ -243,7 +243,7 @@ L 0x8446 texto_dina  "Soy DINA. Si me das POWER te subo el FIND."
 L 0x84A8 texto_enny  "Soy ENNY. Te subo el POWER, pero me quedo un poco de FIND."
 L 0x852C texto_winkle  "Soy WINKLE. Esta es tu contrasena. Apuntala bien."
 L 0x8567 texto_n  el texto 0xE097 de la tabla b4:8579 (las pistas)
-D 0x8579 0x85F7 pistas  los punteros a los 63 textos de las casas (0xE097)
+D 0x8579 0x85F7 pistas  los punteros a los 63 textos de las casas (0xE097); ninguna pantalla pide la 3, la 5 ni la 0x2D: solo las saca la casa al azar (0x3F, pantalla 0x34)
 F 0x8579 w8
 L 0x9064 entra_casa  silencio, la musica de la clase de sala (b4:8197) y a la casa (b4 funcion 1 por 0x401C)
 L 0x907D entra_tienda  silencio y a la tienda (b4 funcion 2 por 0x401C)
@@ -262,7 +262,7 @@ C 0x9128 grupos 4-8: la cueva de lado (b5 funcion 0x0A)
 C 0x9138 las demas: b5 funcion 0
 D 0x913D 0x9148 jefe_de_cueva  el jefe de cada una de las 11 cuevas (0xE05A -> 0xE06B): 0, 2, 4, 6, 8 (ninguno), 1, 3, 5, 7, 9, 9 (las 9-10 no tienen sala de jefe: b7:4812)
 D 0x9158 0x9162 txt_stage  "CAVE LEVEL" para la VRAM
-D 0x9162 0x91EF nombres_jefe  los nombres de los 8 jefes para pinta_texto: DESVA, CYPA, TALBUR, FOTHBUS, WALSO, JESPA, HAIDEE, GOLVELLIUS
+D 0x9162 0x91EF nombres_jefe  los nombres de los 8 jefes para pinta_texto: DESVA, CYPA, TALBUR, FOTHBUS, WALSO, JESPA, HAIDEE, GOLVELLIUS; el 8 (cueva 4) es 0x0000 y el 9 (cuevas 9 y 10) "ANOTHER CAVE", que se pinta encima de CAVE LEVEL
 L 0x9BBB kelesis_casa  Kelesis dentro de una casa: anda por la habitacion (por la tabla b4:9BEF segun la direccion), 4 sprites por cuadro; al bajar del todo (Y >= 0xA0) sale (b4:9CF1)
 C 0x9BC6 sin las botas (0xE01D bit 1) va despacio (2 pasos)
 C 0x9BD1 0x4025

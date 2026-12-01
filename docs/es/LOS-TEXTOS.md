@@ -2,6 +2,8 @@
 
 Golvellius habla en japon&eacute;s con su propia fuente: 100 dibujos en `b6:BCC2` (hiragana, katakana, el dakuten y el punto), y los nombres en letras latinas (`tools/textos.py`). Aqu&iacute; est&aacute;n **todos**: lo que dice cada persona, las **63 pistas** de las casas (cada pantalla dice cu&aacute;l se lee en la suya; la 0x3F es una al azar) y el final. Traducidos a mano.
 
+Tres pistas, la 0x03, la 0x05 y la 0x2D, no las pide ninguna pantalla: solo se leen si las saca la casa de la pista al azar (`b4:8358`, `R & 0x3F` sin dejar el 0x3F), y esa casa es una entrada escondida de la pantalla 0x34 que pide exactamente 30 espadazos y 500 cuadros quieto sin espada. Una de ellas es la que avisa de que WINKLE te da la contrase&ntilde;a.
+
 | Qui&eacute;n / pantallas | Original | Ingl&eacute;s | Espa&ntilde;ol |
 |---|---|---|---|
 | RANDAR | ぼくは RANDAR。<br>150 FIND くれたら<br>きみの パワー を<br>いっぱいに して<br>あげるよ。 | I'm RANDAR. Give me 150 FIND<br>and I'll fill up<br>your POWER. | Soy RANDAR. Si me das 150 FIND<br>te lleno<br>el POWER. |
@@ -11,9 +13,9 @@ Golvellius habla en japon&eacute;s con su propia fuente: 100 dibujos en `b6:BCC2
 | Pista 0x00 (0x81) | アイテムを とるには<br>FINDが いる。 | To take an item<br>you need FIND. | Para coger un objeto<br>hace falta FIND. |
 | Pista 0x01 (0x82) | はかばで てきを ころせ。 | Kill the enemies in the graveyard. | Mata a los enemigos del cementerio. |
 | Pista 0x02 (0x83) | どうくつに はいるまえに<br>くつをはいて ゆきなさい。 | Before entering the cave,<br>put your shoes on. | Antes de entrar en la cueva,<br>ponte las botas. |
-| Pista 0x03 | POWERがなくなると<br>RANDARに あえば<br>いいよ。 | When your POWER runs out,<br>go and see<br>RANDAR. | Cuando te quedes sin POWER,<br>ve a ver<br>a RANDAR. |
+| Pista 0x03 (solo al azar en 0x34) | POWERがなくなると<br>RANDARに あえば<br>いいよ。 | When your POWER runs out,<br>go and see<br>RANDAR. | Cuando te quedes sin POWER,<br>ve a ver<br>a RANDAR. |
 | Pista 0x04 (0x68) | かわを わたりたくば<br>DESVAを たおせ。 | If you want to cross the river,<br>defeat DESVA. | Si quieres cruzar el río,<br>vence a DESVA. |
-| Pista 0x05 | WINKLEに あえば<br>パスワードを おしえて<br>くれるよ。 | If you see WINKLE,<br>she'll tell you<br>your password. | Si ves a WINKLE,<br>te dirá<br>tu contraseña. |
+| Pista 0x05 (solo al azar en 0x34) | WINKLEに あえば<br>パスワードを おしえて<br>くれるよ。 | If you see WINKLE,<br>she'll tell you<br>your password. | Si ves a WINKLE,<br>te dirá<br>tu contraseña. |
 | Pista 0x06 (0x2E) | れんがに いわのある<br>ところで けんを<br>なんども だせ。 | Where there are rocks<br>among bricks, swing<br>your sword many times. | Donde hay rocas<br>entre ladrillos, da<br>muchos espadazos. |
 | Pista 0x07 (0x53) | ほそい いきどまりの<br>かべをけんで つけ。 | Strike the wall of the<br>narrow dead end with your sword. | Golpea con la espada la pared<br>del callejón estrecho. |
 | Pista 0x08 (0x5F) | つよくなるまで このはしは<br>わたるな。 | Don't cross this bridge<br>until you are strong. | No cruces este puente<br>hasta que seas fuerte. |
@@ -53,7 +55,7 @@ Golvellius habla en japon&eacute;s con su propia fuente: 100 dibujos en `b6:BCC2
 | Pista 0x2A (0x7A) | このにしで<br>10ひき てきを ころせ。 | West of here,<br>kill 10 enemies. | Al oeste de aquí,<br>mata 10 enemigos. |
 | Pista 0x2B (0x7B) | 7ほん きの ある<br>ところで それを<br>ぜんぶ つけ。 | Where there are 7 trees,<br>strike<br>every one of them. | Donde hay 7 árboles,<br>golpéalos<br>todos. |
 | Pista 0x2C (0x7E) | JESPAの どうくつは<br>うみの むこうの<br>しまに ある。 | JESPA's cave is<br>on the island<br>across the sea. | La cueva de JESPA está<br>en la isla<br>al otro lado del mar. |
-| Pista 0x2D | きたにある レンガが<br>おおきな もりの<br>いりぐち だ。 | The bricks to the north<br>are the entrance to<br>the great forest. | Los ladrillos del norte<br>son la entrada<br>del gran bosque. |
+| Pista 0x2D (solo al azar en 0x34) | きたにある レンガが<br>おおきな もりの<br>いりぐち だ。 | The bricks to the north<br>are the entrance to<br>the great forest. | Los ladrillos del norte<br>son la entrada<br>del gran bosque. |
 | Pista 0x2E (0x88) | キーで プレイするとは<br>かんしん かんしん | Playing with the keyboard,<br>how admirable, how admirable. | Jugar con el teclado,<br>muy bien, muy bien. |
 | Pista 0x2F (0x8A) | レンガのうえで けんを<br>ださず あるきまわって<br>ごらん。 | Walk around on the bricks<br>without swinging<br>your sword. | Da vueltas por los ladrillos<br>sin sacar<br>la espada. |
 | Pista 0x30 (0x4D) | WALSOの どうくつは<br>なんせいの ほうに<br>ある。 | WALSO's cave is<br>towards the<br>south-west. | La cueva de WALSO está<br>hacia el<br>suroeste. |
@@ -71,6 +73,10 @@ Golvellius habla en japon&eacute;s con su propia fuente: 100 dibujos en `b6:BCC2
 | Pista 0x3C (0x3F) | くつを とりたければ<br>WALSOを たおしなさい。 | If you want the shoes,<br>defeat WALSO. | Si quieres las botas,<br>vence a WALSO. |
 | Pista 0x3D (0x19) | こんな ところで<br>PAUSE しないの! | Don't go PAUSING<br>in a place like this! | ¡No hagas PAUSE<br>en un sitio como este! |
 | Pista 0x3E (0x87) | FOTHBUSを たおして<br>ここから<br>ひがしに 2<br>きたに 1 | Defeat FOTHBUS,<br>then from here go<br>2 east<br>and 1 north. | Vence a FOTHBUS,<br>y desde aquí ve<br>2 al este<br>y 1 al norte. |
+
+## Los r&oacute;tulos de las cuevas
+
+Al entrar en una cueva (`b4:90C6`) sale *CAVE LEVEL n*, con n = 1 + su jefe, y debajo el nombre del jefe (`b4:9162`). Las cuevas 9 y 10, las que no tienen sala de jefe, llevan el jefe 9 (`b4:913D`), y su puntero es el de **ANOTHER CAVE**, que se pinta encima de la l&iacute;nea de CAVE LEVEL: en esas dos solo se lee *ANOTHER CAVE* (comprobado ejecutando la rutina). La cueva 4, la de entrada, lleva el jefe 8, cuyo puntero es 0x0000: pintar&iacute;a desde la BIOS, pero ninguna pantalla del mundo lleva a la cueva 4 y la partida entra en ella por otro camino (`b7:4157`).
 
 ## El final
 
