@@ -1,0 +1,2 @@
+0x802A  # el arranque salta aqui (b0:4027) con el 0 puesto en 0x8000
+0x800B  # INIT de la cabecera (0x400B): el arranque corre en 0x4000 antes de poner bancos; son los mismos bytes que en 0x800B, sin saltos relativos fuera
