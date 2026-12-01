@@ -56,7 +56,7 @@ def corre_vigilado(g, pc, saltos):
         g._una()
 
 
-def toca(g, n, maximo=MAXIMO, extra=60 * 8):
+def toca(g, n, maximo=MAXIMO, extra=60 * 8, corta=True, limpia=False):
     """[(reg, valor) por cuadro], cuadro donde empieza la vuelta (o None), y si se ha parado.
     La vuelta: el estado que se repite; o, si no llega, el cuadro en que TODOS los canales del sonido han saltado
     atras al menos una vez (se devuelven `extra` cuadros mas, para el fundido)."""
@@ -67,6 +67,9 @@ def toca(g, n, maximo=MAXIMO, extra=60 * 8):
         g.a = a
         corre_vigilado(g, pc, saltos)
     llama(0x851C)                # calla todo
+    if limpia:                   # la copia de los registros a cero, como al arrancar (el cotejo con openMSX)
+        for a in range(0xE343, 0xE34E):
+            g.mem[a] = 0
     g.psg_escrito = []
     llama(0x8548, n)             # pide el sonido n
     activos = {CANALES[0] + c * 0x26 for c in range(6) if g.mem[CANALES[0] + c * 0x26]}
@@ -79,8 +82,10 @@ def toca(g, n, maximo=MAXIMO, extra=60 * 8):
         cuadros.append(list(g.psg_escrito))
         a, l = CANALES
         estado = bytes(g.mem[a:a + l]) + bytes(g.mem[0xE342:0xE34E])
-        if not any(g.mem[a + c * 0x26] for c in range(6)):
+        if not any(g.mem[a + c * 0x26] for c in range(6)) and corta:
             return cuadros, None, True
+        if not corta:
+            continue
         h = hashlib.md5(estado).digest()
         if h in vistos:
             vuelta = vistos[h]

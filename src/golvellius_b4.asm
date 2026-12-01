@@ -517,8 +517,8 @@ DATA_dibujo_casa:
 	defw 083b9h,08482h,08424h,08509h,084eah	; 83a5
 
 ; ----------------------------------------------------------------------
-; DATOS persona: la persona de cada clase: RANDAR (b4:83E7), ENNY (8446), DINA
-;   (84A8), WINKLE (852C), el texto 0xE097 (8567)
+; DATOS persona: la persona de cada clase: RANDAR (b4:83E7), ENNY (84A8), DINA
+;   (8446), WINKLE (852C), el texto 0xE097 (8567)
 ;   0x83af..0x83b9  (10 bytes)
 DATA_persona:
 	defw 083e7h,084a8h,08446h,0852ch,08567h	; 83af
@@ -565,12 +565,12 @@ DATA_dibujo_casa_8424:
 ; ======================================================================
 
 
-texto_enny:		; "Soy ENNY. Te subo el POWER, pero me quedo un poco de FIND."
+texto_dina:		; "Soy DINA. Si me das POWER te subo el FIND."
 	ld hl,0844ch		;8446
 	jp empieza_texto		;8449   ; empieza_texto: HL = el texto
 
 ; ----------------------------------------------------------------------
-; DATOS texto_844C: el texto de ENNY: わたしは DINA。 / もし あなたが / POWER を くれるんなら /
+; DATOS texto_844C: el texto de DINA: わたしは DINA。 / もし あなたが / POWER を くれるんなら /
 ;   FINDを ふやして / あげるわよ。
 ;   0x844c..0x8482  (54 bytes)
 DATA_texto_844C:
@@ -593,12 +593,12 @@ DATA_dibujo_casa_8482:
 ; ======================================================================
 
 
-texto_dina:		; "Soy DINA. Si me das POWER te subo el FIND."
+texto_enny:		; "Soy ENNY. Te subo el POWER, pero me quedo un poco de FIND."
 	ld hl,084aeh		;84a8
 	jp empieza_texto		;84ab   ; empieza_texto: HL = el texto
 
 ; ----------------------------------------------------------------------
-; DATOS texto_84AE: el texto de DINA: わたしは ENNYよ。 / あなたの POWERを / ふやして あげます。 /
+; DATOS texto_84AE: el texto de ENNY: わたしは ENNYよ。 / あなたの POWERを / ふやして あげます。 /
 ;   でも すこしだけ / FINDを もらうわよ。
 ;   0x84ae..0x84ea  (60 bytes)
 DATA_texto_84AE:

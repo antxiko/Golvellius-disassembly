@@ -236,11 +236,11 @@ C 0x837B ...si no, dinero + 100
 C 0x838E ya lleno: se corta; si no, al tope
 D 0x83A5 0x83AF dibujo_casa  los dibujos de las 5 casas (para pinta_texto)
 F 0x83A5 w5
-D 0x83AF 0x83B9 persona  la persona de cada clase: RANDAR (b4:83E7), ENNY (8446), DINA (84A8), WINKLE (852C), el texto 0xE097 (8567)
+D 0x83AF 0x83B9 persona  la persona de cada clase: RANDAR (b4:83E7), ENNY (84A8), DINA (8446), WINKLE (852C), el texto 0xE097 (8567)
 F 0x83AF w5
 L 0x83E7 texto_randar  "Soy RANDAR. Si me das 150 FIND te lleno el POWER."
-L 0x8446 texto_enny  "Soy ENNY. Te subo el POWER, pero me quedo un poco de FIND."
-L 0x84A8 texto_dina  "Soy DINA. Si me das POWER te subo el FIND."
+L 0x8446 texto_dina  "Soy DINA. Si me das POWER te subo el FIND."
+L 0x84A8 texto_enny  "Soy ENNY. Te subo el POWER, pero me quedo un poco de FIND."
 L 0x852C texto_winkle  "Soy WINKLE. Esta es tu contrasena. Apuntala bien."
 L 0x8567 texto_n  el texto 0xE097 de la tabla b4:8579 (las pistas)
 D 0x8579 0x85F7 pistas  los punteros a los 63 textos de las casas (0xE097)
@@ -714,9 +714,9 @@ C 0xA028 el objeto del bit 2 deja pasar mas casillas
 D 0x83B9 0x83E7 dibujo_casa_83B9  el dibujo de la casa de RANDAR (para pinta_texto: [VRAM][patrones..0xFF]..., 0xFFFF)
 D 0x83ED 0x8424 texto_83ED  el texto de RANDAR: ぼくは RANDAR。 / 150 FIND くれたら / きみの パワー を / いっぱいに して / あげるよ。
 D 0x8424 0x8446 dibujo_casa_8424  el dibujo de la casa de DINA (para pinta_texto: [VRAM][patrones..0xFF]..., 0xFFFF)
-D 0x844C 0x8482 texto_844C  el texto de ENNY: わたしは DINA。 / もし あなたが / POWER を くれるんなら / FINDを ふやして / あげるわよ。
+D 0x844C 0x8482 texto_844C  el texto de DINA: わたしは DINA。 / もし あなたが / POWER を くれるんなら / FINDを ふやして / あげるわよ。
 D 0x8482 0x84A8 dibujo_casa_8482  el dibujo de la casa de ENNY (para pinta_texto: [VRAM][patrones..0xFF]..., 0xFFFF)
-D 0x84AE 0x84EA texto_84AE  el texto de DINA: わたしは ENNYよ。 / あなたの POWERを / ふやして あげます。 / でも すこしだけ / FINDを もらうわよ。
+D 0x84AE 0x84EA texto_84AE  el texto de ENNY: わたしは ENNYよ。 / あなたの POWERを / ふやして あげます。 / でも すこしだけ / FINDを もらうわよ。
 D 0x84EA 0x8509 dibujo_casa_84EA  el dibujo de la casa de la casa del texto (para pinta_texto: [VRAM][patrones..0xFF]..., 0xFFFF)
 D 0x8509 0x852C dibujo_casa_8509  el dibujo de la casa de WINKLE (para pinta_texto: [VRAM][patrones..0xFF]..., 0xFFFF)
 D 0x8532 0x8567 texto_8532  el texto de WINKLE: わたしは WINKLE。 / これが あなたの / パスワード です。 / しっかり メモして / おきなさい。
