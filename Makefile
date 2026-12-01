@@ -84,6 +84,8 @@ verify: $(WORK)/b0.bin
 sanity: $(WORK)/b0.bin
 	@python3 tools/bancos.py > $(WORK)/bancos.txt
 	@cat $(WORK)/bancos.txt
+	@echo "== ni un byte sin explicar =="
+	@python3 tools/presupuesto.py | tail -1
 
 densidad:
 	@for b in $(BANCOS); do \

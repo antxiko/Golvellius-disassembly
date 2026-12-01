@@ -805,6 +805,85 @@ C 0x7757 cada 4 cuadros (+0x1D)
 C 0x7760 en el paso 1...
 C 0x7764 ...+0x1C - 1; por debajo de 0x14...
 C 0x776E ...+0x1B = 2
+D 0x4410 0x4411 ret_de_mas  un ret de mas detras de b7:440F (la rutina sin uso de 0x4401): nadie llega
+D 0x610E 0x6112 anim_610E  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:60DB
+F 0x610E 2
+D 0x6177 0x617B anim_6177  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6138
+F 0x6177 2
+D 0x6282 0x628A anim_6282  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6268, b7:6277
+F 0x6282 2
+D 0x6311 0x6315 anim_6311  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:62DC
+F 0x6311 2
+D 0x6385 0x638D anim_6385  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:632F, b7:633A, b7:6356
+F 0x6385 2
+D 0x642C 0x6434 anim_642C  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:63A6, b7:63B0, b7:63F9
+F 0x642C 2
+D 0x64CE 0x64D6 anim_64CE  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6478, b7:6483, b7:649F
+F 0x64CE 2
+D 0x6560 0x6568 anims_6560  4 punteros a animaciones por lado (b7:6552)
+F 0x6560 w4
+D 0x65AC 0x65BC anim_65AC  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6579
+F 0x65AC 2
+D 0x6661 0x6669 anim_6661  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6605, b7:6610, b7:662C
+F 0x6661 2
+D 0x671C 0x6724 anim_671C  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:66B0, b7:66D9, b7:66BA
+F 0x671C 2
+D 0x6775 0x677D anims_6775  4 punteros a animaciones por lado (b7:6765)
+F 0x6775 w4
+D 0x67B9 0x67C9 anim_67B9  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:678A
+F 0x67B9 2
+D 0x685C 0x6864 anim_685C  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6804, b7:680F, b7:682B
+F 0x685C 2
+D 0x692F 0x6937 anim_692F  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:68C1, b7:68F0, b7:68D0
+F 0x692F 2
+D 0x6A75 0x6A79 anim_6A75  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6A3C
+F 0x6A75 2
+D 0x6ADD 0x6AE1 anim_6ADD  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6AA4
+F 0x6ADD 2
+D 0x6B77 0x6B7B anim_6B77  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6B3E
+F 0x6B77 2
+D 0x6BED 0x6BF1 anim_6BED  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6BAD
+F 0x6BED 2
+D 0x6D40 0x6D44 anim_6D40  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6CD4
+F 0x6D40 2
+D 0x6D81 0x6D8F pasos_6D81  la tabla de saltos de b7:6D7E: 7 pasos (b7:6E1B, 6E26 x5, 6E36)
+F 0x6D81 w4
+D 0x6EFA 0x6F02 datos_6EFA  dos parejas que leen b7:6E1E y b7:6E39
+D 0x7041 0x7045 anim_7041  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:6FD5
+F 0x7041 2
+D 0x70D5 0x70D9 anim_70D5  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:7087
+F 0x70D5 2
+D 0x72C4 0x72C8 anim_72C4  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:7279
+F 0x72C4 2
+D 0x7391 0x7395 anim_7391  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:7341
+F 0x7391 2
+D 0x74B6 0x74BA anim_74B6  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:7464
+F 0x74B6 2
+D 0x75EB 0x75EF anim_75EB  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:759F
+F 0x75EB 2
+D 0x7859 0x785D anim_7859  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:77F3
+F 0x7859 2
+D 0x7A24 0x7A2C anim_7A24  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:79FC
+F 0x7A24 2
+D 0x7A99 0x7AA1 anim_7A99  animaciones (parejas patron, color) que ponen en +0x12/+0x13 b7:7A6A, b7:7A7C
+F 0x7A99 2
+D 0x7F03 0x8000 tipos  LA TABLA DE TIPOS DE OBJETO: la rutina de cada uno de los 109 tipos (b7:535D); despues, relleno 0xFF
+F 0x7F03 w4
+L 0x4452 texto_antiguo  SIN USO: como pinta_texto ([VRAM][texto 0xFF]... hasta 0xFFFF); nadie la llama
+C 0x4455 la VRAM
+C 0x4459 0xFFFF: se acabo
+C 0x4460 SETWRT
+C 0x4468 la letra; 0xFF acaba la linea
+C 0x446E a la VRAM
+C 0x4472 la linea siguiente
+L 0x4475 linea_antigua  SIN USO: una sola linea [VRAM][texto 0xFF]; nadie la llama
+C 0x4478 la VRAM
+C 0x447D SETWRT
+C 0x4485 la letra; 0xFF acaba
+C 0x448B a la VRAM
+L 0x7204 trozo_sin_uso  SIN USO: +8 = 2 (mueve en X), sin velocidad Y, la Y en la rejilla de 16 y a b7:58AD; nadie llega
+C 0x7208 sin velocidad en Y
+C 0x720F la Y en la rejilla de 16
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
 C 0x4010 vdp_sin_irq: R1 = 0xC2
 C 0x4013 a_vram: copia BC bytes de HL a la VRAM DE
@@ -968,6 +1047,15 @@ C 0x4435 en C
 C 0x4439 DE = 0?
 C 0x4448 en C
 C 0x444c DE = 0?
+C 0x4452 vdp_sin_irq: R1 = 0xC2
+C 0x445d vdp_con_irq: R1 = 0xE2
+C 0x4464 el puerto de escritura del VDP (0x98)
+C 0x4467 en C
+C 0x4476 vdp_sin_irq: R1 = 0xC2
+C 0x4479 DE = la palabra de (HL)
+C 0x4481 el puerto de escritura del VDP (0x98)
+C 0x4484 en C
+C 0x4488 vdp_con_irq: R1 = 0xE2
 C 0x4492 b1 funcion 0x02: calla
 C 0x449d sonido 0x04
 C 0x44b0 b0 funcion 0x02: pinta_titulo
@@ -2514,6 +2602,11 @@ C 0x71f1 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6
 C 0x71f5 +0x03 patron del sprite
 C 0x71f9 +0x01 Y
 C 0x7200 +0x01 Y
+C 0x7204 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+C 0x7209 +0x0A velocidad Y (alta)
+C 0x720c +0x0B velocidad Y (baja)
+C 0x7214 +0x01 Y
+C 0x7217 enemigo_herido: si +0x22 cuenta
 C 0x721d +0x03 patron del sprite
 C 0x7221 +0x04 color del sprite
 C 0x7225 +0x19 sprites que gasta

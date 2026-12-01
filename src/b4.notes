@@ -711,6 +711,89 @@ C 0xA014 X / 16
 C 0xA01A + las columnas que se piden
 C 0xA01C A' = E (cero: se mueve en Y)
 C 0xA028 el objeto del bit 2 deja pasar mas casillas
+D 0x83B9 0x83E7 dibujo_casa_83B9  el dibujo de la casa de RANDAR (para pinta_texto: [VRAM][patrones..0xFF]..., 0xFFFF)
+D 0x83ED 0x8424 texto_83ED  el texto de RANDAR: ぼくは RANDAR。 / 150 FIND くれたら / きみの パワー を / いっぱいに して / あげるよ。
+D 0x8424 0x8446 dibujo_casa_8424  el dibujo de la casa de DINA (para pinta_texto: [VRAM][patrones..0xFF]..., 0xFFFF)
+D 0x844C 0x8482 texto_844C  el texto de ENNY: わたしは DINA。 / もし あなたが / POWER を くれるんなら / FINDを ふやして / あげるわよ。
+D 0x8482 0x84A8 dibujo_casa_8482  el dibujo de la casa de ENNY (para pinta_texto: [VRAM][patrones..0xFF]..., 0xFFFF)
+D 0x84AE 0x84EA texto_84AE  el texto de DINA: わたしは ENNYよ。 / あなたの POWERを / ふやして あげます。 / でも すこしだけ / FINDを もらうわよ。
+D 0x84EA 0x8509 dibujo_casa_84EA  el dibujo de la casa de la casa del texto (para pinta_texto: [VRAM][patrones..0xFF]..., 0xFFFF)
+D 0x8509 0x852C dibujo_casa_8509  el dibujo de la casa de WINKLE (para pinta_texto: [VRAM][patrones..0xFF]..., 0xFFFF)
+D 0x8532 0x8567 texto_8532  el texto de WINKLE: わたしは WINKLE。 / これが あなたの / パスワード です。 / しっかり メモして / おきなさい。
+D 0x85F7 0x860D pista_00  el texto 0x00 de las casas: アイテムを とるには / FINDが いる。
+D 0x860D 0x861D pista_01  el texto 0x01 de las casas: はかばで てきを ころせ。
+D 0x861D 0x8639 pista_02  el texto 0x02 de las casas: どうくつに はいるまえに / くつをはいて ゆきなさい。
+D 0x8639 0x8658 pista_03  el texto 0x03 de las casas: POWERがなくなると / RANDARに あえば / いいよ。
+D 0x8658 0x8670 pista_04  el texto 0x04 de las casas: かわを わたりたくば / DESVAを たおせ。
+D 0x8670 0x8691 pista_05  el texto 0x05 de las casas: WINKLEに あえば / パスワードを おしえて / くれるよ。
+D 0x8691 0x86B2 pista_06  el texto 0x06 de las casas: れんがに いわのある / ところで けんを / なんども だせ。
+D 0x86B2 0x86CB pista_07  el texto 0x07 de las casas: ほそい いきどまりの / かべをけんで つけ。
+D 0x86CB 0x86E0 pista_08  el texto 0x08 de las casas: つよくなるまで このはしは / わたるな。
+D 0x86E0 0x86F7 pista_09  el texto 0x09 de las casas: POWERが へったら / ENNYに あえ。
+D 0x86F7 0x8722 pista_0A  el texto 0x0A de las casas: いわをこわさずに てきを / ころさないと / JESPAの どうくつは / ひらかれない。
+D 0x8722 0x873E pista_0B  el texto 0x0B de las casas: CYPAを たおしたら / みちを つくって あげよう。
+D 0x873E 0x8754 pista_0C  el texto 0x0C de las casas: はかいしを つけば / いろいろ でるよ。
+D 0x8754 0x876B pista_0D  el texto 0x0D de las casas: なにか あると おもった_ / なにも ないよ。
+D 0x876B 0x878C pista_0E  el texto 0x0E de las casas: このきたが JESPAの / どうくつだ。 / さあ いきなさい。
+D 0x878C 0x87A8 pista_0F  el texto 0x0F de las casas: HAIDEEの どうくつは / はるか なんとうにある。
+D 0x87A8 0x87BE pista_10  el texto 0x10 de las casas: FOTHBUSは おおきな / もりに いる。
+D 0x87BE 0x87DA pista_11  el texto 0x11 de las casas: ここより にしは ひろく / けわしい。まよわないように。
+D 0x87DA 0x87EB pista_12  el texto 0x12 de las casas: ソードは もう / みつけたかい_
+D 0x87EB 0x87FF pista_13  el texto 0x13 de las casas: パワーの MAXは / もう ふえない。
+D 0x87FF 0x8812 pista_14  el texto 0x14 de las casas: こんなとこで やすんで / ないの!
+D 0x8812 0x882F pista_15  el texto 0x15 de las casas: TALBURを たおしたら / いわを どけて あげる。
+D 0x882F 0x884A pista_16  el texto 0x16 de las casas: FINDが ほしかったら / DINAに あうことね。
+D 0x884A 0x8870 pista_17  el texto 0x17 de las casas: GOLVELLIUSの / どうくつは かわを / とおらなければ いけない。
+D 0x8870 0x8898 pista_18  el texto 0x18 de las casas: FINDのMAXが / 5000よりおおくなったら / あるきまわってみてごらん。
+D 0x8898 0x88B6 pista_19  el texto 0x19 de las casas: もりの めいろに いっぽん / だけ はえる きを つけ。
+D 0x88B6 0x88CF pista_1A  el texto 0x1A de las casas: うみに かかる はしの / さきで けんをだせ。
+D 0x88CF 0x88E9 pista_1B  el texto 0x1B de las casas: FINDが すくないのね。 / ふやして あげる。
+D 0x88E9 0x8906 pista_1C  el texto 0x1C de las casas: はしは このかわを / ひだりに いった ところに / ある。
+D 0x8906 0x8915 pista_1D  el texto 0x1D de las casas: このまま きたへ のぼれ。
+D 0x8915 0x8928 pista_1E  el texto 0x1E de las casas: いけの ほとりに ある / きを つけ。
+D 0x8928 0x893F pista_1F  el texto 0x1F de las casas: こんなとこで FIND / かせいでないの!
+D 0x893F 0x8952 pista_20  el texto 0x20 de las casas: さばくに はえる きは / あやしい。
+D 0x8952 0x8966 pista_21  el texto 0x21 de las casas: FINDの MAXは / もう ふえない。
+D 0x8966 0x8989 pista_22  el texto 0x22 de las casas: HAIDEEの どうくつは / かれきが 7ほん ある / ところだ。
+D 0x8989 0x899D pista_23  el texto 0x23 de las casas: きたの かわの / でっぱりに いけ。
+D 0x899D 0x89B3 pista_24  el texto 0x24 de las casas: ゆびわが あれば / いわを こわせる。
+D 0x89B3 0x89CA pista_25  el texto 0x25 de las casas: いろんなところの いわを / こわして みたかい
+D 0x89CA 0x89F2 pista_26  el texto 0x26 de las casas: かわが うみに ながれ / でているところで / なんども けんを だせ。
+D 0x89F2 0x8A10 pista_27  el texto 0x27 de las casas: アイテムは ぜんぶ / そろっている。 / さきを いそげ。
+D 0x8A10 0x8A23 pista_28  el texto 0x28 de las casas: うみを わたるには / くつが いる。
+D 0x8A23 0x8A3B pista_29  el texto 0x29 de las casas: このひがしで / 10ぴき てきを ころせ。
+D 0x8A3B 0x8A50 pista_2A  el texto 0x2A de las casas: このにしで / 10ひき てきを ころせ。
+D 0x8A50 0x8A6E pista_2B  el texto 0x2B de las casas: 7ほん きの ある / ところで それを / ぜんぶ つけ。
+D 0x8A6E 0x8A8D pista_2C  el texto 0x2C de las casas: JESPAの どうくつは / うみの むこうの / しまに ある。
+D 0x8A8D 0x8AAD pista_2D  el texto 0x2D de las casas: きたにある レンガが / おおきな もりの / いりぐち だ。
+D 0x8AAD 0x8AC5 pista_2E  el texto 0x2E de las casas: キーで プレイするとは / かんしん かんしん
+D 0x8AC5 0x8AE7 pista_2F  el texto 0x2F de las casas: レンガのうえで けんを / ださず あるきまわって / ごらん。
+D 0x8AE7 0x8B03 pista_30  el texto 0x30 de las casas: WALSOの どうくつは / なんせいの ほうに / ある。
+D 0x8B03 0x8B1D pista_31  el texto 0x31 de las casas: CRYSTAL 7は / この はるか にしに / ある。
+D 0x8B1D 0x8B48 pista_32  el texto 0x32 de las casas: CRYSTALが 7つ / そろったら / GOLVELLIUSの / どうくつに むかえ。
+D 0x8B48 0x8B61 pista_33  el texto 0x33 de las casas: NEXT GAME / \BLASTER BURN\
+D 0x8B61 0x8B6E pista_34  el texto 0x34 de las casas: KUMIKO LOVE!
+D 0x8B6E 0x8B8C pista_35  el texto 0x35 de las casas: FINAL JUSTICE / GULKAVE / GUARDIC
+D 0x8B8C 0x8BAA pista_36  el texto 0x36 de las casas: DESVAの どうくつは / あおい こうもりが / まもる。
+D 0x8BAA 0x8BBE pista_37  el texto 0x37 de las casas: やくそう メアは / 3つまで もてる。
+D 0x8BBE 0x8BCB pista_38  el texto 0x38 de las casas: きみは うんが いい!
+D 0x8BCB 0x8BEC pista_39  el texto 0x39 de las casas: やくそう メアは / POWERを 4ぶんの1 / ふっかつ させる。
+D 0x8BEC 0x8BFF pista_3A  el texto 0x3A de las casas: FOTHBUSの もりに / ようこそ!
+D 0x8BFF 0x8C16 pista_3B  el texto 0x3B de las casas: ここを はしのかわりに / とおってゆきなさい。
+D 0x8C16 0x8C31 pista_3C  el texto 0x3C de las casas: くつを とりたければ / WALSOを たおしなさい。
+D 0x8C31 0x8C47 pista_3D  el texto 0x3D de las casas: こんな ところで / PAUSE しないの!
+D 0x8C47 0x8C68 pista_3E  el texto 0x3E de las casas: FOTHBUSを たおして / ここから / ひがしに 2 / きたに 1
+D 0x8C68 0x8FC8 pantallas  las 144 pantallas del mundo, 6 bytes cada una (b4:805D): clase de sala, casilla de la entrada, condicion (b4:9293), texto o lo que se vende, y las dos clases de enemigo
+D 0x8FC8 0x9064 precios  lo que se vende (0xE097): el icono y el precio (palabra, en decenas) de las 52 cosas
+D 0xA7FC 0xA80E dir_lado_tabla  la rutina de cada direccion en la cueva de lado (b4:A7F6): b4:A85A, A80E, A80E, A85A, A85E, A85E, A85A, A839, A839
+D 0xAD9F 0xADA7 sprites_AD9F  la tabla de b4 funcion 0x12
+D 0xADA7 0xB0A7 sprites_ADA7  los 12 sprites de b4 funcion 0x17 (en espejo a 0xD600) y los de b4 funcion 0x12
+D 0xB0A7 0xB2E7 sprites_B0A7  los sprites de b4 funcion 0x13 (0x440 a 0x1800, b7:518B)
+D 0xB2E7 0xB4E7 sprites_B2E7  los sprites de b4 funcion 0x15 (b7:478C)
+D 0xB4E7 0xB5C7 sprites_B4E7  los sprites de b4 funcion 0x16 (b7:479A)
+D 0xB5C7 0xB7A7 sprites_B5C7  los sprites de b4 funcion 0x14 (b7:495E)
+D 0xB7CD 0xB7D2 pacgl  las letras "PACGL": nadie las lee (barrido de la ROM). SUPOSICION: una firma; PAC FUJISHIMA firma el titulo
+D 0xB867 0xC000 relleno  0xFF hasta el final del banco (1945 bytes)
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
 C 0x804a DE = A
 C 0x804f espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0

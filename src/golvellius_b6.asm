@@ -209,7 +209,7 @@ DATA_pasos_final:
 	defw 080c2h,080a0h,080e9h,080e4h,08013h	; 8144
 
 ; ======================================================================
-; CODIGO 0x814e..0x8172  (36 bytes)
+; CODIGO 0x814e..0x820b  (189 bytes)
 ; ======================================================================
 
 
@@ -219,10 +219,10 @@ letra_final:		; cada 6 cuadros (0xE071) una letra del texto; 0xFF: la direccion 
 	ret nz			;8152
 	ld a,(0e074h)		;8153   ; 0xE074 distinto de 0: el paso que toca
 	or a			;8156   ; sin paso pendiente: la letra
-	jr z,$+35		;8157
+	jr z,L_817A		;8157
 	push hl			;8159
 	call 04010h		;815a   ; vdp_sin_irq: R1 = 0xC2
-	ld hl,08172h		;815d   ; vuelve a b6:8172
+	ld hl,tras_paso		;815d   ; vuelve a b6:8172
 	push hl			;8160
 	ld hl,08144h		;8161   ; el paso 0xE074 - 1 de la tabla b6:8144
 	ld a,(0e074h)		;8164
@@ -236,17 +236,11 @@ letra_final:		; cada 6 cuadros (0xE071) una letra del texto; 0xFF: la direccion 
 	ld h,(hl)			;816f
 	ld l,a			;8170
 	jp (hl)			;8171
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8172..0x817a  (8 bytes)
-DATA_8172:
-	defb 0cdh,019h,040h,0e1h,0afh,032h,074h,0e0h	; 8172  ..@..2t.
-
-; ======================================================================
-; CODIGO 0x817a..0x820b  (145 bytes)
-; ======================================================================
-
-
+tras_paso:		; despues de cada paso del final: con interrupciones y 0xE074 = 0
+	call 04019h		;8172   ; vdp_con_irq: R1 = 0xE2
+	pop hl			;8175
+	xor a			;8176
+	ld (0e074h),a		;8177
 L_817A:
 	ld (hl),006h		;817a   ; la letra
 	ld hl,(0e06fh)		;817c   ; la letra siguiente

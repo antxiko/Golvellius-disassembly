@@ -176,6 +176,40 @@ C 0x86EB 24 columnas
 C 0x86F5 la vuelta del bufer
 C 0x8702 la columna de la izquierda: 0xE058 - 26 (vuelta en 32)
 C 0x870A E = las que quedan hasta la columna 32
+D 0x884B 0x894B mapa_cueva_0  el mapa de la cueva 0 (vertical: cada palabra es una fila): 128 palabras (filas 1-128; la 0 no se lee y la 128 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0x884B w8
+D 0x894B 0x8A4B mapa_cueva_1  el mapa de la cueva 1 (vertical: cada palabra es una fila): 128 palabras (filas 1-128; la 0 no se lee y la 128 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0x894B w8
+D 0x8A4B 0x8C4B mapa_cueva_2  el mapa de la cueva 2 (vertical: cada palabra es una fila): 256 palabras (filas 1-256; la 0 no se lee y la 256 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0x8A4B w8
+D 0x8C4B 0x904B mapa_cueva_3  el mapa de la cueva 3 (vertical: cada palabra es una fila): 512 palabras (filas 1-512; la 0 no se lee y la 512 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0x8C4B w8
+D 0x904B 0x924B mapa_cueva_4  el mapa de la cueva 4 (de lado: cada palabra es una columna): 256 palabras (filas 1-256; la 0 no se lee y la 256 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0x904B w8
+D 0x924B 0x944B mapa_cueva_5  el mapa de la cueva 5 (de lado: cada palabra es una columna): 256 palabras (filas 1-256; la 0 no se lee y la 256 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0x924B w8
+D 0x944B 0x984B mapa_cueva_6  el mapa de la cueva 6 (de lado: cada palabra es una columna): 512 palabras (filas 1-512; la 0 no se lee y la 512 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0x944B w8
+D 0x984B 0x9E2B mapa_cueva_7  el mapa de la cueva 7 (de lado: cada palabra es una columna): 752 palabras (filas 1-768; la 0 no se lee y la 768 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0x984B w8
+D 0x9E2B 0xA82B mapa_cueva_8  el mapa de la cueva 8 (de lado: cada palabra es una columna): 1280 palabras (filas 1-1280; la 0 no se lee y la 1280 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0x9E2B w8
+D 0xA82B 0xAE2B mapa_cueva_9  el mapa de la cueva 9 (vertical: cada palabra es una fila): 768 palabras (filas 1-768; la 0 no se lee y la 768 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0xA82B w8
+D 0xAE2B 0xB62B mapa_cueva_10  el mapa de la cueva 10 (de lado: cada palabra es una columna): 1024 palabras (filas 1-1024; la 0 no se lee y la 1024 es la primera de la siguiente); 12 casillas en los bits altos (1 pared), el suelo con dibujo en el bit 15 y el enemigo en los 4 bajos
+F 0xAE2B w8
+D 0xB62B 0xB62D mapa_cueva_10_fin  la fila 1024 de la cueva 10 (la ultima que se lee)
+D 0xB62D 0xB62F sin_leer  una palabra mas que nadie lee
+D 0xB62F 0xB637 patrones_cueva_9_10  (funcion 0x14) los patrones y colores de las cuevas 9 y 10 (b7:49A6): 4 bytes por cueva
+F 0xB62F w4
+D 0xB637 0xB7D7 datos_cueva_9_10  los patrones 0x80-0x8C (0x68 bytes) y sus colores de las cuevas 9 y 10
+D 0xB895 0xB898 anim_desva  la animacion de DESVA: parejas (forma del bloque b5:8266, color; 0 = el mismo) que recorre b7:5403
+D 0xBA52 0xBA59 anim_talbur  la animacion de TALBUR: parejas (forma del bloque b5:8266, color; 0 = el mismo) que recorre b7:5403
+D 0xBAC7 0xBACA anim_fothbus  la animacion de FOTHBUS: parejas (forma del bloque b5:8266, color; 0 = el mismo) que recorre b7:5403
+D 0xBBB2 0xBBB5 anim_walso  la animacion de WALSO: parejas (forma del bloque b5:8266, color; 0 = el mismo) que recorre b7:5403
+D 0xBC5C 0xBC5F anim_jespa  la animacion de JESPA: parejas (forma del bloque b5:8266, color; 0 = el mismo) que recorre b7:5403
+D 0xBD73 0xBD76 anim_haidee  la animacion de HAIDEE: parejas (forma del bloque b5:8266, color; 0 = el mismo) que recorre b7:5403
+D 0xBECB 0xBED5 anim_golvellius  la animacion de GOLVELLIUS: parejas (forma del bloque b5:8266, color; 0 = el mismo) que recorre b7:5403
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
 C 0x8039 DE = A
 C 0x8040 HL = la palabra de (HL)

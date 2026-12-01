@@ -17,7 +17,6 @@ C 0x808F bit 7: el segundo hueco (0x1E00)
 C 0x80A1 los originales
 C 0x80A8 los del espejo detras
 L 0x80B9 sprites_pantalla  (funcion 0) los sprites de los dos enemigos de la pantalla (0xE098 en 0x1C00 y 0xE099 en 0x1E00)
-D 0x80C9 0xC000 graficos_b2  los graficos que piden b7 y b4 por 0x472A (funciones 1-0x0F: sprites y patrones del marcador, Kelesis, objetos, enemigos) y las 144 pantallas del mundo en RLE (funcion 0x10, b2:9FA9: un byte de largo y los datos de cada una, b7:4706)
 C 0x8093 el segundo hueco: VRAM 0x1E00
 C 0x8098 el primero: VRAM 0x1C00
 C 0x80B0 BC = 0x100 bytes
@@ -38,6 +37,22 @@ C 0x80C2 el enemigo 2...
 C 0x80C4 ...al segundo hueco
 C 0x806D el bit al reves
 C 0x8072 el siguiente
+D 0x80C9 0x8449 graficos_01  (funcion 0x01) graficos que se copian a la VRAM: b7:42E8 -> VRAM 0x1860, 0x380 bytes; b7:4874 -> VRAM 0x1860, 0x40 bytes
+D 0x8449 0x8549 graficos_07  (funcion 0x07) graficos que se copian a la VRAM: b7:496E -> VRAM 0x1C00, 0x80 bytes; b7:7560 -> VRAM 0x1C00, 0x80 bytes
+D 0x8549 0x8D49 graficos_06  (funcion 0x06) graficos que se copian a la VRAM: b7:47AA -> VRAM 0x1C00, 0x80 bytes
+D 0x8D49 0x8DC9 graficos_03  (funcion 0x03) graficos que se copian a la VRAM: b7:47B8 -> VRAM 0x1C80, 0x380 bytes
+D 0x8DC9 0x90C9 graficos_0F  (funcion 0x0F) graficos que se copian a la VRAM: b7:4882 -> VRAM 0x1C00, 0x40 bytes
+D 0x90C9 0x91C9 graficos_05  (funcion 0x05) graficos que se copian a la VRAM: b7:47C6 -> VRAM 0x1A20, 0xE0 bytes
+D 0x91C9 0x95C9 graficos_04  (funcion 0x04) graficos que se copian a la VRAM: b7:7017 -> VRAM 0x1C00, 0x400 bytes
+D 0x95C9 0x99C9 graficos_0A  (funcion 0x0A) graficos que se copian a la VRAM: b7:7588 -> VRAM 0x1C00, 0x400 bytes
+D 0x99C9 0x9B49 graficos_08  (funcion 0x08) graficos que se copian a la VRAM: b7:497C -> VRAM 0x1C80, 0x380 bytes; b7:756E -> VRAM 0x1C80, 0x380 bytes
+D 0x9B49 0x9D49 graficos_09  (funcion 0x09) graficos que se copian a la VRAM: por b2:8078 (los sprites de las clases de enemigo)
+D 0x9D49 0x9D89 graficos_0B  (funcion 0x0B) graficos que se copian a la VRAM: b7:7653 -> VRAM 0x1E00, 0x40 bytes
+D 0x9D89 0x9E49 graficos_0C  (funcion 0x0C) graficos que se copian a la VRAM: b7:77D0 -> VRAM 0x1E00, 0xC0 bytes
+D 0x9E49 0x9E89 graficos_0D  (funcion 0x0D) graficos que se copian a la VRAM: b7:47D4 -> VRAM 0x1BC0, 0x40 bytes; b7:489E -> VRAM 0x1D60, 0x20 bytes; b7:498A -> VRAM 0x1BC0, 0x40 bytes
+D 0x9E89 0x9FA9 graficos_0E  (funcion 0x0E) graficos que se copian a la VRAM: b7:4890 -> VRAM 0x1C40, 0x120 bytes
+D 0x9FA9 0xBB1A pantallas_mundo  (funcion 0x10) las 144 pantallas del mundo en RLE: un byte de largo y los datos de cada una (b7:4706 hace la tabla de 0xE200; b7:4D74 las descomprime)
+D 0xBB1A 0xC000 relleno  0xFF hasta el final del banco
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
 C 0x8059 bytes_al_reves: B bytes de DE' a HL' con los bits al reves
 C 0x8071 al sprite: la Y

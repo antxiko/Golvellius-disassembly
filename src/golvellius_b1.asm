@@ -2518,8 +2518,9 @@ DATA_teclado:
 	defb 037h,036h,035h,034h,033h,032h,031h,030h	; b5c1  76543210
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb5c9..0xc000  (2615 bytes)
-DATA_B5C9:
+; DATOS relleno: 0xFF hasta el final del banco (2615 bytes)
+;   0xb5c9..0xc000  (2615 bytes)
+DATA_relleno:
 	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b5c9  ................
 	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b5d9  ................
 	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; b5e9  ................

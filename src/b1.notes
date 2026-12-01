@@ -463,6 +463,7 @@ C 0xB4EE ...fuera por arriba de A
 C 0xB510 los B bits
 C 0xB512 lo que falta para completar la letra...
 C 0xB518 ...se deja corrido en su sitio
+D 0xB5C9 0xC000 relleno  0xFF hasta el final del banco (2615 bytes)
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
 C 0x8018 sonido_40_b: pide el sonido 0x40 con las interrupciones cerradas
 C 0x802d pide_hl: la cabecera de HL

@@ -10,6 +10,12 @@
 
 
 ; ----------------------------------------------------------------------
+; Etiquetas que no caen en ninguna posicion emitida del listado
+; (destinos fuera del binario o dentro de una instruccion).
+; ----------------------------------------------------------------------
+linea_antigua:	equ 0x04475
+
+; ----------------------------------------------------------------------
 ; Direcciones que solo aparecen como VALOR -en un `ld`, no en
 ; un salto-: son punteros que el codigo se pasa o numeros que
 ; casualmente coinciden con una direccion. No hay nada que
@@ -606,12 +612,14 @@ L_4408:
 	ret			;440f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4410..0x4411  (1 bytes)
-DATA_4410:
+; DATOS ret_de_mas: un ret de mas detras de b7:440F (la rutina sin uso de
+;   0x4401): nadie llega
+;   0x4410..0x4411  (1 bytes)
+DATA_ret_de_mas:
 	defb 0c9h	; 4410
 
 ; ======================================================================
-; CODIGO 0x4411..0x4452  (65 bytes)
+; CODIGO 0x4411..0x457d  (364 bytes)
 ; ======================================================================
 
 
@@ -661,20 +669,48 @@ L_4449:
 	or e			;444d
 	jp nz,L_4449		;444e
 	ret			;4451
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4452..0x4490  (62 bytes)
-DATA_4452:
-	defb 0cdh,041h,043h,05eh,023h,056h,023h,07ah,0a3h,0feh,0ffh,0cah,047h,043h,0ebh,0cdh	; 4452  .AC^#V#z....GC..
-	defb 053h,000h,03ah,007h,000h,04fh,01ah,0feh,0ffh,028h,005h,0edh,079h,013h,018h,0f6h	; 4462  S.:..O...(..y...
-	defb 0ebh,023h,018h,0dfh,0cdh,041h,043h,05eh,023h,056h,023h,0ebh,0cdh,053h,000h,03ah	; 4472  .#...AC^#V#..S.:
-	defb 007h,000h,04fh,01ah,0feh,0ffh,0cah,047h,043h,0edh,079h,013h,018h,0f5h	; 4482  ..O....GC.y...
-
-; ======================================================================
-; CODIGO 0x4490..0x457d  (237 bytes)
-; ======================================================================
-
-
+texto_antiguo:		; SIN USO: como pinta_texto ([VRAM][texto 0xFF]... hasta 0xFFFF); nadie la llama
+	call vdp_sin_irq		;4452   ; vdp_sin_irq: R1 = 0xC2
+L_4455:
+	ld e,(hl)			;4455   ; la VRAM
+	inc hl			;4456
+	ld d,(hl)			;4457
+	inc hl			;4458
+	ld a,d			;4459   ; 0xFFFF: se acabo
+	and e			;445a
+	cp 0ffh		;445b
+	jp z,vdp_con_irq		;445d   ; vdp_con_irq: R1 = 0xE2
+	ex de,hl			;4460   ; SETWRT
+	call 00053h		;4461   ; BIOS SETWRT - Enables VDP to write
+	ld a,(00007h)		;4464   ; el puerto de escritura del VDP (0x98)
+	ld c,a			;4467   ; en C
+L_4468:
+	ld a,(de)			;4468   ; la letra; 0xFF acaba la linea
+	cp 0ffh		;4469
+	jr z,L_4472		;446b
+	out (c),a		;446d
+	inc de			;446f
+	jr L_4468		;4470
+L_4472:
+	ex de,hl			;4472   ; la linea siguiente
+	inc hl			;4473
+	jr L_4455		;4474
+	call vdp_sin_irq		;4476   ; vdp_sin_irq: R1 = 0xC2
+	ld e,(hl)			;4479   ; DE = la palabra de (HL)
+	inc hl			;447a
+	ld d,(hl)			;447b
+	inc hl			;447c
+	ex de,hl			;447d   ; SETWRT
+	call 00053h		;447e   ; BIOS SETWRT - Enables VDP to write
+	ld a,(00007h)		;4481   ; el puerto de escritura del VDP (0x98)
+	ld c,a			;4484   ; en C
+L_4485:
+	ld a,(de)			;4485   ; la letra; 0xFF acaba
+	cp 0ffh		;4486
+	jp z,vdp_con_irq		;4488   ; vdp_con_irq: R1 = 0xE2
+	out (c),a		;448b   ; a la VRAM
+	inc de			;448d
+	jr L_4485		;448e
 titulo:		; el titulo, la espera del disparo y el menu NEW GAME / CONTINUE
 	ld a,022h		;4490   ; b1 funcion 2: silencio
 	call salta		;4492   ; b1 funcion 0x02: calla
@@ -4630,9 +4666,12 @@ L_60CE:
 	ret			;610d
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x610e..0x6112  (4 bytes)
-DATA_610E:
-	defb 080h,000h,088h,000h	; 610e
+; DATOS anim_610E: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:60DB
+;   0x610e..0x6112  (4 bytes)
+DATA_anim_610E:
+	defb 080h,000h	; 610e
+	defb 088h,000h	; 6110
 
 ; ======================================================================
 ; CODIGO 0x6112..0x6177  (101 bytes)
@@ -4675,9 +4714,12 @@ L_612D:
 	ret			;6176
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6177..0x617b  (4 bytes)
-DATA_6177:
-	defb 080h,000h,088h,000h	; 6177
+; DATOS anim_6177: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6138
+;   0x6177..0x617b  (4 bytes)
+DATA_anim_6177:
+	defb 080h,000h	; 6177
+	defb 088h,000h	; 6179
 
 ; ======================================================================
 ; CODIGO 0x617b..0x6282  (263 bytes)
@@ -4789,9 +4831,14 @@ L_6273:
 	jp velocidad		;627f   ; velocidad: E = direccion
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6282..0x628a  (8 bytes)
-DATA_6282:
-	defb 080h,000h,088h,000h,0a0h,000h,0a8h,000h	; 6282  ........
+; DATOS anim_6282: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6268, b7:6277
+;   0x6282..0x628a  (8 bytes)
+DATA_anim_6282:
+	defb 080h,000h	; 6282
+	defb 088h,000h	; 6284
+	defb 0a0h,000h	; 6286
+	defb 0a8h,000h	; 6288
 
 ; ======================================================================
 ; CODIGO 0x628a..0x6311  (135 bytes)
@@ -4867,9 +4914,12 @@ L_62D1:
 	ret			;6310
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6311..0x6315  (4 bytes)
-DATA_6311:
-	defb 080h,000h,088h,000h	; 6311
+; DATOS anim_6311: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:62DC
+;   0x6311..0x6315  (4 bytes)
+DATA_anim_6311:
+	defb 080h,000h	; 6311
+	defb 088h,000h	; 6313
 
 ; ======================================================================
 ; CODIGO 0x6315..0x6385  (112 bytes)
@@ -4918,9 +4968,14 @@ L_634B:
 	ret			;6384
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6385..0x638d  (8 bytes)
-DATA_6385:
-	defb 080h,000h,088h,000h,0a0h,000h,0a8h,000h	; 6385  ........
+; DATOS anim_6385: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:632F, b7:633A, b7:6356
+;   0x6385..0x638d  (8 bytes)
+DATA_anim_6385:
+	defb 080h,000h	; 6385
+	defb 088h,000h	; 6387
+	defb 0a0h,000h	; 6389
+	defb 0a8h,000h	; 638b
 
 ; ======================================================================
 ; CODIGO 0x638d..0x642c  (159 bytes)
@@ -4989,9 +5044,14 @@ L_63EE:
 	ret			;642b
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x642c..0x6434  (8 bytes)
-DATA_642C:
-	defb 080h,000h,088h,000h,0a0h,000h,0a8h,000h	; 642c  ........
+; DATOS anim_642C: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:63A6, b7:63B0, b7:63F9
+;   0x642c..0x6434  (8 bytes)
+DATA_anim_642C:
+	defb 080h,000h	; 642c
+	defb 088h,000h	; 642e
+	defb 0a0h,000h	; 6430
+	defb 0a8h,000h	; 6432
 
 ; ======================================================================
 ; CODIGO 0x6434..0x64ce  (154 bytes)
@@ -5069,9 +5129,14 @@ L_6494:
 	ret			;64cd
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x64ce..0x64d6  (8 bytes)
-DATA_64CE:
-	defb 080h,000h,088h,000h,0a0h,000h,0a8h,000h	; 64ce  ........
+; DATOS anim_64CE: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6478, b7:6483, b7:649F
+;   0x64ce..0x64d6  (8 bytes)
+DATA_anim_64CE:
+	defb 080h,000h	; 64ce
+	defb 088h,000h	; 64d0
+	defb 0a0h,000h	; 64d2
+	defb 0a8h,000h	; 64d4
 
 ; ======================================================================
 ; CODIGO 0x64d6..0x6560  (138 bytes)
@@ -5149,9 +5214,10 @@ L_6552:
 	ret			;655f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6560..0x6568  (8 bytes)
-DATA_6560:
-	defb 0b0h,065h,0b4h,065h,0ach,065h,0b8h,065h	; 6560  .e.e.e.e
+; DATOS anims_6560: 4 punteros a animaciones por lado (b7:6552)
+;   0x6560..0x6568  (8 bytes)
+DATA_anims_6560:
+	defw 065b0h,065b4h,065ach,065b8h	; 6560  -> 0x65b0 0x65b4 DATA_anim_65AC 0x65b8
 
 ; ======================================================================
 ; CODIGO 0x6568..0x65ac  (68 bytes)
@@ -5182,9 +5248,18 @@ L_656E:
 	ret			;65ab
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x65ac..0x65bc  (16 bytes)
-DATA_65AC:
-	defb 080h,000h,088h,000h,0a0h,000h,0a8h,000h,090h,000h,0b0h,000h,098h,000h,0b8h,000h	; 65ac  ................
+; DATOS anim_65AC: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6579
+;   0x65ac..0x65bc  (16 bytes)
+DATA_anim_65AC:
+	defb 080h,000h	; 65ac
+	defb 088h,000h	; 65ae
+	defb 0a0h,000h	; 65b0
+	defb 0a8h,000h	; 65b2
+	defb 090h,000h	; 65b4
+	defb 0b0h,000h	; 65b6
+	defb 098h,000h	; 65b8
+	defb 0b8h,000h	; 65ba
 
 ; ======================================================================
 ; CODIGO 0x65bc..0x6661  (165 bytes)
@@ -5257,9 +5332,14 @@ L_6621:
 	ret			;6660
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6661..0x6669  (8 bytes)
-DATA_6661:
-	defb 080h,000h,088h,000h,0a0h,000h,0a8h,000h	; 6661  ........
+; DATOS anim_6661: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6605, b7:6610, b7:662C
+;   0x6661..0x6669  (8 bytes)
+DATA_anim_6661:
+	defb 080h,000h	; 6661
+	defb 088h,000h	; 6663
+	defb 0a0h,000h	; 6665
+	defb 0a8h,000h	; 6667
 
 ; ======================================================================
 ; CODIGO 0x6669..0x671c  (179 bytes)
@@ -5345,9 +5425,14 @@ L_66CE:
 	ret			;671b
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x671c..0x6724  (8 bytes)
-DATA_671C:
-	defb 080h,000h,088h,000h,0a0h,000h,0a8h,000h	; 671c  ........
+; DATOS anim_671C: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:66B0, b7:66D9, b7:66BA
+;   0x671c..0x6724  (8 bytes)
+DATA_anim_671C:
+	defb 080h,000h	; 671c
+	defb 088h,000h	; 671e
+	defb 0a0h,000h	; 6720
+	defb 0a8h,000h	; 6722
 
 ; ======================================================================
 ; CODIGO 0x6724..0x6775  (81 bytes)
@@ -5404,9 +5489,10 @@ L_675E:
 	jp enemigo_herido		;6772   ; enemigo_herido: si +0x22 cuenta
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6775..0x677d  (8 bytes)
-DATA_6775:
-	defb 0bdh,067h,0c1h,067h,0b9h,067h,0c5h,067h	; 6775  .g.g.g.g
+; DATOS anims_6775: 4 punteros a animaciones por lado (b7:6765)
+;   0x6775..0x677d  (8 bytes)
+DATA_anims_6775:
+	defw 067bdh,067c1h,067b9h,067c5h	; 6775  -> 0x67bd 0x67c1 DATA_anim_67B9 0x67c5
 
 ; ======================================================================
 ; CODIGO 0x677d..0x67b9  (60 bytes)
@@ -5434,9 +5520,18 @@ L_677D:
 	ret			;67b8
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x67b9..0x67c9  (16 bytes)
-DATA_67B9:
-	defb 080h,000h,088h,000h,0a0h,000h,0a8h,000h,090h,000h,0b0h,000h,098h,000h,0b8h,000h	; 67b9  ................
+; DATOS anim_67B9: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:678A
+;   0x67b9..0x67c9  (16 bytes)
+DATA_anim_67B9:
+	defb 080h,000h	; 67b9
+	defb 088h,000h	; 67bb
+	defb 0a0h,000h	; 67bd
+	defb 0a8h,000h	; 67bf
+	defb 090h,000h	; 67c1
+	defb 0b0h,000h	; 67c3
+	defb 098h,000h	; 67c5
+	defb 0b8h,000h	; 67c7
 
 ; ======================================================================
 ; CODIGO 0x67c9..0x685c  (147 bytes)
@@ -5500,9 +5595,14 @@ L_6820:
 	ret			;685b
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x685c..0x6864  (8 bytes)
-DATA_685C:
-	defb 080h,000h,088h,000h,0a0h,000h,0a8h,000h	; 685c  ........
+; DATOS anim_685C: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6804, b7:680F, b7:682B
+;   0x685c..0x6864  (8 bytes)
+DATA_anim_685C:
+	defb 080h,000h	; 685c
+	defb 088h,000h	; 685e
+	defb 0a0h,000h	; 6860
+	defb 0a8h,000h	; 6862
 
 ; ======================================================================
 ; CODIGO 0x6864..0x692f  (203 bytes)
@@ -5587,9 +5687,14 @@ L_68E5:
 	ret			;692e
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x692f..0x6937  (8 bytes)
-DATA_692F:
-	defb 080h,000h,088h,000h,090h,000h,098h,000h	; 692f  ........
+; DATOS anim_692F: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:68C1, b7:68F0, b7:68D0
+;   0x692f..0x6937  (8 bytes)
+DATA_anim_692F:
+	defb 080h,000h	; 692f
+	defb 088h,000h	; 6931
+	defb 090h,000h	; 6933
+	defb 098h,000h	; 6935
 
 ; ======================================================================
 ; CODIGO 0x6937..0x6a75  (318 bytes)
@@ -5726,9 +5831,12 @@ L_6A22:
 	ret			;6a74
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6a75..0x6a79  (4 bytes)
-DATA_6A75:
-	defb 080h,005h,088h,005h	; 6a75
+; DATOS anim_6A75: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6A3C
+;   0x6a75..0x6a79  (4 bytes)
+DATA_anim_6A75:
+	defb 080h,005h	; 6a75
+	defb 088h,005h	; 6a77
 
 ; ======================================================================
 ; CODIGO 0x6a79..0x6add  (100 bytes)
@@ -5772,9 +5880,12 @@ L_6A82:
 	ret			;6adc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6add..0x6ae1  (4 bytes)
-DATA_6ADD:
-	defb 090h,007h,098h,007h	; 6add
+; DATOS anim_6ADD: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6AA4
+;   0x6add..0x6ae1  (4 bytes)
+DATA_anim_6ADD:
+	defb 090h,007h	; 6add
+	defb 098h,007h	; 6adf
 
 ; ======================================================================
 ; CODIGO 0x6ae1..0x6b77  (150 bytes)
@@ -5843,9 +5954,12 @@ L_6B3A:
 	ret			;6b76
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6b77..0x6b7b  (4 bytes)
-DATA_6B77:
-	defb 0a0h,006h,0a8h,006h	; 6b77
+; DATOS anim_6B77: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6B3E
+;   0x6b77..0x6b7b  (4 bytes)
+DATA_anim_6B77:
+	defb 0a0h,006h	; 6b77
+	defb 0a8h,006h	; 6b79
 
 ; ======================================================================
 ; CODIGO 0x6b7b..0x6bed  (114 bytes)
@@ -5893,9 +6007,12 @@ L_6B9E:
 	ret			;6bec
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6bed..0x6bf1  (4 bytes)
-DATA_6BED:
-	defb 0b0h,009h,0b8h,009h	; 6bed
+; DATOS anim_6BED: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6BAD
+;   0x6bed..0x6bf1  (4 bytes)
+DATA_anim_6BED:
+	defb 0b0h,009h	; 6bed
+	defb 0b8h,009h	; 6bef
 
 ; ======================================================================
 ; CODIGO 0x6bf1..0x6d40  (335 bytes)
@@ -6059,9 +6176,12 @@ L_6D0E:
 	ret			;6d3f   ; HL apunta detras
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6d40..0x6d44  (4 bytes)
-DATA_6D40:
-	defb 0c0h,005h,0e0h,005h	; 6d40
+; DATOS anim_6D40: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6CD4
+;   0x6d40..0x6d44  (4 bytes)
+DATA_anim_6D40:
+	defb 0c0h,005h	; 6d40
+	defb 0e0h,005h	; 6d42
 
 ; ======================================================================
 ; CODIGO 0x6d44..0x6d81  (61 bytes)
@@ -6096,9 +6216,12 @@ L_6D5F:
 	jp despacha		;6d7e   ; despacha: salta a la palabra A de la tabla HL
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6d81..0x6d8f  (14 bytes)
-DATA_6D81:
-	defb 01bh,06eh,026h,06eh,026h,06eh,026h,06eh,026h,06eh,026h,06eh,036h,06eh	; 6d81  .n&n&n&n&n&n6n
+; DATOS pasos_6D81: la tabla de saltos de b7:6D7E: 7 pasos (b7:6E1B, 6E26 x5,
+;   6E36)
+;   0x6d81..0x6d8f  (14 bytes)
+DATA_pasos_6D81:
+	defw 06e1bh,06e26h,06e26h,06e26h	; 6d81  -> L_6E1B L_6E26 L_6E26 L_6E26
+	defw 06e26h,06e26h,06e36h	; 6d89  -> L_6E26 L_6E26 L_6E36
 
 ; ======================================================================
 ; CODIGO 0x6d8f..0x6efa  (363 bytes)
@@ -6260,8 +6383,9 @@ L_6EE9:
 	ret			;6ef9
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6efa..0x6f02  (8 bytes)
-DATA_6EFA:
+; DATOS datos_6EFA: dos parejas que leen b7:6E1E y b7:6E39
+;   0x6efa..0x6f02  (8 bytes)
+DATA_datos_6EFA:
 	defb 04ch,008h,050h,008h,058h,006h,058h,006h	; 6efa  L.P.X.X.
 
 ; ======================================================================
@@ -6418,9 +6542,12 @@ L_7029:
 	ret			;7040
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7041..0x7045  (4 bytes)
-DATA_7041:
-	defb 080h,005h,0c0h,005h	; 7041
+; DATOS anim_7041: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:6FD5
+;   0x7041..0x7045  (4 bytes)
+DATA_anim_7041:
+	defb 080h,005h	; 7041
+	defb 0c0h,005h	; 7043
 
 ; ======================================================================
 ; CODIGO 0x7045..0x70d5  (144 bytes)
@@ -6477,12 +6604,15 @@ L_7084:
 	ret			;70d4
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x70d5..0x70d9  (4 bytes)
-DATA_70D5:
-	defb 080h,006h,088h,006h	; 70d5
+; DATOS anim_70D5: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:7087
+;   0x70d5..0x70d9  (4 bytes)
+DATA_anim_70D5:
+	defb 080h,006h	; 70d5
+	defb 088h,006h	; 70d7
 
 ; ======================================================================
-; CODIGO 0x70d9..0x7204  (299 bytes)
+; CODIGO 0x70d9..0x72c4  (491 bytes)
 ; ======================================================================
 
 
@@ -6626,18 +6756,15 @@ L_71E7:
 	add a,010h		;71fe
 	ld (ix+001h),a		;7200   ; +0x01 Y
 	ret			;7203
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7204..0x721a  (22 bytes)
-DATA_7204:
-	defb 0ddh,036h,008h,002h,0afh,0ddh,077h,00ah,0ddh,077h,00bh,0ddh,07eh,001h,0e6h,0f0h	; 7204  .6....w..w..~...
-	defb 0ddh,077h,001h,0c3h,0adh,058h	; 7214
-
-; ======================================================================
-; CODIGO 0x721a..0x72c4  (170 bytes)
-; ======================================================================
-
-
+trozo_sin_uso:		; SIN USO: +8 = 2 (mueve en X), sin velocidad Y, la Y en la rejilla de 16 y a b7:58AD; nadie llega
+	ld (ix+008h),002h		;7204   ; +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
+	xor a			;7208   ; sin velocidad en Y
+	ld (ix+00ah),a		;7209   ; +0x0A velocidad Y (alta)
+	ld (ix+00bh),a		;720c   ; +0x0B velocidad Y (baja)
+	ld a,(ix+001h)		;720f   ; la Y en la rejilla de 16
+	and 0f0h		;7212
+	ld (ix+001h),a		;7214   ; +0x01 Y
+	jp enemigo_herido		;7217   ; enemigo_herido: si +0x22 cuenta
 L_721A:
 	call L_70D9		;721a
 	ld (ix+003h),098h		;721d   ; +0x03 patron del sprite
@@ -6693,9 +6820,12 @@ L_725E:
 	ret			;72c3
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x72c4..0x72c8  (4 bytes)
-DATA_72C4:
-	defb 0a0h,008h,0a8h,008h	; 72c4
+; DATOS anim_72C4: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:7279
+;   0x72c4..0x72c8  (4 bytes)
+DATA_anim_72C4:
+	defb 0a0h,008h	; 72c4
+	defb 0a8h,008h	; 72c6
 
 ; ======================================================================
 ; CODIGO 0x72c8..0x7391  (201 bytes)
@@ -6774,9 +6904,12 @@ L_733E:
 	ret			;7390
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7391..0x7395  (4 bytes)
-DATA_7391:
-	defb 0b0h,00dh,0b8h,00dh	; 7391
+; DATOS anim_7391: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:7341
+;   0x7391..0x7395  (4 bytes)
+DATA_anim_7391:
+	defb 0b0h,00dh	; 7391
+	defb 0b8h,00dh	; 7393
 
 ; ======================================================================
 ; CODIGO 0x7395..0x74b6  (289 bytes)
@@ -6902,9 +7035,12 @@ L_745C:
 	ret			;74b5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x74b6..0x74ba  (4 bytes)
-DATA_74B6:
-	defb 0c0h,006h,0e0h,006h	; 74b6
+; DATOS anim_74B6: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:7464
+;   0x74b6..0x74ba  (4 bytes)
+DATA_anim_74B6:
+	defb 0c0h,006h	; 74b6
+	defb 0e0h,006h	; 74b8
 
 ; ======================================================================
 ; CODIGO 0x74ba..0x75eb  (305 bytes)
@@ -7033,9 +7169,12 @@ L_7583:
 	ret			;75ea
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x75eb..0x75ef  (4 bytes)
-DATA_75EB:
-	defb 080h,006h,0c0h,006h	; 75eb
+; DATOS anim_75EB: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:759F
+;   0x75eb..0x75ef  (4 bytes)
+DATA_anim_75EB:
+	defb 080h,006h	; 75eb
+	defb 0c0h,006h	; 75ed
 
 ; ======================================================================
 ; CODIGO 0x75ef..0x7859  (618 bytes)
@@ -7287,9 +7426,12 @@ L_7838:
 	ret			;7858
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7859..0x785d  (4 bytes)
-DATA_7859:
-	defb 0d0h,00eh,0d4h,00eh	; 7859
+; DATOS anim_7859: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:77F3
+;   0x7859..0x785d  (4 bytes)
+DATA_anim_7859:
+	defb 0d0h,00eh	; 7859
+	defb 0d4h,00eh	; 785b
 
 ; ======================================================================
 ; CODIGO 0x785d..0x7a24  (455 bytes)
@@ -7459,9 +7601,14 @@ L_79E4:
 	ret			;7a23
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7a24..0x7a2c  (8 bytes)
-DATA_7A24:
-	defb 030h,001h,034h,001h,038h,001h,03ch,001h	; 7a24  0.4.8.<.
+; DATOS anim_7A24: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:79FC
+;   0x7a24..0x7a2c  (8 bytes)
+DATA_anim_7A24:
+	defb 030h,001h	; 7a24
+	defb 034h,001h	; 7a26
+	defb 038h,001h	; 7a28
+	defb 03ch,001h	; 7a2a
 
 ; ======================================================================
 ; CODIGO 0x7a2c..0x7a99  (109 bytes)
@@ -7509,9 +7656,14 @@ L_7A8C:
 	ret			;7a98
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7a99..0x7aa1  (8 bytes)
-DATA_7A99:
-	defb 050h,00ah,054h,008h,058h,00ah,05ch,008h	; 7a99  P.T.X.\.
+; DATOS anim_7A99: animaciones (parejas patron, color) que ponen en
+;   +0x12/+0x13 b7:7A6A, b7:7A7C
+;   0x7a99..0x7aa1  (8 bytes)
+DATA_anim_7A99:
+	defb 050h,00ah	; 7a99
+	defb 054h,008h	; 7a9b
+	defb 058h,00ah	; 7a9d
+	defb 05ch,008h	; 7a9f
 
 ; ======================================================================
 ; CODIGO 0x7aa1..0x7f03  (1122 bytes)
@@ -7929,21 +8081,40 @@ L_7EC5:
 	ret			;7f02
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7f03..0x8000  (253 bytes)
-DATA_7F03:
-	defb 05dh,053h,0f1h,058h,0f6h,058h,0d7h,05ah,015h,060h,04fh,05bh,09fh,060h,012h,061h	; 7f03  ]S.X.X.Z.`O[.`.a
-	defb 07bh,061h,026h,062h,08ah,062h,015h,063h,08dh,063h,034h,064h,0d6h,064h,0bch,065h	; 7f13  {a&b.b.c.c4d.d.e
-	defb 069h,066h,024h,067h,0c9h,067h,064h,068h,000h,079h,059h,05ch,039h,079h,072h,079h	; 7f23  if$g.gdh.yY\9yry
-	defb 0a3h,079h,0dbh,079h,02ch,07ah,0a1h,07ah,0fbh,058h,000h,059h,005h,059h,00ah,059h	; 7f33  .y.y,z.z.X.Y.Y.Y
-	defb 096h,05eh,096h,05eh,096h,05eh,096h,05eh,096h,05eh,096h,05eh,096h,05eh,096h,05eh	; 7f43  .^.^.^.^.^.^.^.^
-	defb 00fh,059h,014h,059h,0fdh,069h,079h,06ah,0e1h,06ah,07bh,06bh,0f1h,06bh,044h,06dh	; 7f53  .Y.Y.iyj.j{k.kDm
-	defb 0b2h,06eh,002h,06fh,0d8h,07ah,020h,07bh,077h,07bh,045h,070h,04fh,071h,05eh,072h	; 7f63  .n.o.z {w{EpOq^r
-	defb 0c8h,072h,0c7h,073h,0bah,074h,0efh,075h,0a4h,076h,028h,077h,05dh,078h,091h,078h	; 7f73  .r.s.t.u.v(w]x.x
-	defb 065h,05ch,095h,07bh,0edh,07bh,041h,07ch,0c8h,07ch,00fh,07dh,097h,07dh,0f5h,07dh	; 7f83  e\.{.{A|.|.}.}.}
-	defb 02dh,05dh,083h,05dh,0e2h,05dh,037h,069h,040h,069h,049h,069h,052h,069h,05bh,069h	; 7f93  -].].]7i@iIiRi[i
-	defb 064h,069h,06dh,069h,076h,069h,07fh,069h,088h,069h,091h,069h,09ah,069h,0a3h,069h	; 7fa3  dimivi.i.i.i.i.i
-	defb 0ach,069h,0b5h,069h,0beh,069h,0c7h,069h,0d0h,069h,0d9h,069h,0e2h,069h,0ebh,069h	; 7fb3  .i.i.i.i.i.i.i.i
-	defb 0f4h,069h,0fdh,05dh,066h,07eh,08eh,07bh,0aeh,07eh,09eh,05eh,064h,05fh,088h,05eh	; 7fc3  .i.]f~.{.~.^d_.^
-	defb 0c0h,05fh,0c5h,05fh,0cah,05fh,0cfh,05fh,0d4h,05fh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 7fd3  ._._._._._......
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 7fe3  ................
-	defb 0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh,0ffh	; 7ff3  .............
+; DATOS tipos: LA TABLA DE TIPOS DE OBJETO: la rutina de cada uno de los 109
+;   tipos (b7:535D); despues, relleno 0xFF
+;   0x7f03..0x8000  (253 bytes)
+DATA_tipos:
+	defw 0535dh,058f1h,058f6h,05ad7h	; 7f03  -> mueve_objetos b4_05 b4_06 aparece
+	defw 06015h,05b4fh,0609fh,06112h	; 7f0b  -> tipo_04 muere tipo_06 L_6112
+	defw 0617bh,06226h,0628ah,06315h	; 7f13  -> L_617B L_6226 L_628A L_6315
+	defw 0638dh,06434h,064d6h,065bch	; 7f1b  -> L_638D L_6434 L_64D6 L_65BC
+	defw 06669h,06724h,067c9h,06864h	; 7f23  -> L_6669 L_6724 L_67C9 L_6864
+	defw 07900h,05c59h,07939h,07972h	; 7f2b  -> L_7900 tipo_15 L_7939 L_7972
+	defw 079a3h,079dbh,07a2ch,07aa1h	; 7f33  -> L_79A3 L_79DB L_7A2C L_7AA1
+	defw 058fbh,05900h,05905h,0590ah	; 7f3b  -> b4_07 b4_08 b4_09 b4_0a
+	defw 05e96h,05e96h,05e96h,05e96h	; 7f43  -> jefe jefe jefe jefe
+	defw 05e96h,05e96h,05e96h,05e96h	; 7f4b  -> jefe jefe jefe jefe
+	defw 0590fh,05914h,069fdh,06a79h	; 7f53  -> b4_0b b4_0c L_69FD L_6A79
+	defw 06ae1h,06b7bh,06bf1h,06d44h	; 7f5b  -> L_6AE1 L_6B7B L_6BF1 L_6D44
+	defw 06eb2h,06f02h,07ad8h,07b20h	; 7f63  -> L_6EB2 L_6F02 L_7AD8 L_7B20
+	defw 07b77h,07045h,0714fh,0725eh	; 7f6b  -> L_7B77 L_7045 L_714F L_725E
+	defw 072c8h,073c7h,074bah,075efh	; 7f73  -> L_72C8 L_73C7 L_74BA L_75EF
+	defw 076a4h,07728h,0785dh,07891h	; 7f7b  -> L_76A4 L_7728 L_785D L_7891
+	defw 05c65h,07b95h,07bedh,07c41h	; 7f83  -> tipo_40 L_7B95 L_7BED L_7C41
+	defw 07cc8h,07d0fh,07d97h,07df5h	; 7f8b  -> L_7CC8 L_7D0F L_7D97 L_7DF5
+	defw 05d2dh,05d83h,05de2h,06937h	; 7f93  -> tipo_48 tipo_49 tipo_4a L_6937
+	defw 06940h,06949h,06952h,0695bh	; 7f9b  -> L_6940 L_6949 L_6952 L_695B
+	defw 06964h,0696dh,06976h,0697fh	; 7fa3  -> L_6964 L_696D L_6976 L_697F
+	defw 06988h,06991h,0699ah,069a3h	; 7fab  -> L_6988 L_6991 L_699A L_69A3
+	defw 069ach,069b5h,069beh,069c7h	; 7fb3  -> L_69AC L_69B5 L_69BE L_69C7
+	defw 069d0h,069d9h,069e2h,069ebh	; 7fbb  -> L_69D0 L_69D9 L_69E2 L_69EB
+	defw 069f4h,05dfdh,07e66h,07b8eh	; 7fc3  -> L_69F4 tipo_61 L_7E66 L_7B8E
+	defw 07eaeh,05e9eh,05f64h,05e88h	; 7fcb  -> L_7EAE tipo_65 tipo_66 tipo_67
+	defw 05fc0h,05fc5h,05fcah,05fcfh	; 7fd3  -> tipo_68 tipo_69 tipo_6a tipo_6b
+	defw 05fd4h,0ffffh,0ffffh,0ffffh	; 7fdb  -> tipo_6c 0xffff 0xffff 0xffff
+	defw 0ffffh,0ffffh,0ffffh,0ffffh	; 7fe3
+	defw 0ffffh,0ffffh,0ffffh,0ffffh	; 7feb
+	defw 0ffffh,0ffffh,0ffffh,0ffffh	; 7ff3
+	defw 0ffffh,0ffffh	; 7ffb
+	defb 0ffh	; 7fff
