@@ -560,6 +560,157 @@ C 0xB830 nueva: sin objetos, ni jefes, ni cristales...
 C 0xB84F ...ni dinero, ni bolsas, ni aumentos de vida
 C 0xB85B 0x20 de vida maxima
 L 0xB860 vida_llena  la vida = la maxima
+L 0x98F3 ya_espada  acarreo si ya se tiene (0xE020 distinto de 0)
+L 0x98FA ya_espada_6  acarreo si 0xE020 ya es 6
+L 0x9903 ya_armadura  acarreo si ya se tiene (0xE021 distinto de 0)
+L 0x990A ya_armadura_2  acarreo si 0xE021 ya es 2
+L 0x9913 ya_escudo  acarreo si ya se tiene (0xE01F distinto de 0)
+L 0x991A ya_escudo_2  acarreo si 0xE01F ya es 2
+L 0x9923 ya_objeto_b2  acarreo si ya se tiene (0xE01D bit 2): no se pone en el mostrador
+L 0x992B ya_objeto_b1  acarreo si ya se tiene (0xE01D bit 1): no se pone en el mostrador
+L 0x9933 ya_objeto_b0  acarreo si ya se tiene (0xE01D bit 0): no se pone en el mostrador
+L 0x993B ya_cristal_b0  acarreo si ya se tiene (0xE05F bit 0): no se pone en el mostrador
+L 0x9943 ya_cristal_b1  acarreo si ya se tiene (0xE05F bit 1): no se pone en el mostrador
+L 0x994B ya_cristal_b2  acarreo si ya se tiene (0xE05F bit 2): no se pone en el mostrador
+L 0x9953 ya_cristal_b3  acarreo si ya se tiene (0xE05F bit 3): no se pone en el mostrador
+L 0x995B ya_cristal_b4  acarreo si ya se tiene (0xE05F bit 4): no se pone en el mostrador
+L 0x9963 ya_cristal_b5  acarreo si ya se tiene (0xE05F bit 5): no se pone en el mostrador
+L 0x996B ya_cristal_b6  acarreo si ya se tiene (0xE05F bit 6): no se pone en el mostrador
+L 0x9973 ya_vida_b0  acarreo si ya se tiene (0xE061 bit 0): no se pone en el mostrador
+L 0x997B ya_vida_b1  acarreo si ya se tiene (0xE061 bit 1): no se pone en el mostrador
+L 0x9983 ya_vida_b2  acarreo si ya se tiene (0xE061 bit 2): no se pone en el mostrador
+L 0x998B ya_vida_b3  acarreo si ya se tiene (0xE061 bit 3): no se pone en el mostrador
+L 0x9993 ya_vida_b4  acarreo si ya se tiene (0xE061 bit 4): no se pone en el mostrador
+L 0x999B ya_vida_b5  acarreo si ya se tiene (0xE061 bit 5): no se pone en el mostrador
+L 0x99A3 ya_vida_b6  acarreo si ya se tiene (0xE061 bit 6): no se pone en el mostrador
+L 0x99AB ya_vida_b7  acarreo si ya se tiene (0xE061 bit 7): no se pone en el mostrador
+L 0x99B3 ya_vida8_b0  acarreo si ya se tiene (0xE062 bit 0): no se pone en el mostrador
+L 0x99BB ya_vida8_b1  acarreo si ya se tiene (0xE062 bit 1): no se pone en el mostrador
+L 0x99C3 ya_vida8_b2  acarreo si ya se tiene (0xE062 bit 2): no se pone en el mostrador
+L 0x99CB ya_vida8_b3  acarreo si ya se tiene (0xE062 bit 3): no se pone en el mostrador
+L 0x99D3 ya_vida8_b4  acarreo si ya se tiene (0xE062 bit 4): no se pone en el mostrador
+L 0x99DB ya_vida8_b5  acarreo si ya se tiene (0xE062 bit 5): no se pone en el mostrador
+L 0x99E3 ya_bolsa_b0  acarreo si ya se tiene (0xE063 bit 0): no se pone en el mostrador
+L 0x99EB ya_bolsa_b1  acarreo si ya se tiene (0xE063 bit 1): no se pone en el mostrador
+L 0x99F3 ya_bolsa_b2  acarreo si ya se tiene (0xE063 bit 2): no se pone en el mostrador
+L 0x99FB ya_bolsa_b3  acarreo si ya se tiene (0xE063 bit 3): no se pone en el mostrador
+L 0x9A03 ya_bolsa_b4  acarreo si ya se tiene (0xE063 bit 4): no se pone en el mostrador
+L 0x9A0B ya_bolsa_b5  acarreo si ya se tiene (0xE063 bit 5): no se pone en el mostrador
+L 0x9A13 ya_bolsa_b6  acarreo si ya se tiene (0xE063 bit 6): no se pone en el mostrador
+L 0x9A1B ya_bolsa_b7  acarreo si ya se tiene (0xE063 bit 7): no se pone en el mostrador
+L 0x9A23 ya_bolsa8_b0  acarreo si ya se tiene (0xE064 bit 0): no se pone en el mostrador
+L 0x9A2B ya_bolsa8_b1  acarreo si ya se tiene (0xE064 bit 1): no se pone en el mostrador
+L 0x9A33 ya_bolsa8_b2  acarreo si ya se tiene (0xE064 bit 2): no se pone en el mostrador
+L 0x9A3B ya_bolsa8_b3  acarreo si ya se tiene (0xE064 bit 3): no se pone en el mostrador
+L 0x9A43 ya_bolsa8_b4  acarreo si ya se tiene (0xE064 bit 4): no se pone en el mostrador
+L 0x9A4B ya_bolsa8_b5  acarreo si ya se tiene (0xE064 bit 5): no se pone en el mostrador
+L 0x9A53 ya_bolsa8_b6  acarreo si ya se tiene (0xE064 bit 6): no se pone en el mostrador
+L 0x98F1 se_puede  sin acarreo: se puede poner
+L 0x9931 ya_esta  acarreo: ya se tiene
+L 0x99B1 ya_esta_b  acarreo: ya se tiene
+C 0x812F 0xE074 = 0: hay texto
+C 0x8133 la primera letra a los 0x20 cuadros
+C 0x8138 en la VRAM 0x3906 (fila 8, columna 6)...
+C 0x813B ...el principio de la linea, para saltar
+C 0x81BB dentro en Y?
+C 0x81C1 la X: entre 0x60 y X + 15
+C 0x81E3 dentro en Y?
+C 0x81E9 la X: entre 0x58 y X + 15
+C 0x94D5 la Y de la espada (0xD031) - 8, en la rejilla de 16...
+C 0x94DC ...es la del sitio?
+C 0x94DE la X de la espada + 8, en la rejilla de 16...
+C 0x94E5 ...es la del sitio?
+C 0xA455 la cuenta de la espada (bits bajos de +0x1E)
+C 0xA45A acabada?
+C 0xA45E aun no
+C 0xA4C4 H = Y / 8
+C 0xA4CA L = X / 8
+C 0xA4D2 0x37E0 + (fila + 1) * 0x20...
+C 0xA4DC ...+ columna
+C 0xA640 la entrada de la tabla
+C 0xA642 1: el mismo lado
+C 0xA646 2: el lado contrario
+C 0xA64A si no, ese lado
+C 0xAA83 +0x24 distinto de 0: los otros sprites
+C 0xAA89 la espada cargada?
+C 0xAA8F bit 6: el primer dibujo (b4:ABD0)...
+C 0xAA9B ...si no, el segundo (b4:ABD4)
+C 0xAAC9 la espada cargada?
+C 0xAAD5 b4:ABDC
+C 0xAADA b4:ABE0
+C 0xAADF sin espada: b4:ABD8
+C 0x9C6E + el paso * 2
+C 0x9C79 DE = los 4 patrones
+C 0x9C85 la X
+C 0x9C88 el patron
+C 0x9C8B color 3
+C 0x9C8F Y + 8
+C 0x9C96 el segundo patron
+C 0x9C99 color 9
+C 0x9C9D Y + 12
+C 0x9CA4 el tercer patron
+C 0x9CA7 color 5
+C 0x9CAB Y + 18
+C 0x9CB2 el cuarto patron
+C 0x9CB5 color 7
+C 0x9CBE el principio de la lista de sprites
+C 0x9CC5 hasta aqui, los bytes a volcar
+C 0xA3E5 Y - 16
+C 0xA3EB el primer patron
+C 0xA3F0 el color de la ficha
+C 0xA3F7 Y - 8
+C 0xA3FD el segundo patron
+C 0xA401 color 9
+C 0xA405 Y - 4
+C 0xA40B el tercer patron
+C 0xA40F color 5
+C 0xA413 Y + 2
+C 0xA419 el cuarto patron
+C 0xA41C color 7
+C 0xAB3D Y - 10
+C 0xAB43 el primer patron
+C 0xAB47 color 3
+C 0xAB4B Y - 2
+C 0xAB51 el segundo patron
+C 0xAB55 color 9
+C 0xAB59 Y + 5
+C 0xAB5F el tercer patron
+C 0xAB63 color 5
+C 0xAB67 Y + 9
+C 0xAB6D el cuarto patron
+C 0xAB70 color 7
+C 0x8064 DE = pantalla * 2
+C 0x8066 HL = pantalla * 4
+C 0x8067 + pantalla * 2 = pantalla * 6
+C 0x806F 7 bytes
+C 0x8077 los tipos van a 0xE044 y 0xE045
+C 0x8093 la tabla de tipos
+C 0xA12C sonido 0x2A (el golpe)
+C 0xA133 un golpe por espadazo (+0x1C)
+C 0xA138 los bits 6-7 (golpes) abajo
+C 0xA13B los golpes + 1
+C 0xA143 D = los golpes nuevos
+C 0xA145 la casilla con los golpes nuevos...
+C 0xA148 ...en su sitio (bits 6-7)
+C 0xA14A a la tabla de casillas
+C 0xA152 los 4 patrones de esa roca: 0xB2 + (golpes - 1) * 4
+C 0xA161 la fila de abajo
+C 0xA059 la primera vez que sale...
+C 0xA063 la espada del mapa (tipo 2)...
+C 0xA067 ...que aun no ha dado...
+C 0xA070 ...y con el objeto 0
+C 0xA077 no por fuera de la derecha
+C 0xA07B la columna de la punta (X + 8) / 16
+C 0xA087 la fila (Y + 8) / 16 - 1
+C 0xA097 la casilla sin sus golpes
+C 0xA09A 0x16: roca
+C 0xA005 Y - 8
+C 0xA008 / 16 (con los bits bajos arriba en H)
+C 0xA00E + las filas que se piden
+C 0xA014 X / 16
+C 0xA01A + las columnas que se piden
+C 0xA01C A' = E (cero: se mueve en Y)
+C 0xA028 el objeto del bit 2 deja pasar mas casillas
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
 C 0x804a DE = A
 C 0x804f espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
@@ -673,8 +824,8 @@ C 0x9112 pinta_texto: [VRAM][caracteres..0xFF] hasta 0xFFFF, desde HL
 C 0x9117 b1 funcion 0x02
 C 0x911c sonido 0x24
 C 0x9122 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
-C 0x9135 b5 funcion 0x0A
-C 0x913a b5 funcion 0x00
+C 0x9135 b5 funcion 0x0A: cueva_lado
+C 0x913a b5 funcion 0x00: cueva_vertical
 C 0x91fb despacha: salta a la palabra A de la tabla HL
 C 0x9201 0xD002 X de Kelesis
 C 0x9208 0xD001 Y de Kelesis
@@ -932,28 +1083,22 @@ C 0x9c59 +0x10 paso de la animacion
 C 0x9c5e +0x11 fin de la animacion
 C 0x9c64 +0x10 paso de la animacion
 C 0x9c6a * 16
-C 0x9c6e +0x10 paso de la animacion
 C 0x9c73 DE = A
 C 0x9c7e +0x01 Y
 C 0x9c81 +0x02 X
 C 0x9c86 al sprite: la X
 C 0x9c89 al sprite
-C 0x9c8b al sprite: el color
 C 0x9c91 al sprite
 C 0x9c93 al sprite: la X
 C 0x9c97 al sprite
-C 0x9c99 al sprite: el color
 C 0x9c9f al sprite
 C 0x9ca1 al sprite: la X
 C 0x9ca5 al sprite
-C 0x9ca7 al sprite: el color
 C 0x9cad al sprite
 C 0x9caf al sprite: la X
 C 0x9cb3 al sprite
-C 0x9cb5 al sprite: el color
 C 0x9cbb 0xE00C pagina de la lista de sprites a volcar (b7:527E)
 C 0x9cc1 0xE009 lista de sprites que se llena (b7:5384)
-C 0x9cc5 0xE00B bytes de sprites a volcar (b7:527E)
 C 0x9cc8 vdp_con_irq: R1 = 0xE2
 C 0x9ccb +0x01 Y
 C 0x9ccf +0x02 X
@@ -1191,23 +1336,16 @@ C 0xa3de +0x01 Y
 C 0xa3e1 +0x02 X
 C 0xa3e7 al sprite
 C 0xa3e9 al sprite: la Y
-C 0xa3eb el patron
 C 0xa3ed al sprite
-C 0xa3f0 +0x04 color del sprite
 C 0xa3f9 al sprite
 C 0xa3fb al sprite: la Y
-C 0xa3fd el patron
 C 0xa3ff al sprite
-C 0xa401 al sprite: el color
 C 0xa407 al sprite
 C 0xa409 al sprite: la Y
-C 0xa40b el patron
 C 0xa40d al sprite
-C 0xa40f al sprite: el color
 C 0xa415 al sprite
 C 0xa417 al sprite: la Y
 C 0xa41a al sprite
-C 0xa41c al sprite: el color
 C 0xa41f 0xE009 lista de sprites que se llena (b7:5384)
 C 0xa424 caja_espada: la caja de la espada
 C 0xa42a sonido 0x27
@@ -1467,23 +1605,16 @@ C 0xab36 +0x01 Y
 C 0xab39 +0x02 X
 C 0xab3f al sprite
 C 0xab41 al sprite: la Y
-C 0xab43 el patron
 C 0xab45 al sprite
-C 0xab47 al sprite: el color
 C 0xab4d al sprite
 C 0xab4f al sprite: la Y
-C 0xab51 el patron
 C 0xab53 al sprite
-C 0xab55 al sprite: el color
 C 0xab5b al sprite
 C 0xab5d al sprite: la Y
-C 0xab5f el patron
 C 0xab61 al sprite
-C 0xab63 al sprite: el color
 C 0xab69 al sprite
 C 0xab6b al sprite: la Y
 C 0xab6e al sprite
-C 0xab70 al sprite: el color
 C 0xab73 0xE009 lista de sprites que se llena (b7:5384)
 C 0xab78 caja_espada: la caja de la espada
 C 0xab7c +0x03 patron del sprite

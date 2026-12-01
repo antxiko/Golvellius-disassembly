@@ -886,7 +886,7 @@ C 0x4141 sonido 0x24
 C 0x4147 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 C 0x414f 0xE05A grupo de graficos (b7:499F)
 C 0x4154 0xE06B jefe de la sala (b7:4834)
-C 0x4159 b5 funcion 0x0A
+C 0x4159 b5 funcion 0x0A: cueva_lado
 C 0x4162 0xE022 vida maxima (b7:4F5B)
 C 0x4165 0xE03D vida (b7:4F65)
 C 0x4168 0xE04E tope de dinero (b7:5034)
@@ -900,43 +900,43 @@ C 0x4191 +0x01 Y
 C 0x4195 +0x02 X
 C 0x4199 +0x00 tipo
 C 0x41a0 pon_marcador: los patrones del marcador
-C 0x41c4 b5 funcion 0x15
+C 0x41c4 b5 funcion 0x15: pausa
 C 0x41ca parpadeo: cada 0x20 cuadros
 C 0x41cf b4 funcion 0x00: entradas
 C 0x41d6 game_over: silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen 
 C 0x41db espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
-C 0x41e0 b5 funcion 0x15
+C 0x41e0 b5 funcion 0x15: pausa
 C 0x41e6 HL = 0?
 C 0x41eb mueve_objetos: la rutina de cada objeto por su tipo
 C 0x41ee 0xE06C Kelesis ha muerto (b7:41D2)
 C 0x41f2 game_over: silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen 
-C 0x4206 b5 funcion 0x03
-C 0x420d b5 funcion 0x01
+C 0x4206 b5 funcion 0x03: sube_fila
+C 0x420d b5 funcion 0x01: fila_cueva
 C 0x4210 sale_enemigo: si 0xE053 & 0x0F no es 0, el tipo de la tabla b7
-C 0x4215 b5 funcion 0x02
+C 0x4215 b5 funcion 0x02: pinta_cueva_v
 C 0x421a b4 funcion 0x0D: al_suelo
 C 0x4221 b1 funcion 0x09
 C 0x4226 b4 funcion 0x0F: sube_fuera
 C 0x4229 a_la_sala_del_jefe: si 0xE05A < 9
 C 0x422c espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
-C 0x4231 b5 funcion 0x15
+C 0x4231 b5 funcion 0x15: pausa
 C 0x4237 HL = 0?
 C 0x423c mueve_objetos: la rutina de cada objeto por su tipo
 C 0x423f 0xE06C Kelesis ha muerto (b7:41D2)
 C 0x4243 game_over: silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen 
 C 0x4252 los 4 bits altos abajo (/ 16)
 C 0x425c * 16
-C 0x426e b5 funcion 0x09
+C 0x426e b5 funcion 0x09: avanza_columna
 C 0x4271 baja_objetos: resta 8 a la Y de los objetos 1-27
-C 0x4278 b5 funcion 0x08
+C 0x4278 b5 funcion 0x08: columna_cueva
 C 0x427b baja_objetos: resta 8 a la Y de los objetos 1-27
 C 0x427e sale_enemigo_2: con el 0xE053 de antes
-C 0x4283 b5 funcion 0x07
+C 0x4283 b5 funcion 0x07: pinta_cueva_l
 C 0x428a b1 funcion 0x09
 C 0x428f b4 funcion 0x10: anda_derecha
 C 0x4292 a_la_sala_del_jefe: si 0xE05A < 9
 C 0x4295 espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
-C 0x429a b5 funcion 0x15
+C 0x429a b5 funcion 0x15: pausa
 C 0x429d mueve_objetos: la rutina de cada objeto por su tipo
 C 0x42a0 0xE06C Kelesis ha muerto (b7:41D2)
 C 0x42ab game_over: silencio, la vida a 0, 0x20 cuadros, sonido 0x2D, 16 trozos que salen 
@@ -1654,8 +1654,8 @@ C 0x5d53 +0x01 Y
 C 0x5d59 al sprite
 C 0x5d60 * 4
 C 0x5d63 +0x02 X
-C 0x5d72 b5 funcion 0x0B
-C 0x5d77 b5 funcion 0x04
+C 0x5d72 b5 funcion 0x0B: bloque_borra
+C 0x5d77 b5 funcion 0x04: bloque_mueve
 C 0x5d7e +0x07 estado (bit 7: ya preparado)
 C 0x5d83 +0x07 estado (bit 7: ya preparado)
 C 0x5d89 mueve: segun los bits de +8
@@ -1722,7 +1722,7 @@ C 0x5ec5 sonido 0x29
 C 0x5ecd +0x01 Y
 C 0x5ed0 dir_d900: sonido 0x3D
 C 0x5ed9 copia_3: 3 casillas de HL' a la fila DE' del mapa de lado
-C 0x5ee0 b5 funcion 0x07
+C 0x5ee0 b5 funcion 0x07: pinta_cueva_l
 C 0x5ee3 se_va: uno menos y fuera
 C 0x5ef2 +0x04 color del sprite
 C 0x5ef6 +0x29 forma de choque
@@ -1746,7 +1746,7 @@ C 0x5f6f se_va: uno menos y fuera
 C 0x5f72 choca_espada: choque con Kelesis
 C 0x5f76 dir_d900: sonido 0x3D
 C 0x5f82 copia_3: 3 casillas de HL' a la fila DE' del mapa de lado
-C 0x5f89 b5 funcion 0x07
+C 0x5f89 b5 funcion 0x07: pinta_cueva_l
 C 0x5f8c +0x07 estado (bit 7: ya preparado)
 C 0x5f90 +0x00 tipo
 C 0x5f94 uno_menos: 0xE047 - 1

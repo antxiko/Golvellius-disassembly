@@ -54,17 +54,17 @@ datos_pantalla:		; (funcion 0x0E) los 7 bytes de la pantalla 0xE043 (tabla b4:8C
 	ld l,a			;8060   ; HL = A
 	ld h,000h		;8061
 	add hl,hl			;8063   ; ...por 6
-	ld e,l			;8064
+	ld e,l			;8064   ; DE = pantalla * 2
 	ld d,h			;8065
-	add hl,hl			;8066
-	add hl,de			;8067
+	add hl,hl			;8066   ; HL = pantalla * 4
+	add hl,de			;8067   ; + pantalla * 2 = pantalla * 6
 	ld de,08c68h		;8068   ; la tabla de las pantallas
 	add hl,de			;806b
 	ld de,0e094h		;806c   ; a 0xE094: sala, ?, suceso, texto, enemigo 1, enemigo 2, ?
-	ld bc,00007h		;806f
+	ld bc,00007h		;806f   ; 7 bytes
 	ldir		;8072
 	ld hl,0e098h		;8074   ; el enemigo 1 (0xE098)...
-	ld de,0e044h		;8077
+	ld de,0e044h		;8077   ; los tipos van a 0xE044 y 0xE045
 	ld a,(hl)			;807a
 	exx			;807b
 	ld e,a			;807c   ; DE = A
@@ -85,7 +85,7 @@ datos_pantalla:		; (funcion 0x0E) los 7 bytes de la pantalla 0xE043 (tabla b4:8C
 	ld a,(hl)			;8090   ; el enemigo 2 (0xE099): tipo a 0xE045 y lo de b4:8168 a 0xE099
 	exx			;8091
 	ld e,a			;8092
-	ld hl,08142h		;8093
+	ld hl,08142h		;8093   ; la tabla de tipos
 	add hl,de			;8096
 	ld a,(hl)			;8097
 	exx			;8098
@@ -184,12 +184,12 @@ L_8127:
 	ret			;812b
 empieza_texto:		; HL = el texto: 0xE074 = 0, la primera letra a los 0x20 cuadros, en la VRAM 0x3906
 	ld (0e06fh),hl		;812c
-	xor a			;812f
+	xor a			;812f   ; 0xE074 = 0: hay texto
 	ld (0e074h),a		;8130
-	ld a,020h		;8133
+	ld a,020h		;8133   ; la primera letra a los 0x20 cuadros
 	ld (0e071h),a		;8135
-	ld hl,03906h		;8138
-	ld (0e09bh),hl		;813b
+	ld hl,03906h		;8138   ; en la VRAM 0x3906 (fila 8, columna 6)...
+	ld (0e09bh),hl		;813b   ; ...el principio de la linea, para saltar
 	ld (0e072h),hl		;813e
 	ret			;8141
 
@@ -253,11 +253,11 @@ L_81B8:
 	add a,007h		;81b8
 	ld c,b			;81ba
 L_81BB:
-	cp c			;81bb
+	cp c			;81bb   ; dentro en Y?
 	ccf			;81bc
 	ret nc			;81bd
 	ld b,(ix+002h)		;81be   ; +0x02 X
-	ld a,060h		;81c1
+	ld a,060h		;81c1   ; la X: entre 0x60 y X + 15
 	cp b			;81c3
 	jr c,L_81CC		;81c4
 	ld c,a			;81c6
@@ -284,11 +284,11 @@ L_81E0:
 	add a,00fh		;81e0
 	ld c,b			;81e2
 L_81E3:
-	cp c			;81e3
+	cp c			;81e3   ; dentro en Y?
 	ccf			;81e4
 	ret nc			;81e5
 	ld b,(ix+002h)		;81e6   ; +0x02 X
-	ld a,058h		;81e9
+	ld a,058h		;81e9   ; la X: entre 0x58 y X + 15
 	cp b			;81eb
 	jr c,L_81F4		;81ec
 	ld c,a			;81ee
@@ -916,10 +916,10 @@ L_9121:
 	cp 009h		;912f
 	jr z,L_9138		;9131
 	ld a,0aah		;9133
-	jp 04049h		;9135   ; b5 funcion 0x0A
+	jp 04049h		;9135   ; b5 funcion 0x0A: cueva_lado
 L_9138:
 	ld a,0a0h		;9138   ; las demas: b5 funcion 0
-	jp 04049h		;913a   ; b5 funcion 0x00
+	jp 04049h		;913a   ; b5 funcion 0x00: cueva_vertical
 
 ; ----------------------------------------------------------------------
 ; DATOS jefe_de_cueva: el jefe de cada una de las 11 cuevas (0xE05A ->
@@ -1339,15 +1339,15 @@ espada_en:		; Z si la espada (0xD01E bit 0, 0xD031, 0xD032) esta en la casilla d
 	bit 0,a		;94d2
 	ret nz			;94d4
 L_94D5:
-	ld a,(0d031h)		;94d5
+	ld a,(0d031h)		;94d5   ; la Y de la espada (0xD031) - 8, en la rejilla de 16...
 	add a,0f8h		;94d8
 	and 0f0h		;94da
-	cp h			;94dc
+	cp h			;94dc   ; ...es la del sitio?
 	ret nz			;94dd
-	ld a,(0d032h)		;94de
+	ld a,(0d032h)		;94de   ; la X de la espada + 8, en la rejilla de 16...
 	add a,008h		;94e1
 	and 0f0h		;94e3
-	cp l			;94e5
+	cp l			;94e5   ; ...es la del sitio?
 	ret			;94e6
 golpe_40a0:		; dar con la espada en (0x40, 0xA0)
 	ld hl,040a0h		;94e7
@@ -1874,246 +1874,246 @@ DATA_se_vende:
 	defw 099b3h,099bbh,099c3h,099cbh,099d3h,099dbh,099e3h,099ebh	; 98b9
 	defw 099f3h,099fbh,09a03h,09a0bh,09a13h,09a1bh,09a23h,09a2bh	; 98c9
 	defw 09a33h,09a3bh,09a43h,09a4bh,09a53h,098f3h,09913h,098f1h	; 98d9
-	defw 098f1h,098f1h,098f1h,098f1h	; 98e9  -> L_98F1 L_98F1 L_98F1 L_98F1
+	defw 098f1h,098f1h,098f1h,098f1h	; 98e9  -> se_puede se_puede se_puede se_puede
 
 ; ======================================================================
 ; CODIGO 0x98f1..0x9ac1  (464 bytes)
 ; ======================================================================
 
 
-L_98F1:
+se_puede:		; sin acarreo: se puede poner
 	or a			;98f1
 	ret			;98f2
-L_98F3:
+ya_espada:		; acarreo si ya se tiene (0xE020 distinto de 0)
 	ld a,(0e020h)		;98f3   ; 0xE020 espada: fuerza - 1 (b7:58D5)
 	or a			;98f6
-	jr nz,L_9931		;98f7
+	jr nz,ya_esta		;98f7
 	ret			;98f9
-L_98FA:
+ya_espada_6:		; acarreo si 0xE020 ya es 6
 	ld a,(0e020h)		;98fa   ; 0xE020 espada: fuerza - 1 (b7:58D5)
 	cp 006h		;98fd
-	jr z,L_9931		;98ff
+	jr z,ya_esta		;98ff
 	or a			;9901
 	ret			;9902
-L_9903:
+ya_armadura:		; acarreo si ya se tiene (0xE021 distinto de 0)
 	ld a,(0e021h)		;9903   ; 0xE021 objeto 0xE021 (b7:4E85)
 	or a			;9906
-	jr nz,L_9931		;9907
+	jr nz,ya_esta		;9907
 	ret			;9909
-L_990A:
+ya_armadura_2:		; acarreo si 0xE021 ya es 2
 	ld a,(0e021h)		;990a   ; 0xE021 objeto 0xE021 (b7:4E85)
 	cp 002h		;990d
-	jr z,L_9931		;990f
+	jr z,ya_esta		;990f
 	or a			;9911
 	ret			;9912
-L_9913:
+ya_escudo:		; acarreo si ya se tiene (0xE01F distinto de 0)
 	ld a,(0e01fh)		;9913   ; 0xE01F escudo (b7:5868)
 	or a			;9916
-	jr nz,L_9931		;9917
+	jr nz,ya_esta		;9917
 	ret			;9919
-L_991A:
+ya_escudo_2:		; acarreo si 0xE01F ya es 2
 	ld a,(0e01fh)		;991a   ; 0xE01F escudo (b7:5868)
 	cp 002h		;991d
-	jr z,L_9931		;991f
+	jr z,ya_esta		;991f
 	or a			;9921
 	ret			;9922
-L_9923:
+ya_objeto_b2:		; acarreo si ya se tiene (0xE01D bit 2): no se pone en el mostrador
 	ld a,(0e01dh)		;9923   ; 0xE01D objetos (bits; b7:4E90)
 	bit 2,a		;9926
-	jr nz,L_9931		;9928
+	jr nz,ya_esta		;9928
 	ret			;992a
-L_992B:
+ya_objeto_b1:		; acarreo si ya se tiene (0xE01D bit 1): no se pone en el mostrador
 	ld a,(0e01dh)		;992b   ; 0xE01D objetos (bits; b7:4E90)
 	bit 1,a		;992e
 	ret z			;9930
-L_9931:
+ya_esta:		; acarreo: ya se tiene
 	scf			;9931   ; acarreo: si
 	ret			;9932
-L_9933:
+ya_objeto_b0:		; acarreo si ya se tiene (0xE01D bit 0): no se pone en el mostrador
 	ld a,(0e01dh)		;9933   ; 0xE01D objetos (bits; b7:4E90)
 	bit 0,a		;9936
-	jr nz,L_9931		;9938
+	jr nz,ya_esta		;9938
 	ret			;993a
-L_993B:
+ya_cristal_b0:		; acarreo si ya se tiene (0xE05F bit 0): no se pone en el mostrador
 	ld a,(0e05fh)		;993b   ; 0xE05F cristales (b7:5075)
 	bit 0,a		;993e
-	jr nz,L_9931		;9940
+	jr nz,ya_esta		;9940
 	ret			;9942
-L_9943:
+ya_cristal_b1:		; acarreo si ya se tiene (0xE05F bit 1): no se pone en el mostrador
 	ld a,(0e05fh)		;9943   ; 0xE05F cristales (b7:5075)
 	bit 1,a		;9946
-	jr nz,L_9931		;9948
+	jr nz,ya_esta		;9948
 	ret			;994a
-L_994B:
+ya_cristal_b2:		; acarreo si ya se tiene (0xE05F bit 2): no se pone en el mostrador
 	ld a,(0e05fh)		;994b   ; 0xE05F cristales (b7:5075)
 	bit 2,a		;994e
-	jr nz,L_9931		;9950
+	jr nz,ya_esta		;9950
 	ret			;9952
-L_9953:
+ya_cristal_b3:		; acarreo si ya se tiene (0xE05F bit 3): no se pone en el mostrador
 	ld a,(0e05fh)		;9953   ; 0xE05F cristales (b7:5075)
 	bit 3,a		;9956
-	jr nz,L_9931		;9958
+	jr nz,ya_esta		;9958
 	ret			;995a
-L_995B:
+ya_cristal_b4:		; acarreo si ya se tiene (0xE05F bit 4): no se pone en el mostrador
 	ld a,(0e05fh)		;995b   ; 0xE05F cristales (b7:5075)
 	bit 4,a		;995e
-	jr nz,L_9931		;9960
+	jr nz,ya_esta		;9960
 	ret			;9962
-L_9963:
+ya_cristal_b5:		; acarreo si ya se tiene (0xE05F bit 5): no se pone en el mostrador
 	ld a,(0e05fh)		;9963   ; 0xE05F cristales (b7:5075)
 	bit 5,a		;9966
-	jr nz,L_9931		;9968
+	jr nz,ya_esta		;9968
 	ret			;996a
-L_996B:
+ya_cristal_b6:		; acarreo si ya se tiene (0xE05F bit 6): no se pone en el mostrador
 	ld a,(0e05fh)		;996b   ; 0xE05F cristales (b7:5075)
 	bit 6,a		;996e
-	jr nz,L_9931		;9970
+	jr nz,ya_esta		;9970
 	ret			;9972
-L_9973:
+ya_vida_b0:		; acarreo si ya se tiene (0xE061 bit 0): no se pone en el mostrador
 	ld a,(0e061h)		;9973   ; 0xE061 vida: los bits de los aumentos (b7:4F42)
 	bit 0,a		;9976
-	jr nz,L_99B1		;9978
+	jr nz,ya_esta_b		;9978
 	ret			;997a
-L_997B:
+ya_vida_b1:		; acarreo si ya se tiene (0xE061 bit 1): no se pone en el mostrador
 	ld a,(0e061h)		;997b   ; 0xE061 vida: los bits de los aumentos (b7:4F42)
 	bit 1,a		;997e
-	jr nz,L_99B1		;9980
+	jr nz,ya_esta_b		;9980
 	ret			;9982
-L_9983:
+ya_vida_b2:		; acarreo si ya se tiene (0xE061 bit 2): no se pone en el mostrador
 	ld a,(0e061h)		;9983   ; 0xE061 vida: los bits de los aumentos (b7:4F42)
 	bit 2,a		;9986
-	jr nz,L_99B1		;9988
+	jr nz,ya_esta_b		;9988
 	ret			;998a
-L_998B:
+ya_vida_b3:		; acarreo si ya se tiene (0xE061 bit 3): no se pone en el mostrador
 	ld a,(0e061h)		;998b   ; 0xE061 vida: los bits de los aumentos (b7:4F42)
 	bit 3,a		;998e
-	jr nz,L_99B1		;9990
+	jr nz,ya_esta_b		;9990
 	ret			;9992
-L_9993:
+ya_vida_b4:		; acarreo si ya se tiene (0xE061 bit 4): no se pone en el mostrador
 	ld a,(0e061h)		;9993   ; 0xE061 vida: los bits de los aumentos (b7:4F42)
 	bit 4,a		;9996
-	jr nz,L_99B1		;9998
+	jr nz,ya_esta_b		;9998
 	ret			;999a
-L_999B:
+ya_vida_b5:		; acarreo si ya se tiene (0xE061 bit 5): no se pone en el mostrador
 	ld a,(0e061h)		;999b   ; 0xE061 vida: los bits de los aumentos (b7:4F42)
 	bit 5,a		;999e
-	jr nz,L_99B1		;99a0
+	jr nz,ya_esta_b		;99a0
 	ret			;99a2
-L_99A3:
+ya_vida_b6:		; acarreo si ya se tiene (0xE061 bit 6): no se pone en el mostrador
 	ld a,(0e061h)		;99a3   ; 0xE061 vida: los bits de los aumentos (b7:4F42)
 	bit 6,a		;99a6
-	jr nz,L_99B1		;99a8
+	jr nz,ya_esta_b		;99a8
 	ret			;99aa
-L_99AB:
+ya_vida_b7:		; acarreo si ya se tiene (0xE061 bit 7): no se pone en el mostrador
 	ld a,(0e061h)		;99ab   ; 0xE061 vida: los bits de los aumentos (b7:4F42)
 	bit 7,a		;99ae
 	ret z			;99b0
-L_99B1:
+ya_esta_b:		; acarreo: ya se tiene
 	scf			;99b1   ; acarreo: si
 	ret			;99b2
-L_99B3:
+ya_vida8_b0:		; acarreo si ya se tiene (0xE062 bit 0): no se pone en el mostrador
 	ld a,(0e062h)		;99b3
 	bit 0,a		;99b6
-	jr nz,L_99B1		;99b8
+	jr nz,ya_esta_b		;99b8
 	ret			;99ba
-L_99BB:
+ya_vida8_b1:		; acarreo si ya se tiene (0xE062 bit 1): no se pone en el mostrador
 	ld a,(0e062h)		;99bb
 	bit 1,a		;99be
-	jr nz,L_99B1		;99c0
+	jr nz,ya_esta_b		;99c0
 	ret			;99c2
-L_99C3:
+ya_vida8_b2:		; acarreo si ya se tiene (0xE062 bit 2): no se pone en el mostrador
 	ld a,(0e062h)		;99c3
 	bit 2,a		;99c6
-	jr nz,L_99B1		;99c8
+	jr nz,ya_esta_b		;99c8
 	ret			;99ca
-L_99CB:
+ya_vida8_b3:		; acarreo si ya se tiene (0xE062 bit 3): no se pone en el mostrador
 	ld a,(0e062h)		;99cb
 	bit 3,a		;99ce
-	jr nz,L_99B1		;99d0
+	jr nz,ya_esta_b		;99d0
 	ret			;99d2
-L_99D3:
+ya_vida8_b4:		; acarreo si ya se tiene (0xE062 bit 4): no se pone en el mostrador
 	ld a,(0e062h)		;99d3
 	bit 4,a		;99d6
-	jr nz,L_99B1		;99d8
+	jr nz,ya_esta_b		;99d8
 	ret			;99da
-L_99DB:
+ya_vida8_b5:		; acarreo si ya se tiene (0xE062 bit 5): no se pone en el mostrador
 	ld a,(0e062h)		;99db
 	bit 5,a		;99de
-	jr nz,L_99B1		;99e0
+	jr nz,ya_esta_b		;99e0
 	ret			;99e2
-L_99E3:
+ya_bolsa_b0:		; acarreo si ya se tiene (0xE063 bit 0): no se pone en el mostrador
 	ld a,(0e063h)		;99e3   ; 0xE063 bolsas de dinero: bits (b7:501B)
 	bit 0,a		;99e6
-	jr nz,L_99B1		;99e8
+	jr nz,ya_esta_b		;99e8
 	ret			;99ea
-L_99EB:
+ya_bolsa_b1:		; acarreo si ya se tiene (0xE063 bit 1): no se pone en el mostrador
 	ld a,(0e063h)		;99eb   ; 0xE063 bolsas de dinero: bits (b7:501B)
 	bit 1,a		;99ee
-	jr nz,L_99B1		;99f0
+	jr nz,ya_esta_b		;99f0
 	ret			;99f2
-L_99F3:
+ya_bolsa_b2:		; acarreo si ya se tiene (0xE063 bit 2): no se pone en el mostrador
 	ld a,(0e063h)		;99f3   ; 0xE063 bolsas de dinero: bits (b7:501B)
 	bit 2,a		;99f6
 	jr nz,L_9A31		;99f8
 	ret			;99fa
-L_99FB:
+ya_bolsa_b3:		; acarreo si ya se tiene (0xE063 bit 3): no se pone en el mostrador
 	ld a,(0e063h)		;99fb   ; 0xE063 bolsas de dinero: bits (b7:501B)
 	bit 3,a		;99fe
 	jr nz,L_9A31		;9a00
 	ret			;9a02
-L_9A03:
+ya_bolsa_b4:		; acarreo si ya se tiene (0xE063 bit 4): no se pone en el mostrador
 	ld a,(0e063h)		;9a03   ; 0xE063 bolsas de dinero: bits (b7:501B)
 	bit 4,a		;9a06
 	jr nz,L_9A31		;9a08
 	ret			;9a0a
-L_9A0B:
+ya_bolsa_b5:		; acarreo si ya se tiene (0xE063 bit 5): no se pone en el mostrador
 	ld a,(0e063h)		;9a0b   ; 0xE063 bolsas de dinero: bits (b7:501B)
 	bit 5,a		;9a0e
 	jr nz,L_9A31		;9a10
 	ret			;9a12
-L_9A13:
+ya_bolsa_b6:		; acarreo si ya se tiene (0xE063 bit 6): no se pone en el mostrador
 	ld a,(0e063h)		;9a13   ; 0xE063 bolsas de dinero: bits (b7:501B)
 	bit 6,a		;9a16
 	jr nz,L_9A31		;9a18
 	ret			;9a1a
-L_9A1B:
+ya_bolsa_b7:		; acarreo si ya se tiene (0xE063 bit 7): no se pone en el mostrador
 	ld a,(0e063h)		;9a1b   ; 0xE063 bolsas de dinero: bits (b7:501B)
 	bit 7,a		;9a1e
 	jr nz,L_9A31		;9a20
 	ret			;9a22
-L_9A23:
+ya_bolsa8_b0:		; acarreo si ya se tiene (0xE064 bit 0): no se pone en el mostrador
 	ld a,(0e064h)		;9a23
 	bit 0,a		;9a26
 	jr nz,L_9A31		;9a28
 	ret			;9a2a
-L_9A2B:
+ya_bolsa8_b1:		; acarreo si ya se tiene (0xE064 bit 1): no se pone en el mostrador
 	ld a,(0e064h)		;9a2b
 	bit 1,a		;9a2e
 	ret z			;9a30
 L_9A31:
 	scf			;9a31   ; acarreo: si
 	ret			;9a32
-L_9A33:
+ya_bolsa8_b2:		; acarreo si ya se tiene (0xE064 bit 2): no se pone en el mostrador
 	ld a,(0e064h)		;9a33
 	bit 2,a		;9a36
 	jr nz,L_9A31		;9a38
 	ret			;9a3a
-L_9A3B:
+ya_bolsa8_b3:		; acarreo si ya se tiene (0xE064 bit 3): no se pone en el mostrador
 	ld a,(0e064h)		;9a3b
 	bit 3,a		;9a3e
 	jr nz,L_9A31		;9a40
 	ret			;9a42
-L_9A43:
+ya_bolsa8_b4:		; acarreo si ya se tiene (0xE064 bit 4): no se pone en el mostrador
 	ld a,(0e064h)		;9a43
 	bit 4,a		;9a46
 	jr nz,L_9A31		;9a48
 	ret			;9a4a
-L_9A4B:
+ya_bolsa8_b5:		; acarreo si ya se tiene (0xE064 bit 5): no se pone en el mostrador
 	ld a,(0e064h)		;9a4b
 	bit 5,a		;9a4e
 	jr nz,L_9A31		;9a50
 	ret			;9a52
-L_9A53:
+ya_bolsa8_b6:		; acarreo si ya se tiene (0xE064 bit 6): no se pone en el mostrador
 	ld a,(0e064h)		;9a53
 	bit 6,a		;9a56
 	jr nz,L_9A31		;9a58
@@ -2382,68 +2382,68 @@ kelesis_sprites:		; los 4 sprites de Kelesis (lado +0x1B, paso +0x10; tabla b4:9
 	add a,a			;9c6b
 	add a,a			;9c6c
 	add a,a			;9c6d
-	ld b,(ix+010h)		;9c6e   ; +0x10 paso de la animacion
+	ld b,(ix+010h)		;9c6e   ; + el paso * 2
 	add a,b			;9c71
 	add a,b			;9c72
 	ld e,a			;9c73   ; DE = A
 	ld d,000h		;9c74
 	ld hl,09d29h		;9c76   ; los 4 patrones de b4:9D29
-	add hl,de			;9c79
+	add hl,de			;9c79   ; DE = los 4 patrones
 	ex de,hl			;9c7a
 	ld hl,(0e009h)		;9c7b   ; al final de la lista de sprites
 	ld c,(ix+001h)		;9c7e   ; +0x01 Y
 	ld b,(ix+002h)		;9c81   ; +0x02 X
 	ld (hl),c			;9c84   ; el primero: Y, X, patron, color 3
-	inc hl			;9c85
+	inc hl			;9c85   ; la X
 	ld (hl),b			;9c86   ; al sprite: la X
 	inc hl			;9c87
-	ld a,(de)			;9c88
+	ld a,(de)			;9c88   ; el patron
 	ld (hl),a			;9c89   ; al sprite
 	inc hl			;9c8a
-	ld (hl),003h		;9c8b   ; al sprite: el color
+	ld (hl),003h		;9c8b   ; color 3
 	inc hl			;9c8d
 	ld a,c			;9c8e   ; el segundo: Y + 8, color 9
-	add a,008h		;9c8f
+	add a,008h		;9c8f   ; Y + 8
 	ld (hl),a			;9c91   ; al sprite
 	inc hl			;9c92
 	ld (hl),b			;9c93   ; al sprite: la X
 	inc hl			;9c94
 	inc de			;9c95
-	ld a,(de)			;9c96
+	ld a,(de)			;9c96   ; el segundo patron
 	ld (hl),a			;9c97   ; al sprite
 	inc hl			;9c98
-	ld (hl),009h		;9c99   ; al sprite: el color
+	ld (hl),009h		;9c99   ; color 9
 	inc hl			;9c9b
 	ld a,c			;9c9c   ; el tercero: Y + 12, color 5
-	add a,00ch		;9c9d
+	add a,00ch		;9c9d   ; Y + 12
 	ld (hl),a			;9c9f   ; al sprite
 	inc hl			;9ca0
 	ld (hl),b			;9ca1   ; al sprite: la X
 	inc hl			;9ca2
 	inc de			;9ca3
-	ld a,(de)			;9ca4
+	ld a,(de)			;9ca4   ; el tercer patron
 	ld (hl),a			;9ca5   ; al sprite
 	inc hl			;9ca6
-	ld (hl),005h		;9ca7   ; al sprite: el color
+	ld (hl),005h		;9ca7   ; color 5
 	inc hl			;9ca9
 	ld a,c			;9caa   ; el cuarto: Y + 18, color 7
-	add a,012h		;9cab
+	add a,012h		;9cab   ; Y + 18
 	ld (hl),a			;9cad   ; al sprite
 	inc hl			;9cae
 	ld (hl),b			;9caf   ; al sprite: la X
 	inc hl			;9cb0
 	inc de			;9cb1
-	ld a,(de)			;9cb2
+	ld a,(de)			;9cb2   ; el cuarto patron
 	ld (hl),a			;9cb3   ; al sprite
 	inc hl			;9cb4
-	ld (hl),007h		;9cb5   ; al sprite: el color
+	ld (hl),007h		;9cb5   ; color 7
 	inc hl			;9cb7
 	call 04010h		;9cb8   ; la lista se vuelca ya (0xE00B = sus bytes)
 	ld a,(0e00ch)		;9cbb   ; 0xE00C pagina de la lista de sprites a volcar (b7:527E)
-	ld e,000h		;9cbe
+	ld e,000h		;9cbe   ; el principio de la lista de sprites
 	ld d,a			;9cc0
 	ld (0e009h),de		;9cc1   ; 0xE009 lista de sprites que se llena (b7:5384)
-	ld (0e00bh),hl		;9cc5   ; 0xE00B bytes de sprites a volcar (b7:527E)
+	ld (0e00bh),hl		;9cc5   ; hasta aqui, los bytes a volcar
 	jp 04019h		;9cc8   ; vdp_con_irq: R1 = 0xE2
 kelesis_casa_pon:		; en la puerta (Y 0x90, X 0x5C), mirando arriba, animacion de 4 pasos cada 6 cuadros
 	ld (ix+001h),090h		;9ccb   ; +0x01 Y
@@ -2851,25 +2851,25 @@ nada:		; ret
 	ret			;a001
 hay_pared:		; la casilla de Kelesis + (D filas, E columnas) en el mapa de 0xEE00: acarreo si se puede pasar (menos de 0x10, o de 0x15 con el objeto del bit 2 de 0xE01D) en las dos casillas que pisa
 	ld a,(ix+001h)		;a002   ; fila = (Y - 8) / 16 + D
-	add a,0f8h		;a005
+	add a,0f8h		;a005   ; Y - 8
 	rlca			;a007   ; los 4 bits bajos arriba (* 16)
-	rlca			;a008
+	rlca			;a008   ; / 16 (con los bits bajos arriba en H)
 	rlca			;a009
 	rlca			;a00a
 	ld h,a			;a00b
 	and 00fh		;a00c
-	add a,d			;a00e
+	add a,d			;a00e   ; + las filas que se piden
 	ld b,a			;a00f
 	ld a,(ix+002h)		;a010   ; columna = X / 16 + E
 	rlca			;a013   ; los 4 bits bajos arriba (* 16)
-	rlca			;a014
+	rlca			;a014   ; X / 16
 	rlca			;a015
 	rlca			;a016
 	ld l,a			;a017
 	and 00fh		;a018
-	add a,e			;a01a
+	add a,e			;a01a   ; + las columnas que se piden
 	ld c,a			;a01b
-	ld a,e			;a01c
+	ld a,e			;a01c   ; A' = E (cero: se mueve en Y)
 	ex af,af'			;a01d
 	push hl			;a01e
 	push bc			;a01f
@@ -2877,7 +2877,7 @@ hay_pared:		; la casilla de Kelesis + (D filas, E columnas) en el mapa de 0xEE00
 	pop bc			;a023
 	pop de			;a024
 	ld a,(0e01dh)		;a025   ; el limite: 0x10, o 0x15 con el objeto 2 de 0xE01D
-	bit 2,a		;a028
+	bit 2,a		;a028   ; el objeto del bit 2 deja pasar mas casillas
 	jr nz,L_A030		;a02a
 	ld a,010h		;a02c
 	jr L_A032		;a02e
@@ -2911,21 +2911,21 @@ espada:		; (funcion 6, tipo 2) la espada: solo mientras Kelesis la tiene fuera (
 	res 7,(ix+007h)		;a054   ; +0x07 estado (bit 7: ya preparado)
 	ret			;a058
 L_A059:
-	bit 0,(ix+01bh)		;a059
+	bit 0,(ix+01bh)		;a059   ; la primera vez que sale...
 	call z,espada_sale		;a05d   ; espada_sale: sonido 0x27, color 15, y la posicion y la caja segun el lado
 	ld a,(ix+000h)		;a060   ; la espada normal, la primera vez en esta pasada...
-	cp 002h		;a063
+	cp 002h		;a063   ; la espada del mapa (tipo 2)...
 	jr nz,L_A09F		;a065
-	ld a,(ix+01ch)		;a067
+	ld a,(ix+01ch)		;a067   ; ...que aun no ha dado...
 	or a			;a06a
 	jr nz,L_A09F		;a06b
 	ld a,(0e01dh)		;a06d   ; ...y con el objeto 0 (0xE01D bit 0)...
-	bit 0,a		;a070
+	bit 0,a		;a070   ; ...y con el objeto 0
 	jr z,L_A09F		;a072
 	ld a,(ix+002h)		;a074   ; ...la casilla que toca la punta...
-	cp 0b8h		;a077
+	cp 0b8h		;a077   ; no por fuera de la derecha
 	jr nc,L_A09F		;a079
-	add a,008h		;a07b
+	add a,008h		;a07b   ; la columna de la punta (X + 8) / 16
 	rrca			;a07d   ; los 4 bits altos abajo (/ 16)
 	rrca			;a07e
 	rrca			;a07f
@@ -2933,7 +2933,7 @@ L_A059:
 	and 00fh		;a081
 	ld c,a			;a083
 	ld a,(ix+001h)		;a084   ; +0x01 Y
-	add a,008h		;a087
+	add a,008h		;a087   ; la fila (Y + 8) / 16 - 1
 	rrca			;a089   ; los 4 bits altos abajo (/ 16)
 	rrca			;a08a
 	rrca			;a08b
@@ -2945,9 +2945,9 @@ L_A059:
 	call 0407fh		;a092   ; dir_ee00: HL = 0xEE00 + B*12 + C
 	pop bc			;a095
 	ld d,(hl)			;a096   ; ...si es 0x16 (roca) se golpea
-	ld a,d			;a097
+	ld a,d			;a097   ; la casilla sin sus golpes
 	and 01fh		;a098
-	cp 016h		;a09a
+	cp 016h		;a09a   ; 0x16: roca
 	call z,golpe_roca		;a09c   ; golpe_roca: sonido 0x2A
 L_A09F:
 	call 0407ch		;a09f   ; mueve: segun los bits de +8
@@ -3021,31 +3021,31 @@ DATA_lado_espada:
 
 
 golpe_roca:		; sonido 0x2A; la roca (casilla 0x16) tiene 3 golpes en los bits 6-7: cambia su dibujo (patrones 0xB2 + golpe * 4) y al tercero queda rota (casilla 1, patrones 0x80) y cuenta en 0xE09D
-	ld a,02ah		;a12c
+	ld a,02ah		;a12c   ; sonido 0x2A (el golpe)
 	exx			;a12e
 	call 0404ch		;a12f   ; sonido: pide el sonido A
 	exx			;a132
-	ld (ix+01ch),001h		;a133
+	ld (ix+01ch),001h		;a133   ; un golpe por espadazo (+0x1C)
 	ld a,d			;a137   ; los golpes que lleva (bits 6-7)
-	rlca			;a138
+	rlca			;a138   ; los bits 6-7 (golpes) abajo
 	rlca			;a139
 	ld e,a			;a13a
-	and 003h		;a13b
+	and 003h		;a13b   ; los golpes + 1
 	inc a			;a13d
 	cp 003h		;a13e   ; el tercero: rota
 	jr z,roca_rota		;a140
 	push af			;a142   ; un golpe mas en la casilla
-	ld d,a			;a143
+	ld d,a			;a143   ; D = los golpes nuevos
 	ld a,e			;a144
-	and 0fch		;a145
+	and 0fch		;a145   ; la casilla con los golpes nuevos...
 	or d			;a147
-	rrca			;a148
+	rrca			;a148   ; ...en su sitio (bits 6-7)
 	rrca			;a149
-	ld (hl),a			;a14a
+	ld (hl),a			;a14a   ; a la tabla de casillas
 	call 04076h		;a14b   ; su sitio en la VRAM (0x4076)
 	call 04010h		;a14e   ; vdp_sin_irq: R1 = 0xC2
 	pop af			;a151   ; los 4 patrones de la roca golpeada
-	dec a			;a152
+	dec a			;a152   ; los 4 patrones de esa roca: 0xB2 + (golpes - 1) * 4
 	add a,a			;a153   ; * 4
 	add a,a			;a154
 	add a,0b2h		;a155
@@ -3055,7 +3055,7 @@ golpe_roca:		; sonido 0x2A; la roca (casilla 0x16) tiene 3 golpes en los bits 6-
 	ld a,b			;a15c
 	inc hl			;a15d
 	call 0004dh		;a15e   ; BIOS WRTVRM - Writes data in VRAM
-	ld de,0001fh		;a161
+	ld de,0001fh		;a161   ; la fila de abajo
 	add hl,de			;a164
 	inc b			;a165
 	ld a,b			;a166
@@ -3401,54 +3401,54 @@ L_A3DB:
 	ld b,(ix+001h)		;a3de   ; +0x01 Y
 	ld c,(ix+002h)		;a3e1   ; +0x02 X
 	ld a,b			;a3e4
-	add a,0f0h		;a3e5
+	add a,0f0h		;a3e5   ; Y - 16
 	ld (hl),a			;a3e7   ; al sprite
 	inc hl			;a3e8
 	ld (hl),c			;a3e9   ; al sprite: la Y
 	inc hl			;a3ea
-	ld a,(de)			;a3eb   ; el patron
+	ld a,(de)			;a3eb   ; el primer patron
 	inc de			;a3ec
 	ld (hl),a			;a3ed   ; al sprite
 	inc hl			;a3ee
 	ex af,af'			;a3ef
-	ld a,(ix+004h)		;a3f0   ; +0x04 color del sprite
+	ld a,(ix+004h)		;a3f0   ; el color de la ficha
 	ld (hl),a			;a3f3
 	ex af,af'			;a3f4
 	inc hl			;a3f5
 	ld a,b			;a3f6
-	add a,0f8h		;a3f7
+	add a,0f8h		;a3f7   ; Y - 8
 	ld (hl),a			;a3f9   ; al sprite
 	inc hl			;a3fa
 	ld (hl),c			;a3fb   ; al sprite: la Y
 	inc hl			;a3fc
-	ld a,(de)			;a3fd   ; el patron
+	ld a,(de)			;a3fd   ; el segundo patron
 	inc de			;a3fe
 	ld (hl),a			;a3ff   ; al sprite
 	inc hl			;a400
-	ld (hl),009h		;a401   ; al sprite: el color
+	ld (hl),009h		;a401   ; color 9
 	inc hl			;a403
 	ld a,b			;a404
-	add a,0fch		;a405
+	add a,0fch		;a405   ; Y - 4
 	ld (hl),a			;a407   ; al sprite
 	inc hl			;a408
 	ld (hl),c			;a409   ; al sprite: la Y
 	inc hl			;a40a
-	ld a,(de)			;a40b   ; el patron
+	ld a,(de)			;a40b   ; el tercer patron
 	inc de			;a40c
 	ld (hl),a			;a40d   ; al sprite
 	inc hl			;a40e
-	ld (hl),005h		;a40f   ; al sprite: el color
+	ld (hl),005h		;a40f   ; color 5
 	inc hl			;a411
 	ld a,b			;a412
-	add a,002h		;a413
+	add a,002h		;a413   ; Y + 2
 	ld (hl),a			;a415   ; al sprite
 	inc hl			;a416
 	ld (hl),c			;a417   ; al sprite: la Y
 	inc hl			;a418
-	ld a,(de)			;a419
+	ld a,(de)			;a419   ; el cuarto patron
 	ld (hl),a			;a41a   ; al sprite
 	inc hl			;a41b
-	ld (hl),007h		;a41c   ; al sprite: el color
+	ld (hl),007h		;a41c   ; color 7
 	inc hl			;a41e
 	ld (0e009h),hl		;a41f   ; 0xE009 lista de sprites que se llena (b7:5384)
 	ld a,018h		;a422   ; su caja (forma 0x18)
@@ -3476,12 +3476,12 @@ L_A44E:
 	ld a,0e3h		;a450
 	ld (ix+01eh),a		;a452
 cuenta_espada:		; +0x1E baja; al llegar a 0 en los bits bajos, 0x80 o 0
-	ld a,(ix+01eh)		;a455
+	ld a,(ix+01eh)		;a455   ; la cuenta de la espada (bits bajos de +0x1E)
 	dec a			;a458
 	ld b,a			;a459
-	and 00fh		;a45a
+	and 00fh		;a45a   ; acabada?
 	jr z,L_A464		;a45c
-	ld (ix+01eh),b		;a45e
+	ld (ix+01eh),b		;a45e   ; aun no
 	jp L_A3BA		;a461
 L_A464:
 	bit 5,b		;a464
@@ -3528,21 +3528,21 @@ DATA_sprites_sala:
 
 
 dir_vram:		; HL = la VRAM de la tabla de nombres de la posicion H (Y), L (X)
-	srl h		;a4c4
+	srl h		;a4c4   ; H = Y / 8
 	srl h		;a4c6
 	srl h		;a4c8
-	srl l		;a4ca
+	srl l		;a4ca   ; L = X / 8
 	srl l		;a4cc
 	srl l		;a4ce
 	ld c,l			;a4d0
 	ld b,h			;a4d1
-	ld hl,037e0h		;a4d2
+	ld hl,037e0h		;a4d2   ; 0x37E0 + (fila + 1) * 0x20...
 	ld de,00020h		;a4d5
 	inc b			;a4d8
 L_A4D9:
 	add hl,de			;a4d9
 	djnz L_A4D9		;a4da
-	add hl,bc			;a4dc
+	add hl,bc			;a4dc   ; ...+ columna
 	ret			;a4dd
 sale_sala:		; quita las vueltas; con los 8 jefes vencidos (0xE01E = 0xFF) EL FINAL (b6 funcion 0); si no, b4:A4ED
 	pop bc			;a4de
@@ -3712,13 +3712,13 @@ L_A633:
 	ld e,a			;a63c
 	ld hl,0a72eh		;a63d
 L_A640:
-	add hl,de			;a640
+	add hl,de			;a640   ; la entrada de la tabla
 	ld a,(hl)			;a641
-	cp 001h		;a642
+	cp 001h		;a642   ; 1: el mismo lado
 	jr z,L_A657		;a644
-	cp 002h		;a646
+	cp 002h		;a646   ; 2: el lado contrario
 	jr z,L_A64F		;a648
-	ld (ix+01bh),a		;a64a
+	ld (ix+01bh),a		;a64a   ; si no, ese lado
 	jr L_A657		;a64d
 L_A64F:
 	ld a,(ix+01bh)		;a64f
@@ -4238,17 +4238,17 @@ L_AA79:
 	ld (ix+001h),h		;aa7d   ; +0x01 Y
 	ld (ix+005h),l		;aa80   ; +0x05 fraccion de la Y
 sprites_lado:		; los 4 sprites de Kelesis en la cueva de lado (espada cargada: b4:ABD0/ABD4; si no, el paso por la velocidad: b4:ABC0)
-	ld a,(ix+024h)		;aa83
+	ld a,(ix+024h)		;aa83   ; +0x24 distinto de 0: los otros sprites
 	or a			;aa86
 	jr nz,sprites_lado_b		;aa87
-	bit 7,(ix+01eh)		;aa89
+	bit 7,(ix+01eh)		;aa89   ; la espada cargada?
 	jr z,L_AAA1		;aa8d
-	bit 6,(ix+01eh)		;aa8f
+	bit 6,(ix+01eh)		;aa8f   ; bit 6: el primer dibujo (b4:ABD0)...
 	jr z,L_AA9B		;aa93
 	ld de,0abd0h		;aa95
 	jp L_A3DB		;aa98
 L_AA9B:
-	ld de,0abd4h		;aa9b
+	ld de,0abd4h		;aa9b   ; ...si no, el segundo (b4:ABD4)
 	jp L_A3DB		;aa9e
 L_AAA1:
 	ld h,(ix+010h)		;aaa1   ; +0x10 paso de la animacion
@@ -4272,17 +4272,17 @@ L_AABA:
 	ex de,hl			;aac5
 	jp L_A3DB		;aac6
 sprites_lado_b:		; con +0x24: b4:ABDC, ABE0 o ABD8
-	bit 7,(ix+01eh)		;aac9
+	bit 7,(ix+01eh)		;aac9   ; la espada cargada?
 	jr z,L_AADF		;aacd
 	bit 6,(ix+01eh)		;aacf
 	jr z,L_AADA		;aad3
-	ld de,0abdch		;aad5
+	ld de,0abdch		;aad5   ; b4:ABDC
 	jr sprites_4		;aad8
 L_AADA:
-	ld de,0abe0h		;aada
+	ld de,0abe0h		;aada   ; b4:ABE0
 	jr sprites_4		;aadd
 L_AADF:
-	ld de,0abd8h		;aadf
+	ld de,0abd8h		;aadf   ; sin espada: b4:ABD8
 	jr sprites_4		;aae2
 espada_cargada_lado:		; sonido 0x27 y +0x1E = 0xC7
 	ld a,027h		;aae4
@@ -4328,51 +4328,51 @@ sprites_4:		; 4 sprites (Y - 10, Y - 2, Y + 5, Y + 9; colores 3, 9, 5, 7) con lo
 	ld b,(ix+001h)		;ab36   ; +0x01 Y
 	ld c,(ix+002h)		;ab39   ; +0x02 X
 	ld a,b			;ab3c
-	add a,0f6h		;ab3d
+	add a,0f6h		;ab3d   ; Y - 10
 	ld (hl),a			;ab3f   ; al sprite
 	inc hl			;ab40
 	ld (hl),c			;ab41   ; al sprite: la Y
 	inc hl			;ab42
-	ld a,(de)			;ab43   ; el patron
+	ld a,(de)			;ab43   ; el primer patron
 	inc de			;ab44
 	ld (hl),a			;ab45   ; al sprite
 	inc hl			;ab46
-	ld (hl),003h		;ab47   ; al sprite: el color
+	ld (hl),003h		;ab47   ; color 3
 	inc hl			;ab49
 	ld a,b			;ab4a
-	add a,0feh		;ab4b
+	add a,0feh		;ab4b   ; Y - 2
 	ld (hl),a			;ab4d   ; al sprite
 	inc hl			;ab4e
 	ld (hl),c			;ab4f   ; al sprite: la Y
 	inc hl			;ab50
-	ld a,(de)			;ab51   ; el patron
+	ld a,(de)			;ab51   ; el segundo patron
 	inc de			;ab52
 	ld (hl),a			;ab53   ; al sprite
 	inc hl			;ab54
-	ld (hl),009h		;ab55   ; al sprite: el color
+	ld (hl),009h		;ab55   ; color 9
 	inc hl			;ab57
 	ld a,b			;ab58
-	add a,005h		;ab59
+	add a,005h		;ab59   ; Y + 5
 	ld (hl),a			;ab5b   ; al sprite
 	inc hl			;ab5c
 	ld (hl),c			;ab5d   ; al sprite: la Y
 	inc hl			;ab5e
-	ld a,(de)			;ab5f   ; el patron
+	ld a,(de)			;ab5f   ; el tercer patron
 	inc de			;ab60
 	ld (hl),a			;ab61   ; al sprite
 	inc hl			;ab62
-	ld (hl),005h		;ab63   ; al sprite: el color
+	ld (hl),005h		;ab63   ; color 5
 	inc hl			;ab65
 	ld a,b			;ab66
-	add a,009h		;ab67
+	add a,009h		;ab67   ; Y + 9
 	ld (hl),a			;ab69   ; al sprite
 	inc hl			;ab6a
 	ld (hl),c			;ab6b   ; al sprite: la Y
 	inc hl			;ab6c
-	ld a,(de)			;ab6d
+	ld a,(de)			;ab6d   ; el cuarto patron
 	ld (hl),a			;ab6e   ; al sprite
 	inc hl			;ab6f
-	ld (hl),007h		;ab70   ; al sprite: el color
+	ld (hl),007h		;ab70   ; color 7
 	inc hl			;ab72
 	ld (0e009h),hl		;ab73   ; 0xE009 lista de sprites que se llena (b7:5384)
 	ld a,020h		;ab76

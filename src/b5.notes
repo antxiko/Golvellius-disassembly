@@ -1,14 +1,191 @@
+B 0x8000 ===== el banco 5: las cuevas (mapas de b5:881F) y los 8 jefes (funciones 12-19) =====
+D 0x8000 0x802C funciones  las 22 funciones del banco 5 (A = 0xA0 + n)
+F 0x8000 w8
+B 0x802C ===== las cuevas: el mapa son filas de una palabra (12 casillas en los 12 bits altos, el enemigo en los 4 bajos) =====
+L 0x802C cueva_vertical  (funcion 0) la cueva vista desde arriba que avanza hacia arriba: el mapa de la cueva 0xE05A (b5:881F) y su largo (b5:8835), 13 filas pintadas, la musica (0x1A; 0x0A en la 9), Kelesis tipo 0x1C y la espada 0x1D; al bucle de la cueva (b7:41DB)
+C 0x802C fila 0 (0xE05B) y la cuenta de 0xE042
+C 0x8035 el mapa de la cueva (b5:881F) a 0xE05D
+C 0x8047 cuantas filas tiene (b5:8835) a 0xE068
+C 0x8052 las casillas en 0xD900 (24 columnas)
+C 0x8058 pantalla apagada, sin objetos ni sprites, la zona a espacios y los graficos de la cueva
+C 0x8070 13 filas: la de arriba de cada vez
+C 0x807C la musica de la cueva: 0x0A en la 9, 0x1A en las demas
+C 0x808C Kelesis y la espada de las cuevas (tipos 0x1C, 0x1D)
+C 0x8095 las 24 filas a la pantalla
+L 0x809B cueva_lado  (funcion 0x0A) la cueva de lado que avanza a la derecha: lo mismo con columnas (b5:8748); musica 0x11 (0x07 en la 10, 0x01 sin jefe, 0x1C con el jefe 7), Kelesis tipo 0x28 y espada 0x29; al bucle del jefe (b7:422C)
+C 0x80C1 la columna 0 del desplazamiento (0xE058)
+C 0x80DD 13 columnas
+C 0x80E9 la musica: sin jefe (8) 0x01, con el jefe 7 (GOLVELLIUS) 0x1C, la cueva 10 0x07, las demas 0x11
+L 0x811B bloque_mueve  (funcion 4) un bloque grande de casillas (el objeto IX, forma +3 en b5:8266) que se mueve: borra la fila o columna que deja (con el suelo de mosaico) y repinta el bloque
+C 0x811B la fila nueva (Y / 8) es la de antes (+0x1D)?
+C 0x8136 la fila que queda al descubierto...
+C 0x8143 ...con el suelo: 0x20 + (fila & 3) * 4 + (columna & 3) ^ 2
+C 0x8160 la columna nueva (X / 8) es la de antes (+0x1E)?
+C 0x817B la columna que queda al descubierto, con el suelo
+L 0x81A5 bloque_pinta  (funcion 6) el bloque en su sitio: fila +0x1D = Y / 8, columna +0x1E = X / 8, sus casillas (b5:8266: alto, ancho y los patrones; 0x20 = el suelo de mosaico)
+C 0x81C1 la forma (+3) en la tabla b5:8266
+C 0x81D4 D = alto, E = ancho
+C 0x81E9 los patrones de la fila; 0x20 se cambia por el suelo
+L 0x81FF suelo_mosaico  A = el patron del suelo de la casilla E: 0x20 + (fila & 3) * 4 + (columna & 3)
+L 0x820D bloque_borra  (funcion 0x0B) el sitio del bloque (alto +0x1B, ancho +0x1C) al suelo de mosaico
+L 0x824D bloque_tam  (funcion 5) +0x1B y +0x1C = el alto y el ancho de la forma +3
+D 0x8266 0x85CC bloques  las formas de los bloques grandes: punteros y, en cada una, alto, ancho y sus patrones
+L 0x85CC fila_cueva  (funcion 1) la fila siguiente del mapa (0xE05B < 0xE068): el enemigo de la fila (byte bajo) a 0xE053 y las 12 casillas a 0xD900 de (0xE058)
+C 0x85CC la fila siguiente...
+C 0x85D1 ...si quedan (0xE068)
+C 0x85D9 se acabo el mapa: 0xE05B = 0
+C 0x85E4 la palabra de la fila: E = bajo, D = alto
+C 0x85ED el byte bajo a 0xE053: el enemigo de la fila (b7:4A66)
+C 0x85F5 el bit 15: el suelo con dibujo (0xE067)
+C 0x85FB la primera casilla siempre pared
+C 0x85FD 12 casillas de 2 patrones
+L 0x8606 sube_fila  (funcion 3) 0xE058 sube una fila de casillas (24 bytes) en el bufer circular de 0xD900
+L 0x8614 casilla  la casilla siguiente de DE (el bit que sale): pared = los patrones 0x80-0x83, con los bordes de las de alrededor (0x88-0x8C); si no, el suelo (0x84-0x87 con 0xE067, si no 0x20)
+C 0x861C pared: 0x80 0x81 / 0x82 0x83
+C 0x8633 la casilla de la izquierda: si no es pared, su borde derecho (0x88)
+C 0x8647 la de abajo: su borde de arriba (0x8B, 0x8C o 0x89)
+C 0x8669 la de la derecha: su borde (0x8A)
+L 0x868B casilla_suelo  el suelo: con 0xE067 los patrones 0x84-0x87; sin el, espacios
+L 0x86B1 vuelta_bufer  HL dentro del bufer circular de 0xD900 (0x2A0 bytes): acarreo si ha dado la vuelta
+L 0x86CD pinta_cueva_v  (funcion 2) las 24 filas del bufer a la pantalla
+L 0x86FF pinta_cueva_l  (funcion 7) la pantalla de la cueva de lado: 24 filas de 24 columnas del bufer de 32 (desde la columna 0xE058 - 26)
+L 0x8748 columna_cueva  (funcion 8) la columna siguiente del mapa de lado: como la fila, pero de abajo arriba en la columna 0xE058 de 0xDBC0
+L 0x878D avanza_columna  (funcion 9) 0xE058 + 1 (vuelta en 32)
+L 0x8797 casilla_lado  la casilla de la columna: pared (0x80-0x83) con sus bordes, o el suelo
+D 0x881F 0x8835 mapas_cueva  los mapas de las 11 cuevas (0xE05A)
+F 0x881F w11
+D 0x8835 0x884B largo_cueva  las filas (o columnas) de cada mapa
+F 0x8835 w11
+B 0xB7D7 ===== los 8 jefes (tipos 0x20-0x27, b7:5E96): un bloque grande de casillas del fondo (b5 funciones 4-6); cada golpe de espada les quita 0xE020 + 1 de vida (b7:5919) =====
+L 0xB7D7 jefe_desva  DESVA (jefe 0): va de lado a lado; cada 0x80 cuadros se para y suelta un tipo 0x41
+C 0xB7D7 ya preparado?
+L 0xB836 jefe_desva_pon  DESVA (jefe 0) la primera vez: vida 16, dano 14, su musica (sonido 0x03), su forma (b5 funciones 5 y 6); si ya esta vencido (0xE01E), la sala queda vacia (b5:BED5)
+L 0xB898 jefe_cypa  CYPA (jefe 1): aparece en un sitio al azar, dispara 3 tipo 0x42 en abanico hacia Kelesis (sonido 0x32) y desaparece
+C 0xB898 ya preparado?
+L 0xB90B jefe_cypa_pon  CYPA (jefe 1) la primera vez: vida 21, dano 12, su musica (sonido 0x13), su forma (b5 funciones 5 y 6); si ya esta vencido (0xE01E), la sala queda vacia (b5:BED5)
+L 0xB946 jefe_talbur  TALBUR (jefe 2): persigue a Kelesis por la mitad de arriba; de vez en cuando se para y suelta 3 tipo 0x64 (sonido 0x35)
+C 0xB946 ya preparado?
+L 0xB9E9 jefe_talbur_pon  TALBUR (jefe 2) la primera vez: vida 25, dano 20, su musica (sonido 0x12), su forma (b5 funciones 5 y 6); si ya esta vencido (0xE01E), la sala queda vacia (b5:BED5)
+L 0xBA59 jefe_fothbus  FOTHBUS (jefe 3): se mueve y cada 0x20 cuadros suelta un tipo 0x43
+C 0xBA59 ya preparado?
+L 0xBA78 jefe_fothbus_pon  FOTHBUS (jefe 3) la primera vez: vida 33, dano 35, su musica (sonido 0x15), su forma (b5 funciones 5 y 6); si ya esta vencido (0xE01E), la sala queda vacia (b5:BED5)
+L 0xBACA jefe_walso  WALSO (jefe 4): va de lado a lado y cuando Kelesis pasa por debajo se deja caer y vuelve a subir
+C 0xBACA ya preparado?
+L 0xBB53 jefe_walso_pon  WALSO (jefe 4) la primera vez: vida 50, dano 50, su musica (sonido 0x16), su forma (b5 funciones 5 y 6); si ya esta vencido (0xE01E), la sala queda vacia (b5:BED5)
+L 0xBBB5 jefe_jespa  JESPA (jefe 5): rebota por la sala cambiando de direccion al azar y suelta tipo 0x44
+C 0xBBB5 ya preparado?
+L 0xBC09 jefe_jespa_pon  JESPA (jefe 5) la primera vez: vida 68, dano 23, su musica (sonido 0x19), su forma (b5 funciones 5 y 6); si ya esta vencido (0xE01E), la sala queda vacia (b5:BED5)
+L 0xBC5F jefe_haidee  HAIDEE (jefe 6): rebota, se para y suelta tipo 0x45
+C 0xBC5F ya preparado?
+L 0xBD18 jefe_haidee_pon  HAIDEE (jefe 6) la primera vez: vida 90, dano 63, su musica (sonido 0x18), su forma (b5 funciones 5 y 6); si ya esta vencido (0xE01E), la sala queda vacia (b5:BED5)
+L 0xBD76 jefe_golvellius  GOLVELLIUS (jefe 7): se mueve; con Kelesis delante embiste hacia abajo, o se para y suelta tipo 0x46
+C 0xBD76 ya preparado?
+L 0xBE79 jefe_golvellius_pon  GOLVELLIUS (jefe 7) la primera vez: vida 138, dano 113, su musica (sonido 0x0D), su forma (b5 funciones 5 y 6)
+L 0xBED5 jefe_ya_vencido  el jefe de esta sala ya estaba vencido: sonido 0x09, 0xE0A0 = 0 y se quita
+C 0xB82E el bloque se mueve (b5 funcion 4)
+C 0xB833 el golpe de la espada (b7:5919)
+C 0xB812 un tipo 0x41
+C 0xB8C9 hacia Kelesis: tres disparos (direccion - 1, la misma, + 1)
+C 0xB8EF un sitio al azar: X 0x10-0x8F, Y 0x20-0x3F
+C 0xB96D el destino: Kelesis (sin bajar de 0x10)
+C 0xB992 sin pasar de Y 0x56 ni salirse por los lados
+C 0xB9C5 tres tipo 0x64 (C = 1, 2, 3)
+C 0xBAF5 Kelesis debajo (X a menos de 0x18)?
+C 0xBB10 se deja caer (velocidad Y 3)
+C 0xBB1A cayendo: hasta Y 0x52, luego sube
+C 0xBBC0 una direccion al azar cada 0x40 cuadros
+C 0xBBF2 cada 0x20 cuadros un tipo 0x44
+C 0xBD08 cada 16 cuadros parado, un tipo 0x45
+C 0xBD90 Kelesis delante (X a menos de 0x28)?
+C 0xBDA1 en la mitad de arriba: embiste hacia abajo
+C 0xBDCC abajo: se para y suelta un tipo 0x46
+L 0xBEE1 pausa  (funcion 0x15, cada cuadro) la tecla STOP (fila 7 bit 4) pausa el juego: con SELECT pulsada a la vez (bit 6) sin el letrero; si no, "PAUSE" parpadea cada 16 cuadros en el marcador; otro STOP sigue
+C 0xBEE3 0xE07F: bit 7 = STOP ya contada (se espera a soltarla), bits 0-4 la cuenta del parpadeo
+C 0xBEE9 STOP sin pulsar: se puede volver a contar
+C 0xBEF0 sigue pulsada desde antes: nada
+C 0xBEF3 0xE0A7 = 1: se ha pausado alguna vez en esta pantalla (b4:9604)
+C 0xBEFA SELECT tambien?
+C 0xBF02 b1 funcion 5: el sonido en pausa
+C 0xBF07 guarda lo que hay en el marcador donde va "PAUSE" (0x396A, 5 letras)
+C 0xBF13 cada 16 cuadros...
+C 0xBF1B ..."PAUSE" (b5:BF87)...
+C 0xBF2D ...o lo de antes
+C 0xBF3E al seguir, lo de antes en su sitio
+L 0xBF4A espera_stop  un cuadro de pausa: cuenta el parpadeo; con STOP pulsada de nuevo (despues de soltarla) b1 funcion 4 y acarreo
+C 0xBF4F la cuenta del parpadeo (bits 0-4)
+C 0xBF58 la fila 7
+C 0xBF67 otra vez STOP: b1 funcion 4 (el sonido sigue)
+C 0xBF71 soltada: ya se puede volver a pulsar
+C 0xBF76 un cuadro (halt con la interrupcion)
+L 0xBF7C pausa_limpia  la pausa con SELECT: sin el letrero
+D 0xBF87 0xC000 txt_pause  "PAUSE" y relleno 0xFF hasta el final del banco
+C 0x8123 la misma fila: nada
+C 0x8128 la fila de arriba o la de abajo (+ alto - 1) segun hacia donde va
+C 0x8168 la misma columna: nada
+C 0x816D la columna de la izquierda o la de la derecha
+C 0x8181 B = el alto
+C 0x8184 el suelo de mosaico de esa casilla
+C 0x8196 una casilla de la columna...
+C 0x819A ...y la de debajo
+C 0x81FF la columna & 3
+C 0x8203 la fila & 3, * 4
+C 0x820A + 0x20
+C 0x8223 el suelo: 0x20 + (fila & 3) * 4
+C 0x8230 E casillas de la fila
+C 0x8237 el patron del mosaico
+C 0x823C la fila siguiente
+C 0x8240 su suelo
+C 0x868B 0xE067: suelo con dibujo?
+C 0x8691 los patrones 0x84 0x85 / 0x86 0x87
+C 0x86A2 vacio: 0x20
+C 0x86B1 por debajo de 0xD900 + 0x2A0...
+C 0x86B8 ...y por encima de 0xD900
+C 0x86C1 pasado el final: vuelve al principio
+C 0x86C7 antes del principio: al final
+C 0x8729 una casilla del bufer
+C 0x872F al llegar a la columna 32, vuelve a la 0
+C 0x873C la fila siguiente del bufer
+C 0x875C la columna siguiente
+C 0x8767 la palabra
+C 0x8769 el enemigo de la columna (0xE053)
+C 0x876E el suelo con dibujo (0xE067)
+C 0x8774 la primera casilla siempre pared
+C 0x8776 desde abajo (0xDBC0) en la columna 0xE058
+C 0x8780 12 casillas, subiendo de 2 en 2 filas (0x40)
+C 0x8797 la casilla siguiente (el bit que sale)
+C 0x87A0 pared: 0x80 0x81 / 0x82 0x83
+C 0x87AF la casilla de al lado: su borde
+C 0x87C8 la de abajo: su borde de arriba
+C 0x87E7 la de la derecha: su borde
+C 0x87FD 0xE067: suelo con dibujo?
+C 0x8803 los patrones 0x84-0x87
+C 0x8812 vacio: 0x20
+C 0x87E8 en la misma fila
+C 0x87EB pared o vacio: nada
+C 0x87F5 si no, a vacio
+C 0x87F8 y la de su derecha, borde 0x8A
+C 0x85E0 la fila nueva
+C 0x85E6 + el mapa (0xE05D)
+C 0x85F2 en el bufer (0xE058)
+C 0x8602 la casilla siguiente (2 patrones)
+C 0x8609 una fila de 24 hacia arriba
+C 0x8610 0xE058 nuevo
+C 0x86D0 desde 3 filas por debajo (0x60)
+C 0x86E1 24 filas de la zona de juego
+C 0x86EB 24 columnas
+C 0x86F5 la vuelta del bufer
+C 0x8702 la columna de la izquierda: 0xE058 - 26 (vuelta en 32)
+C 0x870A E = las que quedan hasta la columna 32
 # --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
-C 0x8035 0xE05A grupo de graficos (b7:499F)
 C 0x8039 DE = A
 C 0x8040 HL = la palabra de (HL)
 C 0x804b HL = la palabra de (HL)
-C 0x8058 pantalla_off: R1 = 0x80
 C 0x805b borra_objetos: los 32 objetos de 0xD000 a cero
 C 0x805f 0xE00B bytes de sprites a volcar (b7:527E)
 C 0x806a limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
 C 0x806d graficos_a: los patrones de sprite y del fondo del grupo 0xE05A y los sprites de b
-C 0x807c 0xE05A grupo de graficos (b7:499F)
+C 0x8073 fila_cueva
+C 0x8076 sube_fila
 C 0x8089 sonido 0x1A
 C 0x808e 0xD000 Kelesis (objeto 0)
 C 0x8092 0xD030 la espada (objeto 1)
@@ -22,31 +199,29 @@ C 0x80c8 borra_objetos: los 32 objetos de 0xD000 a cero
 C 0x80cc 0xE00B bytes de sprites a volcar (b7:527E)
 C 0x80d7 limpia_24x24: pone a 0x20 las 24 primeras columnas de las 24 filas de la tabla de no
 C 0x80da graficos_b: como graficos_a con otro juego
-C 0x80e9 0xE06B jefe de la sala (b7:4834)
+C 0x80e0 columna_cueva
+C 0x80e3 avanza_columna
 C 0x80f4 0xE05A grupo de graficos (b7:499F)
 C 0x8109 sonido 0x1C
 C 0x810e 0xD000 Kelesis (objeto 0)
 C 0x8112 0xD030 la espada (objeto 1)
+C 0x8115 pinta_cueva_l
 C 0x8118 bucle_jefe: el bucle con 0xE05B y la cuenta de 0xE042 por la velocidad de 0xD00C-0
-C 0x811b +0x01 Y
-C 0x8136 dir_nombre: HL = 0x3800 + B*0x20 + C
 C 0x8139 vdp_sin_irq: R1 = 0xC2
 C 0x813f el puerto de escritura del VDP (0x98)
 C 0x8142 en C
 C 0x815d vdp_con_irq: R1 = 0xE2
-C 0x8160 +0x02 X
-C 0x817b dir_nombre: HL = 0x3800 + B*0x20 + C
 C 0x817e vdp_sin_irq: R1 = 0xC2
 C 0x81a2 vdp_con_irq: R1 = 0xE2
 C 0x81a5 +0x01 Y
 C 0x81a8 +0x02 X
 C 0x81bd dir_nombre: HL = 0x3800 + B*0x20 + C
-C 0x81c1 +0x03 patron del sprite
 C 0x81c5 DE = A
 C 0x81cc HL = la palabra de (HL)
 C 0x81d0 el puerto de escritura del VDP (0x98)
 C 0x81d3 en C
 C 0x81da vdp_sin_irq: R1 = 0xC2
+C 0x81ec suelo_mosaico: A = el patron del suelo de la casilla E
 C 0x81fc vdp_con_irq: R1 = 0xE2
 C 0x820d vdp_sin_irq: R1 = 0xC2
 C 0x8216 dir_nombre: HL = 0x3800 + B*0x20 + C
@@ -58,15 +233,21 @@ C 0x8251 HL = A
 C 0x8258 HL = la palabra de (HL)
 C 0x85d4 sin acarreo
 C 0x85d5 HL - DE
+C 0x85ff casilla: la casilla siguiente de DE
+C 0x860d vuelta_bufer: HL dentro del bufer circular de 0xD900
 C 0x862a sin acarreo
 C 0x862b HL - DE
+C 0x862e vuelta_bufer: HL dentro del bufer circular de 0xD900
 C 0x8644 sin acarreo
 C 0x8645 HL - DE
+C 0x864b vuelta_bufer: HL dentro del bufer circular de 0xD900
+C 0x866a vuelta_bufer: HL dentro del bufer circular de 0xD900
 C 0x86a4 al sprite
 C 0x86ab al sprite
 C 0x86c5 acarreo: si
 C 0x86cb acarreo: si
 C 0x86cd vdp_sin_irq: R1 = 0xC2
+C 0x86d7 vuelta_bufer: HL dentro del bufer circular de 0xD900
 C 0x86da el puerto de escritura del VDP (0x98)
 C 0x86dd en C
 C 0x86ee espera para el VDP
@@ -78,8 +259,8 @@ C 0x872a espera para el VDP
 C 0x8745 vdp_con_irq: R1 = 0xE2
 C 0x8750 sin acarreo
 C 0x8751 HL - DE
+C 0x8782 casilla_lado: la casilla de la columna
 C 0x8814 al sprite
-C 0xb7d7 +0x07 estado (bit 7: ya preparado)
 C 0xb7e3 +0x0C velocidad X (alta)
 C 0xb7e9 +0x02 X
 C 0xb7f0 +0x0C velocidad X (alta)
@@ -89,9 +270,9 @@ C 0xb80e +0x03 patron del sprite
 C 0xb814 hijo: A = tipo
 C 0xb825 +0x03 patron del sprite
 C 0xb82b mueve: segun los bits de +8
-C 0xb830 b5 funcion 0x04
-C 0xb833 golpe_jefe
+C 0xb830 b5 funcion 0x04: bloque_mueve
 C 0xb836 0xE01E jefes vencidos (b7:593D)
+C 0xb83b jefe_ya_vencido: el jefe de esta sala ya estaba vencido
 C 0xb83e +0x01 Y
 C 0xb842 +0x02 X
 C 0xb846 +0x03 patron del sprite
@@ -109,25 +290,23 @@ C 0xb87a +0x12 tabla de animacion (baja)
 C 0xb87e +0x13 tabla de animacion (alta)
 C 0xb882 +0x07 estado (bit 7: ya preparado)
 C 0xb888 sonido 0x03
-C 0xb88d b5 funcion 0x05
-C 0xb892 b5 funcion 0x06
-C 0xb898 +0x07 estado (bit 7: ya preparado)
-C 0xb8ab b5 funcion 0x0B
+C 0xb88d b5 funcion 0x05: bloque_tam
+C 0xb892 b5 funcion 0x06: bloque_pinta
+C 0xb8ab b5 funcion 0x0B: bloque_borra
 C 0xb8b8 golpe_jefe
 C 0xb8bb +0x03 patron del sprite
-C 0xb8c1 b5 funcion 0x06
+C 0xb8c1 b5 funcion 0x06: bloque_pinta
 C 0xb8c6 sonido 0x32
-C 0xb8c9 hacia_jugador: E = la direccion
 C 0xb8d1 hijo_c: como hijo, con +0x1A = C
 C 0xb8d9 hijo_c: como hijo, con +0x1A = C
 C 0xb8e1 hijo_c: como hijo, con +0x1A = C
 C 0xb8e4 golpe_jefe
-C 0xb8ef azar: un numero al azar en 0xE006-0xE007, revuelto con R
 C 0xb8f7 +0x02 X
 C 0xb8ff +0x01 Y
 C 0xb902 +0x03 patron del sprite
-C 0xb908 b5 funcion 0x06
+C 0xb908 b5 funcion 0x06: bloque_pinta
 C 0xb90b 0xE01E jefes vencidos (b7:593D)
+C 0xb910 jefe_ya_vencido: el jefe de esta sala ya estaba vencido
 C 0xb913 +0x01 Y
 C 0xb917 +0x02 X
 C 0xb91b +0x03 patron del sprite
@@ -136,23 +315,21 @@ C 0xb92b +0x20 vida
 C 0xb92f +0x21 dano que hace
 C 0xb933 +0x07 estado (bit 7: ya preparado)
 C 0xb939 sonido 0x13
-C 0xb93e b5 funcion 0x05
-C 0xb943 b5 funcion 0x06
-C 0xb946 +0x07 estado (bit 7: ya preparado)
+C 0xb93e b5 funcion 0x05: bloque_tam
+C 0xb943 b5 funcion 0x06: bloque_pinta
+C 0xb94a jefe_talbur_pon: TALBUR
 C 0xb961 +0x03 patron del sprite
-C 0xb967 b5 funcion 0x06
+C 0xb967 b5 funcion 0x06: bloque_pinta
 C 0xb96a golpe_jefe
-C 0xb96d 0xD001 Y de Kelesis
 C 0xb97f 0xD002 X de Kelesis
 C 0xb989 hacia: E = la direccion
 C 0xb98c velocidad: E = direccion
 C 0xb98f mueve: segun los bits de +8
-C 0xb992 +0x01 Y
 C 0xb999 +0x01 Y
 C 0xb99d +0x02 X
 C 0xb9a4 +0x02 X
 C 0xb9ac +0x02 X
-C 0xb9b2 b5 funcion 0x04
+C 0xb9b2 b5 funcion 0x04: bloque_mueve
 C 0xb9b5 golpe_jefe
 C 0xb9c2 golpe_jefe
 C 0xb9c9 hijo_c: como hijo, con +0x1A = C
@@ -162,6 +339,7 @@ C 0xb9da golpe_jefe
 C 0xb9e3 sonido 0x35
 C 0xb9e6 golpe_jefe
 C 0xb9e9 0xE01E jefes vencidos (b7:593D)
+C 0xb9ee jefe_ya_vencido: el jefe de esta sala ya estaba vencido
 C 0xb9f1 +0x01 Y
 C 0xb9f5 +0x02 X
 C 0xb9f9 +0x03 patron del sprite
@@ -182,14 +360,14 @@ C 0xba36 +0x13 tabla de animacion (alta)
 C 0xba3a +0x07 estado (bit 7: ya preparado)
 C 0xba40 sonido 0x12
 C 0xba45 sonido 0x35
-C 0xba4a b5 funcion 0x05
-C 0xba4f b5 funcion 0x06
-C 0xba59 +0x07 estado (bit 7: ya preparado)
+C 0xba4a b5 funcion 0x05: bloque_tam
+C 0xba4f b5 funcion 0x06: bloque_pinta
 C 0xba6a hijo: A = tipo
 C 0xba6d mueve: segun los bits de +8
-C 0xba72 b5 funcion 0x04
+C 0xba72 b5 funcion 0x04: bloque_mueve
 C 0xba75 golpe_jefe
 C 0xba78 0xE01E jefes vencidos (b7:593D)
+C 0xba7d jefe_ya_vencido: el jefe de esta sala ya estaba vencido
 C 0xba80 +0x01 Y
 C 0xba84 +0x02 X
 C 0xba88 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
@@ -204,19 +382,17 @@ C 0xbaac +0x20 vida
 C 0xbab0 +0x21 dano que hace
 C 0xbab4 +0x07 estado (bit 7: ya preparado)
 C 0xbaba sonido 0x15
-C 0xbabf b5 funcion 0x05
-C 0xbac4 b5 funcion 0x06
-C 0xbaca +0x07 estado (bit 7: ya preparado)
+C 0xbabf b5 funcion 0x05: bloque_tam
+C 0xbac4 b5 funcion 0x06: bloque_pinta
+C 0xbace jefe_walso_pon: WALSO
 C 0xbad1 +0x0A velocidad Y (alta)
 C 0xbad7 +0x02 X
 C 0xbade +0x0C velocidad X (alta)
 C 0xbae6 +0x0C velocidad X (alta)
-C 0xbaf5 0xD001 Y de Kelesis
 C 0xbafc 0xD002 X de Kelesis
 C 0xbaff +0x02 X
 C 0xbb06 +0x0C velocidad X (alta)
 C 0xbb0c +0x0C velocidad X (alta)
-C 0xbb10 +0x0A velocidad Y (alta)
 C 0xbb14 +0x0F cuadros por paso de animacion
 C 0xbb1e +0x01 Y
 C 0xbb25 +0x0F cuadros por paso de animacion
@@ -226,9 +402,10 @@ C 0xbb36 +0x0A velocidad Y (alta)
 C 0xbb3d +0x0C velocidad X (alta)
 C 0xbb40 +0x0F cuadros por paso de animacion
 C 0xbb48 mueve: segun los bits de +8
-C 0xbb4d b5 funcion 0x04
+C 0xbb4d b5 funcion 0x04: bloque_mueve
 C 0xbb50 golpe_jefe
 C 0xbb53 0xE01E jefes vencidos (b7:593D)
+C 0xbb58 jefe_ya_vencido: el jefe de esta sala ya estaba vencido
 C 0xbb5b +0x01 Y
 C 0xbb5f +0x02 X
 C 0xbb63 +0x03 patron del sprite
@@ -247,9 +424,8 @@ C 0xbb97 +0x20 vida
 C 0xbb9b +0x21 dano que hace
 C 0xbb9f +0x07 estado (bit 7: ya preparado)
 C 0xbba5 sonido 0x16
-C 0xbbaa b5 funcion 0x05
-C 0xbbaf b5 funcion 0x06
-C 0xbbb5 +0x07 estado (bit 7: ya preparado)
+C 0xbbaa b5 funcion 0x05: bloque_tam
+C 0xbbaf b5 funcion 0x06: bloque_pinta
 C 0xbbc5 velocidad: E = direccion
 C 0xbbcc +0x01 Y
 C 0xbbd3 +0x0A velocidad Y (alta)
@@ -259,9 +435,10 @@ C 0xbbe6 +0x0C velocidad X (alta)
 C 0xbbee +0x0C velocidad X (alta)
 C 0xbbfb hijo: A = tipo
 C 0xbbfe mueve: segun los bits de +8
-C 0xbc03 b5 funcion 0x04
+C 0xbc03 b5 funcion 0x04: bloque_mueve
 C 0xbc06 golpe_jefe
 C 0xbc09 0xE01E jefes vencidos (b7:593D)
+C 0xbc0e jefe_ya_vencido: el jefe de esta sala ya estaba vencido
 C 0xbc11 +0x01 Y
 C 0xbc15 +0x02 X
 C 0xbc19 +0x03 patron del sprite
@@ -277,9 +454,9 @@ C 0xbc41 +0x20 vida
 C 0xbc45 +0x21 dano que hace
 C 0xbc49 +0x07 estado (bit 7: ya preparado)
 C 0xbc4f sonido 0x19
-C 0xbc54 b5 funcion 0x05
-C 0xbc59 b5 funcion 0x06
-C 0xbc5f +0x07 estado (bit 7: ya preparado)
+C 0xbc54 b5 funcion 0x05: bloque_tam
+C 0xbc59 b5 funcion 0x06: bloque_pinta
+C 0xbc63 jefe_haidee_pon: HAIDEE
 C 0xbc75 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
 C 0xbc7c +0x01 Y
 C 0xbc88 HL = A
@@ -303,9 +480,10 @@ C 0xbcf0 velocidad: E = direccion
 C 0xbcf8 +0x09 pasos de aceleracion por cuadro
 C 0xbd0a hijo: A = tipo
 C 0xbd0d mueve: segun los bits de +8
-C 0xbd12 b5 funcion 0x04
+C 0xbd12 b5 funcion 0x04: bloque_mueve
 C 0xbd15 golpe_jefe
 C 0xbd18 0xE01E jefes vencidos (b7:593D)
+C 0xbd1d jefe_ya_vencido: el jefe de esta sala ya estaba vencido
 C 0xbd20 +0x01 Y
 C 0xbd24 +0x02 X
 C 0xbd28 +0x03 patron del sprite
@@ -323,10 +501,9 @@ C 0xbd54 +0x20 vida
 C 0xbd58 +0x21 dano que hace
 C 0xbd60 +0x07 estado (bit 7: ya preparado)
 C 0xbd66 sonido 0x18
-C 0xbd6b b5 funcion 0x05
-C 0xbd70 b5 funcion 0x06
-C 0xbd76 +0x07 estado (bit 7: ya preparado)
-C 0xbd90 0xD002 X de Kelesis
+C 0xbd6b b5 funcion 0x05: bloque_tam
+C 0xbd70 b5 funcion 0x06: bloque_pinta
+C 0xbd7a jefe_golvellius_pon: GOLVELLIUS
 C 0xbd93 +0x02 X
 C 0xbd9a 0xD001 Y de Kelesis
 C 0xbda5 +0x12 tabla de animacion (baja)
@@ -367,7 +544,7 @@ C 0xbe53 +0x0F cuadros por paso de animacion
 C 0xbe5b +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
 C 0xbe67 +0x08 movimiento (bits 0 Y, 1 X, 2 anima, 3-4 acelera, 5 no se quita, 6 espejo, 7 fuera)
 C 0xbe6e mueve: segun los bits de +8
-C 0xbe73 b5 funcion 0x04
+C 0xbe73 b5 funcion 0x04: bloque_mueve
 C 0xbe76 golpe_jefe
 C 0xbe79 +0x01 Y
 C 0xbe7d +0x02 X
@@ -385,17 +562,19 @@ C 0xbeb1 +0x21 dano que hace
 C 0xbeb5 +0x07 estado (bit 7: ya preparado)
 C 0xbebb sonido 0x0D
 C 0xbebe mueve: segun los bits de +8
-C 0xbec3 b5 funcion 0x05
-C 0xbec8 b5 funcion 0x06
+C 0xbec3 b5 funcion 0x05: bloque_tam
+C 0xbec8 b5 funcion 0x06: bloque_pinta
 C 0xbed7 sonido 0x09
 C 0xbede quita: quita el objeto salvo que +8 bit 5 lo proteja
 C 0xbf04 b1 funcion 0x05
 C 0xbf10 de_vram: copia BC bytes de la VRAM HL a DE
 C 0xbf28 a_vram: copia BC bytes de HL a la VRAM DE
 C 0xbf36 a_vram: copia BC bytes de HL a la VRAM DE
+C 0xbf39 espera_stop: un cuadro de pausa
 C 0xbf47 a_vram: copia BC bytes de HL a la VRAM DE
 C 0xbf69 b1 funcion 0x04
 C 0xbf6c acarreo: si
 C 0xbf73 vdp_con_irq: R1 = 0xE2
 C 0xbf77 vdp_sin_irq: R1 = 0xC2
 C 0xbf7e b1 funcion 0x05
+C 0xbf81 espera_stop: un cuadro de pausa

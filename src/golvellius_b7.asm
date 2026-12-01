@@ -215,7 +215,7 @@ L_4146:
 	ld a,008h		;4152   ; 0xE06B = 8
 	ld (0e06bh),a		;4154   ; 0xE06B jefe de la sala (b7:4834)
 	ld a,0aah		;4157   ; b5 funcion 0x0A
-	call salta		;4159   ; b5 funcion 0x0A
+	call salta		;4159   ; b5 funcion 0x0A: cueva_lado
 	ld a,(0e049h)		;415c   ; 0xE049: 0 la primera vez
 	or a			;415f
 	jr nz,L_4174		;4160
@@ -262,7 +262,7 @@ L_41B7:
 bucle_zona:		; cada cuadro: espera la interrupcion, b5 funcion 0x15, los objetos, ... hasta que 0xE06C lo corta
 	call espera_cuadro		;41bf   ; espera a la interrupcion (un cuadro)
 	ld a,0b5h		;41c2   ; b5 funcion 0x15
-	call salta		;41c4   ; b5 funcion 0x15
+	call salta		;41c4   ; b5 funcion 0x15: pausa
 	call mueve_objetos		;41c7   ; mueve los 28 objetos (tabla de tipos b7:7F03)
 	call parpadeo		;41ca   ; parpadeo: cada 0x20 cuadros
 	ld a,080h		;41cd   ; b4 funcion 0
@@ -274,7 +274,7 @@ bucle_zona:		; cada cuadro: espera la interrupcion, b5 funcion 0x15, los objetos
 bucle_cueva:		; como el de la zona, contando en 0xE042 y con 0xE05B (si llega a 0, al final de b7:421F)
 	call espera_cuadro		;41db   ; espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 	ld a,0b5h		;41de
-	call salta		;41e0   ; b5 funcion 0x15
+	call salta		;41e0   ; b5 funcion 0x15: pausa
 	ld hl,(0e05bh)		;41e3   ; 0xE05B a cero: se acabo
 	ld a,h			;41e6   ; HL = 0?
 	or l			;41e7
@@ -293,15 +293,15 @@ bucle_cueva:		; como el de la zona, contando en 0xE042 y con 0xE05B (si llega a 
 L_4202:
 	ld (hl),010h		;4202
 	ld a,0a3h		;4204
-	call salta		;4206   ; b5 funcion 0x03
+	call salta		;4206   ; b5 funcion 0x03: sube_fila
 	jr L_4213		;4209
 L_420B:
 	ld a,0a1h		;420b   ; ... y a los 8, b5 funcion 1 y b7:4A66
-	call salta		;420d   ; b5 funcion 0x01
+	call salta		;420d   ; b5 funcion 0x01: fila_cueva
 	call sale_enemigo		;4210   ; sale_enemigo: si 0xE053 & 0x0F no es 0, el tipo de la tabla b7
 L_4213:
 	ld a,0a2h		;4213   ; b5 funcion 2 y b4 funcion 0x0D
-	call salta		;4215   ; b5 funcion 0x02
+	call salta		;4215   ; b5 funcion 0x02: pinta_cueva_v
 	ld a,08dh		;4218
 	call salta		;421a   ; b4 funcion 0x0D: al_suelo
 	jr bucle_cueva		;421d
@@ -314,7 +314,7 @@ L_421F:
 bucle_jefe:		; el bucle con 0xE05B y la cuenta de 0xE042 por la velocidad de 0xD00C-0xD00D
 	call espera_cuadro		;422c   ; espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 	ld a,0b5h		;422f
-	call salta		;4231   ; b5 funcion 0x15
+	call salta		;4231   ; b5 funcion 0x15: pausa
 	ld hl,(0e05bh)		;4234
 	ld a,h			;4237   ; HL = 0?
 	or l			;4238
@@ -349,17 +349,17 @@ bucle_jefe:		; el bucle con 0xE05B y la cuenta de 0xE042 por la velocidad de 0xD
 	rl b		;4268
 	jr nc,L_4276		;426a
 	ld a,0a9h		;426c
-	call salta		;426e   ; b5 funcion 0x09
+	call salta		;426e   ; b5 funcion 0x09: avanza_columna
 	call baja_objetos		;4271   ; baja_objetos: resta 8 a la Y de los objetos 1-27
 	jr L_4281		;4274
 L_4276:
 	ld a,0a8h		;4276
-	call salta		;4278   ; b5 funcion 0x08
+	call salta		;4278   ; b5 funcion 0x08: columna_cueva
 	call baja_objetos		;427b   ; baja_objetos: resta 8 a la Y de los objetos 1-27
 	call sale_enemigo_2		;427e   ; sale_enemigo_2: con el 0xE053 de antes
 L_4281:
 	ld a,0a7h		;4281
-	call salta		;4283   ; b5 funcion 0x07
+	call salta		;4283   ; b5 funcion 0x07: pinta_cueva_l
 	jr bucle_jefe		;4286
 L_4288:
 	ld a,029h		;4288
@@ -370,7 +370,7 @@ L_4288:
 bucle_espera:		; solo los objetos hasta que 0xE06C lo corta; 0xE0A2 = 1
 	call espera_cuadro		;4295   ; espera_cuadro: espera a que la interrupcion suba 0xE002 y lo vuelve a 0
 	ld a,0b5h		;4298
-	call salta		;429a   ; b5 funcion 0x15
+	call salta		;429a   ; b5 funcion 0x15: pausa
 	call mueve_objetos		;429d   ; mueve_objetos: la rutina de cada objeto por su tipo
 	ld a,(0e06ch)		;42a0   ; 0xE06C Kelesis ha muerto (b7:41D2)
 	or a			;42a3
@@ -4202,10 +4202,10 @@ L_5D6A:
 	bit 0,(ix+01fh)		;5d6a
 	jr z,L_5D75		;5d6e
 	ld a,0abh		;5d70
-	jp salta		;5d72   ; b5 funcion 0x0B
+	jp salta		;5d72   ; b5 funcion 0x0B: bloque_borra
 L_5D75:
 	ld a,0a4h		;5d75
-	jp salta		;5d77   ; b5 funcion 0x04
+	jp salta		;5d77   ; b5 funcion 0x04: bloque_mueve
 L_5D7A:
 	ld (ix+01fh),000h		;5d7a
 	set 7,(ix+007h)		;5d7e   ; +0x07 estado (bit 7: ya preparado)
@@ -4356,7 +4356,7 @@ L_5ED9:
 	call copia_3		;5ed9   ; copia_3: 3 casillas de HL' a la fila DE' del mapa de lado
 	djnz L_5ED9		;5edc
 	ld a,0a7h		;5ede   ; b5 funcion 7: repinta
-	call salta		;5ee0   ; b5 funcion 0x07
+	call salta		;5ee0   ; b5 funcion 0x07: pinta_cueva_l
 	jp se_va		;5ee3   ; se_va: uno menos y fuera
 
 ; ----------------------------------------------------------------------
@@ -4455,7 +4455,7 @@ L_5F82:
 	call copia_3		;5f82   ; copia_3: 3 casillas de HL' a la fila DE' del mapa de lado
 	djnz L_5F82		;5f85
 	ld a,0a7h		;5f87
-	call salta		;5f89   ; b5 funcion 0x07
+	call salta		;5f89   ; b5 funcion 0x07: pinta_cueva_l
 	ld (ix+007h),000h		;5f8c   ; +0x07 estado (bit 7: ya preparado)
 	ld (ix+000h),067h		;5f90   ; +0x00 tipo
 	jp uno_menos		;5f94   ; uno_menos: 0xE047 - 1
