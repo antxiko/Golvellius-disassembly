@@ -35,9 +35,9 @@ C 0x417F los objetos a cero
 C 0x4185 0xE0A1 = 1
 C 0x418A coloca al jugador
 C 0x418D el objeto 0 (0xD000) es Kelesis: tipo 1 en Y 0xA0, X 0x60
-L 0x419D en_la_zona  la zona (0xE020) con su musica y el bucle de cada cuadro
+L 0x419D en_la_zona  el mundo con su musica (segun la espada) y el bucle de cada cuadro
 C 0x419D la pila limpia: aqui se vuelve de todo lo que acaba una zona
-C 0x41A3 0xE020 = la zona: 0 -> musica 2, 2 -> 0x1F, las demas -> 0x20
+C 0x41A3 la musica del mundo segun la ESPADA (0xE020): sin espada la 0x02, con la segunda (fuerza 2) la 0x1F, con la tercera la 0x20
 C 0x41B7 la musica de la zona
 C 0x41BA 0xE015 = 3
 L 0x41BF bucle_zona  cada cuadro: espera la interrupcion, b5 funcion 0x15, los objetos, ... hasta que 0xE06C lo corta

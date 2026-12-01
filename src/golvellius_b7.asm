@@ -246,10 +246,10 @@ L_418A:
 	ld (ix+001h),0a0h		;4191   ; +0x01 Y
 	ld (ix+002h),060h		;4195   ; +0x02 X
 	ld (ix+000h),001h		;4199   ; +0x00 tipo
-en_la_zona:		; la zona (0xE020) con su musica y el bucle de cada cuadro
+en_la_zona:		; el mundo con su musica (segun la espada) y el bucle de cada cuadro
 	ld sp,0f380h		;419d   ; la pila limpia: aqui se vuelve de todo lo que acaba una zona
 	call pon_marcador		;41a0   ; pon_marcador: los patrones del marcador
-	ld a,(0e020h)		;41a3   ; 0xE020 = la zona: 0 -> musica 2, 2 -> 0x1F, las demas -> 0x20
+	ld a,(0e020h)		;41a3   ; la musica del mundo segun la ESPADA (0xE020): sin espada la 0x02, con la segunda (fuerza 2) la 0x1F, con la tercera la 0x20
 	or a			;41a6
 	jr nz,L_41AD		;41a7
 	ld a,002h		;41a9

@@ -98,7 +98,26 @@ test:
 	@echo "=================================================================="
 	@python3 -m unittest discover -s tests -v
 
+# ---------------------------------------------------------------------------
+# La web: las paginas en markdown las escribe tools/paginas_web.py desde lo medido; GitHub Pages las convierte con
+# Jekyll (tools/jekyll.py escribe su configuracion y plantillas); la portada la monta make_web.py.
+# Necesitan PIL y lameenc: el python de Programs.
+# ---------------------------------------------------------------------------
+PYIMG ?= /c/Users/Antxiko/AppData/Local/Programs/Python/Python313/python.exe
+imagenes: $(ROM)
+	$(PYIMG) tools/paginas_web.py imagenes
+
+JEKYLL ?= C:/msys64/mingw64/bin/ruby C:/msys64/mingw64/bin/jekyll
+web:
+	python3 tools/paginas_web.py paginas
+	python3 tools/jekyll.py docs
+	python3 tools/make_web.py docs/imagenes docs/index.html en
+	python3 tools/make_web.py docs/imagenes docs/es/index.html es
+	rm -rf $(WORK)/_site
+	$(JEKYLL) build -s docs -d $(WORK)/_site
+	python3 tools/check_enlaces.py $(WORK)/_site
+
 clean:
 	rm -f $(WORK)/b*.trace.json $(WORK)/b*.blocks $(WORK)/b*.out.bin $(WORK)/reensamblada.rom
 
-.PHONY: all comprueba trace listado verify densidad test clean
+.PHONY: all comprueba trace listado verify densidad test clean imagenes web
